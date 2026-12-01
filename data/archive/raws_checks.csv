@@ -2094,34 +2094,10 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-11-28,SW-11,RAWS,291408,SANDIA LAB,gust,12:53,0,lower than the sustained wind (3 mph),dropped
 2026-11-28,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,0,lower than the sustained wind (3 mph),dropped
 2026-11-28,SW-12,RAWS,417103,THE BOWL,gust,18:38,183,outside 0–130,dropped
-2026-11-29,SW-01,RAWS,20207,TUSAYAN,min RH,,92,32 away from the other stations' median (60),dropped
-2026-11-29,SW-01,ASOS/AWOS,ASOS:GCN,GRAND CANYON PARK (GCN),min RH,,27,34 away from the other stations' median (61),dropped
-2026-11-29,SW-02,RAWS,20118,HAVASU,min RH,,92,56 away from the other stations' median (37),dropped
-2026-11-29,SW-03,RAWS,21503,AHAKHAV PRESERVE,min RH,,88,62 away from the other stations' median (27),dropped
-2026-11-29,SW-03,RAWS,21504,BELMONT,min RH,,76,50 away from the other stations' median (26),dropped
-2026-11-29,SW-03,RAWS,20121,CIBOLA,min RH,,81,56 away from the other stations' median (26),dropped
-2026-11-29,SW-05,RAWS,20284,GREENBASE,min RH,,82,35 away from the other stations' median (48),dropped
-2026-11-29,SW-05,RAWS,20291,HAPPY JACK,min RH,,89,43 away from the other stations' median (46),dropped
-2026-11-29,SW-05,RAWS,20301,HEBER,min RH,,91,48 away from the other stations' median (44),dropped
-2026-11-29,SW-05,RAWS,20610,RED LAKE,min RH,,77,36 away from the other stations' median (41),dropped
-2026-11-29,SW-06N,RAWS,20906,CASA GRANDE,min RH,,63,36 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,21505,GOLDFIELD,min RH,,92,65 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,20609,HILLTOP,max temperature,,30,44 away from the other stations' median (74),dropped
-2026-11-29,SW-06N,RAWS,20609,HILLTOP,min RH,,94,67 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,20602,PAYSON,max temperature,,44,31 away from the other stations' median (75),dropped
-2026-11-29,SW-06N,RAWS,20602,PAYSON,min RH,,66,39 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,20612,PINE,max temperature,,42,33 away from the other stations' median (75),dropped
-2026-11-29,SW-06N,RAWS,20612,PINE,min RH,,58,31 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,20603,PLEASANT VALLEY,max temperature,,41,34 away from the other stations' median (75),dropped
-2026-11-29,SW-06N,RAWS,20603,PLEASANT VALLEY,min RH,,67,41 away from the other stations' median (27),dropped
-2026-11-29,SW-06N,RAWS,20608,SAN CARLOS #1,min RH,,63,37 away from the other stations' median (26),dropped
-2026-11-29,SW-06N,RAWS,20606,TONTO BASIN,min RH,,82,57 away from the other stations' median (26),dropped
-2026-11-29,SW-06N,RAWS,20503,VERDE,max temperature,,42,33 away from the other stations' median (75),dropped
-2026-11-29,SW-06N,RAWS,20503,VERDE,min RH,,86,61 away from the other stations' median (25),dropped
-2026-11-29,SW-07,RAWS,290205,DULCE #2,min RH,,77,32 away from the other stations' median (45),dropped
-2026-11-29,SW-07,RAWS,293305,RAMAH,min RH,,78,33 away from the other stations' median (45),dropped
-2026-11-29,SW-08,RAWS,20404,GREER,min RH,,83,35 away from the other stations' median (48),dropped
-2026-11-29,SW-08,RAWS,292011,GILA CENTER RAWS,min RH,,100,52 away from the other stations' median (48),dropped
-2026-11-29,SW-10,RAWS,290401,CIMARRON,min RH,,85,53 away from the other stations' median (32),dropped
-2026-11-29,SW-10,RAWS,290210,TRUCHAS,min RH,,64,35 away from the other stations' median (30),dropped
-2026-11-29,SW-13,RAWS,291101,MILLS CANYON,min RH,,71,41 away from the other stations' median (30),dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,22:53,188,outside 0–130,dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,23:53,59,"far above the sustained wind (2 mph), but backed up: temperature fell 12 °F (outflow)",kept – wind event
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,00:53,0,lower than the sustained wind (3 mph),dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,0,lower than the sustained wind (4 mph),dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,0,lower than the sustained wind (3 mph),dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (3 mph),dropped
+2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (4 mph),dropped
