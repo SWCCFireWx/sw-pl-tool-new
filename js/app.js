@@ -18,7 +18,7 @@
 
   const VIEWS = [
     { id: "outcome", label: "PL Outcome" },
-    { id: "fire", label: "Fire Activity", el: "fire" },
+    { id: "fire", label: "Fire Activity / Complexity", el: "fire" },
     { id: "imt", label: "IMTs", el: "imt" },
     { id: "crews", label: "Crews", el: "crews" },
     { id: "outlook", label: "7-Day Outlook", el: "outlook" },
@@ -153,6 +153,25 @@
       N.setBreakpoints(N.readBreakpointsCsv(text), "data/erc_bi_breakpoints.csv");
     } catch (e) { /* keep the built-in breakpoints */ }
   }
+  /* Light / dark mode: Auto (the device setting) → Light → Dark, remembered in this browser. */
+  function setupTheme() {
+    const btn = document.getElementById("theme-btn");
+    if (!btn) return;
+    const KEY = "swa-pl-theme", ORDER = ["auto", "light", "dark"], LABEL = { auto: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
+    let mode = "auto";
+    try { const t = localStorage.getItem(KEY); if (t === "light" || t === "dark") mode = t; } catch (e) { /* storage unavailable */ }
+    const apply = () => {
+      if (mode === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", mode);
+      btn.textContent = LABEL[mode];
+      btn.title = mode === "auto" ? "Following this device's light/dark setting. Click for light mode." : mode === "light" ? "Light mode. Click for dark mode." : "Dark mode. Click to follow this device's setting.";
+    };
+    btn.addEventListener("click", () => {
+      mode = ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length];
+      try { if (mode === "auto") localStorage.removeItem(KEY); else localStorage.setItem(KEY, mode); } catch (e) { /* storage unavailable */ }
+      apply();
+    });
+    apply();
+  }
   async function init() {
     await loadBreakpoints();
     published = await loadPublished();
@@ -171,6 +190,7 @@
     document.addEventListener("input", onInput);
     document.addEventListener("change", onInput);
     document.addEventListener("click", onClick);
+    setupTheme();
     document.addEventListener("keydown", onKey);
     document.addEventListener("dragover", (e) => { const z = e.target.closest && e.target.closest("#erc-drop"); if (z) { e.preventDefault(); z.classList.add("over"); } });
     document.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("#erc-drop"); if (z) z.classList.remove("over"); });
@@ -288,6 +308,7 @@
     }[source];
     const f = $("#foot-source"); if (f) f.textContent = msg;
   }
+  const imtRuleText = (K) => (K.imtLevels || []).map((l) => `+${l.levels} level${l.levels > 1 ? "s" : ""} at ${[l.cimt ? `${l.cimt}+ CIMTs` : "", l.t3 ? `${l.t3}+ Type 3 teams` : ""].filter(Boolean).join(" or ")}`).join(", ");
   const presetLabel = () => state.preset === "custom" ? "Custom weights" : (C.weightPresets[state.preset] || {}).label || "";
 
   const head = (title, lede, extra = "") => `
@@ -388,7 +409,7 @@
     const groups = [["occurring", "What is occurring (within the Southwest Area)"], ["could", "What could occur"]];
     const viewFor = { fire: "fire", imt: "imt", crews: "crews", outlook: "outlook", danger: "danger" };
     const rows = groups.map(([g, label]) => `<tr class="group-row"><td colspan="5">${label}</td></tr>` +
-      r.elements.filter((e) => e.group === g).map((e) => `
+      r.elements.filter((e) => e.group === g && (e.inPl !== false || e.weight)).map((e) => `
         <tr data-r="${sev(e.rating, e.inverted)}">
           <td class="el-name"><a href="#${viewFor[e.key]}">${esc(e.name)}</a>${e.inverted ? `<div class="muted small">${e.weight ? "Inverted scale: less available, higher PL" : "Counted inside Fire Activity (resources busy in the Southwest)"}</div>` : ""}</td>
           <td>${chip(e.rating, false, e.inverted)}</td>
@@ -524,10 +545,25 @@
 
   /* ---------- Fire Activity ---------- */
   const M = C.fireActivityModel;
+  /* Where the Fire Activity numbers come from, and why they're only as good as what's entered */
+  function fireDataNote() {
+    const fa = C.autoData.fireActivity || {};
+    return `<section class="panel">
+      <details class="help"><summary><b>Where these numbers come from (and their limits)</b></summary>
+        <div class="prose small">
+          <p><b>Source.</b> Fires come from WFIGS, NIFC's public incident data. WFIGS is fed by <b>IRWIN</b>, which collects what dispatch (WildCAD/IROC), the <b>ICS-209</b> program and agency systems report. The tool doesn't read 209s directly; most 209 fields reach it through IRWIN.</p>
+          <p><b>Garbage in, garbage out.</b> The tool counts what's entered. If a fire's complexity isn't entered or updated, a 209 isn't filed, or acres and containment lag, the counts here lag too.</p>
+          <p><b>Type 3 fires without a team.</b> A fire counts as Type 3 by its <b>incident complexity</b> (IRWIN's IncidentComplexityLevel), not by whether a team is assigned. A Type 3 run by an ICT3 counts the same as one with a Type 3 IMT. What can be missed is a Type 3 whose complexity was never entered, or still says Type 4/5. As a backup, the tool counts such a fire as Type 3 once it reaches ${fa.largeFireAcresTimber || 100} acres in timber or ${fa.largeFireAcresOther || 300} acres in other fuels; smaller ones are missed.</p>
+          <p><b>How to fix it.</b> At the source: when a fire goes Type 3, dispatch or the IC enters or updates the complexity in IRWIN (through the CAD or the 209). Checking here: the incident list below shows every fire counted and why, and the Data Health tab notes active fires with no complexity entered.</p>
+        </div>
+      </details>
+    </section>`;
+  }
   const bandText = (bands) => bands.map((x) => `${x.rating} ${x.atLeast}+`).join(" · ");
   VIEW.fire = () => `
-    ${head("Fire Activity", "How many resources the Southwest needs right now and how hard they are working: large fires, initial-attack load and escapes set the demand, then it steps up when IMTs or crews are stretched thin or the 7-Day outlook is rising. Everything is pulled automatically; you can correct the counts or pick a different rating.", `<div class="row">${updatedField("fire.updated", state.fire.updated)}</div>`)}
+    ${head("Fire Activity / Complexity", "How much fire the Southwest has and how complex it is: large fires (by incident complexity), initial-attack load and escapes set the demand, then it goes up when IMTs are busy on Southwest incidents, and a little when most crews are committed here. Everything is pulled automatically.", `<div class="row">${updatedField("fire.updated", state.fire.updated)}</div>`)}
     <section class="panel" id="summary"></section>
+    ${fireDataNote()}
     <section class="panel">
       <h3>Inputs</h3>
       <div class="row">
@@ -538,7 +574,7 @@
       </div>
       <p class="muted small">Large fires: ${C.fireActivity.filter((f) => Number.isFinite(f.maxIncidents)).map((f) => `${f.rating} ≤${f.maxIncidents} (≤${f.maxComplex} complex)`).join(" · ")} · Maximum above that.
         Starts/day: ${bandText(M.startsPerDay)}. Escapes: ${bandText(M.escapes)} (found in the last 3 days, still uncontained, 100+ acres or T3+).
-        +1 step when resources are busy in the Southwest: ${M.capacity.minCimtCommittedInSw}+ CIMTs or ${M.capacity.minT3CommittedInSw}+ Type 3 teams on Southwest incidents, or ${Math.round(M.capacity.minCrewShareCommittedInSw * 100)}%+ of the crews in the Southwest committed there (crews out of area are left out of the count; teams and crews out of area, off rotation or unavailable never add the step); +1 step when the 7-Day is High/Maximum or rising. No steps without fire on the ground. Thresholds are in <code>js/config.js</code>.</p>
+        IMTs on Southwest incidents: ${imtRuleText(M.capacity)} (teams out of area, off rotation or unavailable never count). Crews and the 7-Day are their own elements in the PL, so they don't change Fire Activity. No levels added without fire on the ground. Thresholds are in <code>js/config.js</code>.</p>
       <div id="fire-incidents"></div>
     </section>
     <section class="panel">
@@ -559,9 +595,9 @@
       step("Large fires", f.large, `${f.complex} complex/T2+, ${f.t3} T3`),
       step("Initial attack", f.ia, `${startsNote}; ${f.escapes ?? 0} escape${f.escapes === 1 ? "" : "s"}`),
       `<div class="fa-step fa-demand"><span class="fa-label">Demand (higher of the two)</span>${chip(f.demand)}</div>`,
-      ...(f.demand === "Minimum" ? [`<div class="fa-step"><span class="muted small">No fire on the ground, so IMT/crew capacity and the 7-Day don't add steps.</span></div>`]
-        : f.steps.length ? f.steps.map((x) => `<div class="fa-step"><span class="fa-label">+1 step</span><span class="small">${esc(x.why)}</span></div>`)
-        : [`<div class="fa-step"><span class="muted small">IMTs and crews not busy in the Southwest; 7-Day not rising. No steps added.</span></div>`]),
+      ...(f.demand === "Minimum" ? [`<div class="fa-step"><span class="muted small">No fire on the ground, so IMTs don't add levels.</span></div>`]
+        : f.steps.length ? f.steps.map((x) => `<div class="fa-step"><span class="fa-label">+1 level</span><span class="small">${esc(x.why)}</span></div>`)
+        : [`<div class="fa-step"><span class="muted small">IMTs not busy in the Southwest. No levels added.</span></div>`]),
       `<div class="fa-step fa-total"><span class="fa-label">Calculated Fire Activity</span>${chip(f.computed)}</div>`,
     ].join("");
     const ov = f.mode === "override" ? `<p class="warn">Overridden by hand: <b>${esc(f.rating)}</b> is used instead of the calculated ${esc(f.computed)}.</p>` : "";
@@ -583,42 +619,42 @@
 
   /* ---------- IMTs ---------- */
   VIEW.imt = () => `
-    ${head("IMT Availability", "Team status comes from the SWCC SharePoint workbook and can be changed here. Availability uses an inverted scale: fewer available teams raises the PL.", `<div class="row">${updatedField("imtsUpdated", state.imtsUpdated)}</div>`)}
+    ${head("IMTs", "Team status comes from the SWCC SharePoint workbook (read-only here). IMTs aren't a separate part of the PL: teams on Southwest incidents raise Fire Activity / Complexity.", "")}
     ${sourceBar("imts")}
     <section class="panel" id="summary"></section>
     <section class="panel">
-      <div class="panel-head"><h3>Team status</h3><button class="btn" data-act="add-imt">Add team</button></div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Mob</th><th>Type</th><th>No. / Zone</th><th>Incident Commander</th><th>Home dispatch</th><th>Status</th><th>Incident</th><th title="Where a committed team is working: in the Southwest (counts toward resources busy) or out of area (doesn't)">Assigned in</th><th>Date comm.</th><th>Remarks</th><th></th></tr></thead>
-        <tbody>${state.imts.map((t, i) => `<tr>
-          <td><input type="text" class="w-s" id="imt-${i}-mob" data-list="imts" data-idx="${i}" data-field="mob" value="${esc(t.mob)}"></td>
-          <td><select id="imt-${i}-type" data-list="imts" data-idx="${i}" data-field="type">${C.imtTypes.map((o) => `<option ${String(t.type) === o ? "selected" : ""}>${o}</option>`).join("")}</select></td>
-          <td><input type="text" class="w-s" id="imt-${i}-zone" data-list="imts" data-idx="${i}" data-field="zone" value="${esc(t.zone)}"></td>
-          <td><input type="text" class="w-m" id="imt-${i}-ic" data-list="imts" data-idx="${i}" data-field="ic" value="${esc(t.ic)}"></td>
-          <td><input type="text" class="w-s" id="imt-${i}-home" data-list="imts" data-idx="${i}" data-field="home" value="${esc(t.home)}"></td>
-          <td>${statusSelect(`imt-${i}-status`, "imts", i, t.status, C.imtStatuses)}</td>
-          <td><input type="text" class="w-m" id="imt-${i}-inc" data-list="imts" data-idx="${i}" data-field="incident" value="${esc(t.incident)}"></td>
+      <div class="panel-head"><h3>Team status</h3></div>
+      <div class="table-wrap"><table class="ro-table">
+        <thead><tr><th>Mob</th><th>Type</th><th>No. / Zone</th><th>Incident Commander</th><th>Home dispatch</th><th>Status</th><th>Incident</th><th title="Where a committed team is working: in the Southwest (counts in Fire Activity) or out of area (doesn't)">Assigned in</th><th>Date comm.</th><th>Remarks</th></tr></thead>
+        <tbody>${state.imts.map((t) => `<tr>
+          <td>${esc(t.mob)}</td><td>${esc(t.type)}</td><td>${esc(t.zone)}</td><td>${esc(t.ic)}</td><td>${esc(t.home)}</td>
+          <td class="status-cell">${statusTag(t.status, C.imtStatuses)}</td>
+          <td>${esc(t.incident)}</td>
           <td class="small">${statusGroup(C.imtStatuses, t.status) === "committed" ? (() => { const w = calc.inSouthwest(t); const where = [t.incState, t.incDisp].filter(Boolean).join(" · "); return `${esc(where || "not given")}<br>${w.sw ? `<span class="tag">Southwest${w.known ? "" : " (assumed)"}</span>` : `<span class="tag muted">out of area · not counted</span>`}`; })() : ""}</td>
-          <td><input type="date" id="imt-${i}-date" data-list="imts" data-idx="${i}" data-field="dateComm" value="${esc(t.dateComm)}"></td>
-          <td><input type="text" class="w-l" id="imt-${i}-rem" data-list="imts" data-idx="${i}" data-field="remarks" value="${esc(t.remarks)}"></td>
-          <td><button class="btn icon" data-act="del-row" data-list="imts" data-idx="${i}" aria-label="Remove ${esc(t.ic)}">✕</button></td>
-        </tr>`).join("")}</tbody></table></div>
+          <td>${esc(fmtShort(t.dateComm))}</td><td class="small">${esc(t.remarks)}</td>
+        </tr>`).join("") || `<tr><td colspan="10" class="muted">No teams listed.</td></tr>`}</tbody></table></div>
       <p class="muted small">Available = ${C.imtStatuses.filter((s) => s.group === "available").map((s) => s.code).join(", ")}. Committed = C.</p>
     </section>`;
   SUMMARY.imt = () => {
-    const m = result.imt;
-    return `<div class="panel-head"><h3>Team Availability metric</h3>${chip(m.rating, true, true)}</div>
+    const m = result.imt, K = C.fireActivityModel.capacity;
+    const lv = calc.imtLevels(m.commCimtSw, m.commT3Sw, K), f = result.fire;
+    const added = f.steps.filter((x) => x.kind === "imt").length;
+    return `<div class="panel-head"><h3>IMTs in Fire Activity / Complexity</h3></div>
       <div class="stats">
+        <div class="stat"><span class="k">CIMTs on SW incidents</span><span class="v">${m.commCimtSw}</span></div>
+        <div class="stat"><span class="k">Type 3 on SW incidents</span><span class="v">${m.commT3Sw}</span></div>
+        <div class="stat"><span class="k">Committed out of area</span><span class="v">${m.commOut} <small>not counted</small></span></div>
         <div class="stat"><span class="k">CIMTs available</span><span class="v">${m.availCimt} <small>of ${m.cimt}</small></span></div>
         <div class="stat"><span class="k">Type 3 available</span><span class="v">${m.availT3} <small>of ${m.t3}</small></span></div>
-        <div class="stat"><span class="k">All teams available</span><span class="v">${m.availAll} <small>of ${m.total}</small></span></div>
-        <div class="stat"><span class="k">CIMTs committed</span><span class="v">${m.commCimt}</span></div>
-        <div class="stat"><span class="k">Type 3 committed</span><span class="v">${m.commT3}</span></div>
       </div>
-      <div class="metric" data-r="${sev(m.rating, true)}"><span class="label">Availability ${chip(m.rating, false, true)}</span>
-        <span class="why">0 CIMTs available → Minimum · 1–2 → Low · 3 → Moderate · 4+ → High, or Maximum when 4+ Type 3 teams are also available.</span></div>
-      <p class="muted small">Commitment metric (reference only, not in the PL score): ${chip(m.commitment)}</p>`;
+      <div class="metric" data-r="${added ? "High" : "Minimum"}"><span class="label">Fire Activity: ${added ? `+${added} level${added > 1 ? "s" : ""}` : "no level added"}</span>
+        <span class="why">${imtRuleText(K)}. Only teams on Southwest incidents count; out of area, off rotation and unavailable teams never do.${lv && !added ? " (Teams are busy, but with no fire on the ground nothing is added.)" : ""} IMTs are counted once, here: there's no separate IMT availability score.</span></div>`;
   };
+  function statusTag(value, statuses) {
+    const s = statuses.find((x) => x.code === value);
+    return `<span class="status-tag" data-g="${statusGroup(statuses, value)}" title="${esc(s ? s.label : value || "")}">${esc(value || "–")}</span>`;
+  }
+  const fmtShort = (d) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}/${d.slice(2, 4)}` : d || "");
   function statusSelect(id, list, i, value, statuses) {
     return `<select class="status" id="${id}" data-list="${list}" data-idx="${i}" data-field="status" data-g="${statusGroup(statuses, value)}">
       ${statuses.map((s) => `<option value="${s.code}" ${s.code === value ? "selected" : ""}>${s.code} – ${esc(s.label)}</option>`).join("")}</select>`;
@@ -626,47 +662,31 @@
 
   /* ---------- Crews ---------- */
   function crewTable(list) {
-    const rows = state[list];
+    const rows = state[list] || [];
     const ooa = list === "ooaCrews";
-    const dl = `<datalist id="dl-disp">${C.dispatchCenters.map((d) => `<option value="${d}">`).join("")}</datalist>`;
-    if (!rows.length) return `<p class="muted">No ${ooa ? "out-of-area" : "SWA"} crews listed. Use “Add crew”.</p>`;
-    return `${dl}<div class="table-wrap"><table>
-      <thead><tr><th>Crew</th><th>Type</th><th>Home state</th><th>Home disp.</th><th>Home unit</th><th>Day off</th><th>Status</th><th title="Incident dispatch / GACC, or prepositioned location">Location</th><th>Incident</th><th>Date com.</th><th>Remarks</th><th></th></tr></thead>
-      <tbody>${rows.map((c, i) => `<tr>
-        <td><input type="text" class="w-m" id="${list}-${i}-name" data-list="${list}" data-idx="${i}" data-field="name" value="${esc(c.name)}"></td>
-        <td><select id="${list}-${i}-type" data-list="${list}" data-idx="${i}" data-field="type">${[...new Set([...C.crewTypes, c.type].filter(Boolean))].map((o) => `<option ${c.type === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></td>
-        <td><input type="text" class="w-s" id="${list}-${i}-state" data-list="${list}" data-idx="${i}" data-field="state" value="${esc(c.state)}"></td>
-        <td><input type="text" class="w-s" id="${list}-${i}-disp" data-list="${list}" data-idx="${i}" data-field="disp" value="${esc(c.disp)}"></td>
-        <td><input type="text" class="w-s" id="${list}-${i}-unit" data-list="${list}" data-idx="${i}" data-field="unit" value="${esc(c.unit)}"></td>
-        <td><select id="${list}-${i}-dayoff" data-list="${list}" data-idx="${i}" data-field="dayOff"><option value=""></option>${C.dayOffOptions.map((o) => `<option ${c.dayOff === o ? "selected" : ""}>${o}</option>`).join("")}</select></td>
-        <td>${statusSelect(`${list}-${i}-status`, list, i, c.status, C.crewStatuses)}</td>
-        <td><input type="text" class="w-s" list="dl-disp" id="${list}-${i}-loc" data-list="${list}" data-idx="${i}" data-field="location" value="${esc(c.location)}" placeholder="${c.status === "P" ? "SWCC?" : ""}"></td>
-        <td><input type="text" class="w-m" id="${list}-${i}-inc" data-list="${list}" data-idx="${i}" data-field="incident" value="${esc(c.incident)}"></td>
-        <td><input type="date" id="${list}-${i}-date" data-list="${list}" data-idx="${i}" data-field="dateCom" value="${esc(c.dateCom)}"></td>
-        <td><input type="text" class="w-l" id="${list}-${i}-rem" data-list="${list}" data-idx="${i}" data-field="remarks" value="${esc(c.remarks)}"></td>
-        <td><button class="btn icon" data-act="del-row" data-list="${list}" data-idx="${i}" aria-label="Remove ${esc(c.name)}">✕</button></td>
+    if (!rows.length) return `<p class="muted">No ${ooa ? "out-of-area" : list === "t2iaCrews" ? "Type 2IA" : "SWA"} crews listed.</p>`;
+    return `<div class="table-wrap"><table class="ro-table">
+      <thead><tr><th>Crew</th><th>Type</th><th>Home state</th><th>Home disp.</th><th>Home unit</th><th>Day off</th><th>Status</th><th title="Incident dispatch / GACC, or prepositioned location">Location</th><th>Incident</th><th>Date com.</th><th>Remarks</th></tr></thead>
+      <tbody>${rows.map((c) => `<tr>
+        <td><b>${esc(c.name)}</b></td><td>${esc(c.type)}</td><td>${esc(c.state)}</td><td>${esc(c.disp)}</td><td>${esc(c.unit)}</td><td>${esc(c.dayOff)}</td>
+        <td class="status-cell">${statusTag(c.status, C.crewStatuses)}</td>
+        <td>${esc(c.location)}</td><td>${esc(c.incident)}</td><td>${esc(fmtShort(c.dateCom))}</td><td class="small">${esc(c.remarks)}</td>
       </tr>`).join("")}</tbody></table></div>`;
   }
   VIEW.crews = () => `
-    ${head("T-1 / T2IA Crew Availability", "Crew status comes from the SWCC SharePoint workbook and can be changed here. A crew with status P counts as available only when its location is SWCC. Availability uses an inverted scale: fewer available crews raises the PL.", `<div class="row">${updatedField("crewsUpdated", state.crewsUpdated)}</div>`)}
+    ${head("T-1 / T2IA Crew Availability", "Crew status comes from the SWCC SharePoint workbook (read-only here). A crew with status P counts as available only when its location is SWCC. Availability uses an inverted scale: fewer available crews raises the PL.", "")}
     ${sourceBar("crews")}
     <section class="panel" id="summary"></section>
     <section class="panel">
-      <div class="panel-head"><h3>SWA Type 1 IHC</h3>
-        <div class="btn-row">
-          <select id="bulk-status" aria-label="Status for all SWA crews">${C.crewStatuses.map((s) => `<option value="${s.code}">${s.code} – ${esc(s.label)}</option>`).join("")}</select>
-          <button class="btn" data-act="bulk-ask">Set all SWA crews…</button>
-          <button class="btn" data-act="add-crew" data-list="crews">Add crew</button>
-        </div></div>
-      <div id="bulk-confirm"></div>
+      <div class="panel-head"><h3>SWA Type 1 IHC</h3></div>
       ${crewTable("crews")}
     </section>
     <section class="panel">
-      <div class="panel-head"><h3>OOA Type 1 IHC in SWA</h3><button class="btn" data-act="add-crew" data-list="ooaCrews">Add crew</button></div>
+      <div class="panel-head"><h3>OOA Type 1 IHC in SWA</h3></div>
       ${crewTable("ooaCrews")}
     </section>
     <section class="panel">
-      <div class="panel-head"><h3>SWA Type 2IA crews</h3><button class="btn" data-act="add-crew" data-list="t2iaCrews">Add crew</button></div>
+      <div class="panel-head"><h3>SWA Type 2IA crews</h3></div>
       <p class="muted small">From the "SWA Type 2IA" tab of the same SharePoint workbook${state.crewsSource && state.crewsSource.t2iaLastUpdate ? ` (sheet last update ${esc(state.crewsSource.t2iaLastUpdate)})` : ""}. Use the switch above to count them in crew availability or not.</p>
       ${(state.t2iaCrews || []).length ? crewTable("t2iaCrews") : `<p class="muted">No Type 2IA crews pulled yet; they come in with the next scheduled update.</p>`}
     </section>`;
@@ -709,7 +729,7 @@
     const link = { crews: sp.crewsUrl, imts: sp.imtUrl }[kind];
     const auto = /auto/i.test(src.source || "");
     const sheetNote = src.lastUpdate ? `<div class="muted small">SharePoint sheet “Last Update”: ${esc(src.lastUpdate)}${src.ooaLastUpdate ? ` · OOA tab: ${esc(src.ooaLastUpdate)}` : ""}</div>` : "";
-    const sched = kind === "crews" || kind === "imts" ? `<div class="muted small">The scheduled job reads the SharePoint workbook at 8 AM and 9 PM Mountain. Edits here stay in this browser until the next pull.</div>` : "";
+    const sched = kind === "crews" || kind === "imts" ? `<div class="muted small">The scheduled job reads the SharePoint workbook at 8 AM and 9 PM Mountain. What's shown here is read-only.</div>` : "";
     return `<div class="source-bar${auto ? " is-auto" : ""}">
       <div class="src-text"><span class="k">Data source</span>
         <b>${esc(src.source || "Manual entry")}</b>${src.fetchedAt ? `<span class="muted"> · pulled ${fmtDate(src.fetchedAt, true)}</span>` : ""}
@@ -1088,7 +1108,7 @@
     if (!archive.history.length && !archive.daily.length) return `<div class="panel-head"><h3>PL score and new fire starts</h3></div>
       <div class="chart-empty"><p><b>No archived runs on this site yet.</b></p><p class="muted small">The chart appears after the update job runs once (8 AM or 9 PM Mountain, or <b>Actions → Update PL data → Run workflow</b> on GitHub). If runs have happened but nothing shows here, the repository's <code>.github/workflows/update-data.yml</code> is an older copy that doesn't save the archive; replace it with the current one. The first run also fills in this year's fire starts from WFIGS; the PL line then grows by one point a day.</p></div>${downloads()}`;
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real archive fills in from the scheduled runs.</p>` : ""}
-      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span></span></div>
+      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}</span></div>
       <figure class="chart">${historyChart(days.filter((d) => d.date >= Review.addDays(days[days.length - 1].date, -119)))}</figure>
       <p class="muted small">The last 120 days. Every day ever archived, any date range or season, and whether the criteria are working are on <a href="#review">Season Review</a>.</p>
       ${archive.history.length < 2 ? `<p class="muted small">${archive.history.length ? "One run archived so far" : "No runs archived yet"}: the PL line builds up one point a day from the first scheduled run. Fire starts before that come from WFIGS.</p>` : ""}
@@ -1096,6 +1116,24 @@
       ${recentRuns()}
       ${downloads()}`;
   };
+  /* 3-day and 7-day moving averages of total new starts (trailing; a day needs the full window of days with data) */
+  const MA_LEGEND = `<span><i class="ma" style="background:var(--ma3)"></i>3-day average</span><span><i class="ma" style="background:var(--ma7)"></i>7-day average</span>`;
+  function startsAverages(days, x, ys, get) {
+    const vals = days.map(get);
+    const one = (win, color, width) => {
+      const segs = []; let cur = [];
+      vals.forEach((_, i) => {
+        const w = vals.slice(Math.max(0, i - win + 1), i + 1);
+        const ok = i >= win - 1 && w.every((v) => v !== null && v !== undefined && Number.isFinite(+v));
+        if (!ok) { if (cur.length > 1) segs.push(cur); cur = []; return; }
+        const avg = w.reduce((a, v) => a + +v, 0) / win;
+        cur.push(`${x(i).toFixed(1)},${ys(avg).toFixed(1)}`);
+      });
+      if (cur.length > 1) segs.push(cur);
+      return segs.map((p) => `<polyline points="${p.join(" ")}" fill="none" stroke="var(${color})" stroke-width="${width}" stroke-linejoin="round"><title>${win}-day average of new starts</title></polyline>`).join("");
+    };
+    return one(3, "--ma3", 1.75) + one(7, "--ma7", 2.5);
+  }
   function historyChart(days) {
     if (!days.length) return "";
     const W = 760, H = 280, L = 44, R = 44, T = 30, B = 34;
@@ -1104,7 +1142,7 @@
     const maxS = Math.max(4, ...days.map((d) => n0(d.starts && d.starts.total) || 0));
     const ys = (v) => T + (1 - v / maxS) * (H - T - B), yp = (v) => T + (1 - v) * (H - T - B);
     const bands = C.plLevels.map((l, i) => { const top = (C.plLevels[i + 1] || { min: 1 }).min;
-      return `<rect x="${L}" width="${W - L - R}" y="${yp(top)}" height="${yp(l.min) - yp(top)}" fill="var(--pl${l.pl})" opacity=".08"/>`; }).join("");
+      return `<rect class="pl-band" x="${L}" width="${W - L - R}" y="${yp(top)}" height="${yp(l.min) - yp(top)}" fill="var(--pl${l.pl})"/>`; }).join("");
     const bars = days.map((d, i) => { if (!d.starts) return "";
       let y0 = H - B; const parts = [["lightning", "var(--c-light)"], ["human", "var(--c-human)"], ["unknown", "var(--c-unk)"]];
       return parts.map(([k, c]) => { const v = n0(d.starts[k]) || 0; if (!v) return ""; const h = (H - T - B) * (v / maxS); y0 -= h;
@@ -1119,14 +1157,14 @@
     const strip = days.map((d, i) => (d.run && n0(d.run.pl) ? `<rect x="${(L + i * cw).toFixed(2)}" y="${H - B + 3}" width="${(cw + 0.4).toFixed(2)}" height="7" fill="var(--pl${n0(d.run.pl)})"><title>${d.date}: published PL${d.run.pl}</title></rect>` : "")).join("");
     const step = Math.ceil(n / 8);
     const xl = days.map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${+d.date.slice(5, 7)}/${+d.date.slice(8)}</text>` : "")).join("");
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PL score and daily new fire starts">${bands}${bars}${line}${dots}${yl}${yr}${xl}
+    const ma = startsAverages(days, x, ys, (d) => (d.starts ? n0(d.starts.total) : null));
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PL score and daily new fire starts">${bands}${bars}${ma}${line}${dots}${yl}${yr}${xl}
       <text x="4" y="14" class="axis">PL score</text><text x="${W - R + 6}" y="14" class="axis">Starts</text></svg>`;
   }
   function calibration(days) {
     const groups = {
       pl: { label: "PL", key: (r) => `PL${r.pl}`, order: ["PL1", "PL2", "PL3", "PL4", "PL5"] },
       fire_rating: { label: "Fire Activity rating", key: (r) => r.fire_rating },
-      imt_rating: { label: "IMT availability rating", key: (r) => r.imt_rating },
       crews_rating: { label: "Crew availability rating", key: (r) => r.crews_rating },
       outlook_rating: { label: "7-Day trend rating", key: (r) => r.outlook_rating },
       danger_rating: { label: "ERCy rating", key: (r) => r.danger_rating },
@@ -1157,10 +1195,10 @@
     if (!archive.history.length) return "";
     const list = archive.allRuns ? archive.history.slice().reverse() : archive.history.slice(-14).reverse();
     const rows = list.map((h) => `<tr><td>${fmtDate(h.run_time, true)}</td><td><span class="pl-mini" data-pl="${h.pl}">PL${h.pl}</span></td><td class="num">${(+h.score).toFixed(3)}</td>
-      <td>${chip(h.fire_rating)}</td><td>${chip(h.imt_rating, false, true)}</td><td>${chip(h.crews_rating, false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
+      <td>${chip(h.fire_rating)}</td><td>${chip(h.crews_rating, false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
       <td class="num">${h.starts_total || "–"}</td><td>${h.snapshot && !archive.example ? `<a href="${esc(h.snapshot)}" target="_blank" rel="noopener">data</a>` : ""}</td></tr>`).join("");
     const more = archive.history.length > 14 ? `<button class="btn" data-act="all-runs">${archive.allRuns ? "Show the last 14 only" : `Show all ${archive.history.length} runs`}</button>` : "";
-    return `<div class="panel-head"><h3>${archive.allRuns ? `All ${archive.history.length} runs` : "Recent runs"}</h3>${more}</div><div class="table-wrap${archive.allRuns ? " tall" : ""}"><table><thead><tr><th>Run</th><th>PL</th><th class="num">Score</th><th>Fire</th><th>IMTs</th><th>Crews</th><th>7-Day</th><th>ERCy</th><th class="num">Starts (prev. day)</th><th>Snapshot</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="panel-head"><h3>${archive.allRuns ? `All ${archive.history.length} runs` : "Recent runs"}</h3>${more}</div><div class="table-wrap${archive.allRuns ? " tall" : ""}"><table><thead><tr><th>Run</th><th>PL</th><th class="num">Score</th><th>Fire / Complexity</th><th>Crews</th><th>7-Day</th><th>ERCy</th><th class="num">Starts (prev. day)</th><th>Snapshot</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
   const RESOURCE_FILES = [["crews_daily.csv", "Every crew (SWA Type 1 IHC, OOA Type 1 IHC, SWA Type 2IA) with its status, location and incident, every run"],
     ["imts_daily.csv", "Every IMT with its status and incident, every run"]];
@@ -1195,16 +1233,12 @@
       <p class="muted small">The whole database (weather, fire starts, ERC/BI, forecasts) is under <a href="#history">History &amp; Data</a>.</p></section>
     <div class="grid-2">
       <section class="panel">
-        <h3>Element weights</h3>
-        <div class="rating-cards">
-          ${Object.entries(C.weightPresets).map(([k, p]) => `<label class="rating-card"><input type="radio" name="preset" id="preset-${k}" data-path="preset" data-rerender value="${k}" ${state.preset === k ? "checked" : ""}>
-            <span class="t" style="color:var(--ink)">${esc(p.label)}</span><p>${C.elements.map((e) => `${esc(e.name)} ${fmt2(p.weights[e.key])}`).join(" · ")}<br><span class="small">${esc(p.source)}</span></p></label>`).join("")}
-          <label class="rating-card"><input type="radio" name="preset" id="preset-custom" data-path="preset" data-rerender value="custom" ${custom ? "checked" : ""}>
-            <span class="t" style="color:var(--ink)">Custom weights</span><p>Set each element's maximum contribution below.</p></label>
-        </div>
+        <h3>Year-round weights</h3>
+        <p class="small">One weighting all year (there are no shoulder or fire season settings). ${esc(C.weightPresets[C.defaultPreset].source)}.${custom ? ` <b>Showing your own trial weights</b> (this browser only). <button class="btn" data-act="weights-reset">Back to year-round</button>` : ""}</p>
         <div class="table-wrap"><table><thead><tr><th>Element</th><th class="num">Max contribution</th></tr></thead><tbody>
-          ${C.elements.map((e) => `<tr><td>${esc(e.name)}</td><td class="num"><input type="number" step="0.05" min="0" max="1" id="w-${e.key}" data-path="weights.${e.key}" data-num value="${w[e.key]}" ${custom ? "" : "disabled"}></td></tr>`).join("")}
+          ${C.elements.filter((e) => e.inPl !== false).map((e) => `<tr><td>${esc(e.name)}</td><td class="num">${EDIT ? `<input type="number" step="0.05" min="0" max="1" id="w-${e.key}" data-path="weights.${e.key}" data-num value="${w[e.key]}">` : fmt2(w[e.key])}</td></tr>`).join("")}
         </tbody></table></div>
+        <p class="muted small">IMTs aren't a separate element: they count inside Fire Activity. ${EDIT ? "Changing a weight here tries it in this browser only." : "Weights are set in <code>js/config.js</code>; Season Review → Try different criteria tests other weights on past days."}</p>
         <div id="summary"></div>
       </section>
       <section class="panel">
@@ -1235,11 +1269,10 @@
   };
   SUMMARY.model = () => {
     const t = result.weightTotal;
-    const old = ["shoulder", "season"].map((k) => { const o = calc.oldMethod(state, k); return `${esc(C.weightPresets[k].label.replace(/^Old: | \(for comparison\)$/g, ""))} PL${o.pl} (${fmt3(o.score)})`; }).join(" · ");
     return (Math.abs(t - 1) > 0.001 ? `<p class="warn">Weights add up to ${fmt2(t)}. They should add up to 1.00.</p>` : `<p class="muted small">Weights add up to 1.00.</p>`) +
-      `<p class="small">Today with the old spreadsheet method (large-fire rating only, no PL2 hold): ${old}. Every run archives these next to the new PL so the two can be compared in <a href="#history">History &amp; Data</a>.</p>` +
       `<p class="muted small">PL3 and above need fire on the ground: with Fire Activity at Minimum the PL is held at PL${C.plGate.maxPlWithoutFire}.</p>`;
   };
+
 
   /* ---------- Season Review: is the criteria working? ---------- */
   const rv = { range: "all", from: "", to: "", method: "model", trial: null };
@@ -1308,19 +1341,15 @@
           <label class="field"><span>Fire Activity</span>${n("w-fire", c.weights.fire, "0.05")}</label>
           <label class="field"><span>7-Day</span>${n("w-outlook", c.weights.outlook, "0.05")}</label>
           <label class="field"><span>ERCy</span>${n("w-danger", c.weights.danger, "0.05")}</label>
-          <label class="field"><span>IMTs</span>${n("w-imt", c.weights.imt, "0.05")}</label>
           <label class="field"><span>Crews</span>${n("w-crews", c.weights.crews, "0.05")}</label></div></div>
         <div><h4>PL lines (score at which each PL starts)</h4><div class="row">${c.plLevels.slice(1).map((l) => `<label class="field"><span>PL${l.pl}</span>${n(`pl-${l.pl}`, l.min, "0.005")}</label>`).join("")}</div>
           <label class="field"><span>Hold PL without fire on the ground at (0 = no hold)</span>${n("gate", c.plGate.maxPlWithoutFire || 0)}</label></div>
         <div><h4>Starts per day (3-day avg) for Low / Mod / High / Max</h4><div class="row">${M.startsPerDay.map((b, i) => `<label class="field"><span>${b.rating}</span>${n(`s-${i}`, b.atLeast, "0.5")}</label>`).join("")}</div></div>
         <div><h4>Escapes for Low / Mod / High / Max</h4><div class="row">${M.escapes.map((b, i) => `<label class="field"><span>${b.rating}</span>${n(`e-${i}`, b.atLeast)}</label>`).join("")}</div></div>
-        <div><h4>Resources busy in the Southwest (+1 step)</h4><div class="row">
-          <label class="field"><span>CIMTs on SW incidents ≥</span>${n("cap-cimt", M.capacity.minCimtCommittedInSw)}</label>
-          <label class="field"><span>Type 3 teams on SW incidents ≥</span>${n("cap-t3", M.capacity.minT3CommittedInSw)}</label>
-          <label class="field"><span>Crews in the SW committed ≥ %</span>${n("cap-crew", Math.round(M.capacity.minCrewShareCommittedInSw * 100))}</label></div></div>
-        <div><h4>7-Day rising (+1 step)</h4><div class="row">
-          <label class="field"><span>Days 4–7 above days 1–3 by</span>${n("o-rise", M.outlook.risingBy, "0.5")}</label>
-          <label class="field"><span>High-risk PSA-days ≥</span>${n("o-hr", M.outlook.minHighRiskPsaDays)}</label></div></div>
+        <div><h4>IMTs on Southwest incidents (Fire Activity levels)</h4><div class="row">
+          <label class="field"><span>+1: CIMTs ≥</span>${n("cap-cimt", (M.capacity.imtLevels[0] || {}).cimt || 0)}</label>
+          <label class="field"><span>+1: or Type 3 teams ≥</span>${n("cap-t3", (M.capacity.imtLevels[0] || {}).t3 || 0)}</label>
+          <label class="field"><span>+2: CIMTs ≥</span>${n("cap-cimt2", (M.capacity.imtLevels[1] || {}).cimt || 0)}</label></div></div>
         <div><h4>7-Day rating: average score below…</h4><div class="row">${c.outlookBands.filter((b) => Number.isFinite(b.below)).map((b, i) => `<label class="field"><span>${b.rating}</span>${n(`ob-${i}`, b.below)}</label>`).join("")}</div></div>
         <div><h4>ERCy Extreme when PSAs at 97th+ ≥</h4>${n("ex", c.extremeCount)}</div>
         <div><h4>SWA Type 2IA crews</h4><select id="rv-t-t2ia">${[["", "As each run had it"], ["yes", "Count them"], ["no", "Don't count them"]].map(([v, l]) => `<option value="${v}" ${(c.includeT2IA === true ? "yes" : c.includeT2IA === false ? "no" : "") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -1335,14 +1364,13 @@
     const base = Review.criteria();
     const R4 = ["Low", "Moderate", "High", "Maximum"];
     return {
-      weights: { fire: v("w-fire"), outlook: v("w-outlook"), danger: v("w-danger"), imt: v("w-imt"), crews: v("w-crews") },
+      weights: { fire: v("w-fire"), outlook: v("w-outlook"), danger: v("w-danger"), imt: 0, crews: v("w-crews") },
       plLevels: base.plLevels.map((l) => (l.pl === 1 ? l : { ...l, min: v(`pl-${l.pl}`) })),
       plGate: { maxPlWithoutFire: v("gate") },
       fireActivityModel: {
         startsPerDay: R4.map((r, i) => ({ rating: r, atLeast: v(`s-${i}`) })),
         escapes: R4.map((r, i) => ({ rating: r, atLeast: v(`e-${i}`) })),
-        capacity: { minCimtCommittedInSw: v("cap-cimt"), minT3CommittedInSw: v("cap-t3"), minCrewShareCommittedInSw: v("cap-crew") / 100 },
-        outlook: { risingBy: v("o-rise"), minHighRiskPsaDays: v("o-hr") },
+        capacity: { imtLevels: [{ levels: 1, cimt: v("cap-cimt"), t3: v("cap-t3") }, { levels: 2, cimt: v("cap-cimt2") }].filter((l) => l.cimt || l.t3) },
       },
       outlookBands: base.outlookBands.map((b, i) => (Number.isFinite(b.below) ? { ...b, below: v(`ob-${i}`) } : b)),
       extremeCount: v("ex"),
@@ -1358,7 +1386,6 @@ plGate = ${JSON.stringify(c.plGate)};
 fireActivityModel.startsPerDay = ${JSON.stringify(M.startsPerDay)};
 fireActivityModel.escapes = ${JSON.stringify(M.escapes)};
 fireActivityModel.capacity = ${JSON.stringify(M.capacity)};
-fireActivityModel.outlook.risingBy = ${M.outlook.risingBy}; fireActivityModel.outlook.minHighRiskPsaDays = ${M.outlook.minHighRiskPsaDays};
 outlook.bands = ${JSON.stringify(c.outlookBands).replace(/null/g, "Infinity")};
 danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewAvailability.includeT2IA = ${c.includeT2IA};` : ""}`;
   }
@@ -1401,7 +1428,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
 
     // 1. timeline
     const s1 = sec(`PL score and new fire starts · ${fmtDate(D.from)} – ${fmtDate(D.to)}`, `
-      <div class="legend rv-legend"><span><i style="background:var(--ink)"></i>${esc(D.methods.model.label)}</span>${rv.trial ? `<span><i style="background:#0e9f9a"></i>Trial criteria</span>` : ""}<span><i class="dash" style="border-color:var(--muted)"></i>Old: fire season</span><span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3),var(--pl4))"></i>Published PL (strip under the chart)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span></div>
+      <div class="legend rv-legend"><span><i style="background:var(--ink)"></i>${esc(D.methods.model.label)}</span>${rv.trial ? `<span><i style="background:#0e9f9a"></i>Trial criteria</span>` : ""}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3),var(--pl4))"></i>Published PL (strip under the chart)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}</div>
       <figure class="chart">${reviewChart(days)}</figure>`);
 
     // 2. PL by method
@@ -1414,7 +1441,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <h4>What followed each PL · ${esc(sel.label)}</h4>
       <div class="table-wrap"><table><thead><tr><th>PL</th><th class="num">Days</th><th class="num">Starts that day</th><th class="num">Starts next 7 days (avg)</th><th class="num">Most in 7 days</th><th class="num">Acres next 7 days (avg)</th><th class="num">Active T3+ fires (avg)</th><th class="num">Days with an escape</th></tr></thead><tbody>${orows}</tbody></table></div>
       ${verdict(sel.verdict)}
-      <p class="small muted">"Current criteria" re-scores every archived run with today's js/config.js, so a season run under older settings can still be judged against the new ones. The old methods are the spreadsheet's shoulder-season and fire-season weightings.</p>`);
+      <p class="small muted">"Current criteria" re-scores every archived run with today's js/config.js, so a season run under older settings can still be judged against the new ones.</p>`);
 
     // 3. elements
     const thin = D.elements.filter((e) => e.rows.reduce((a, r) => a + r.days, 0) < 10);
@@ -1439,7 +1466,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
           <p class="small">${T.escapes.n ? `Recorded on ${T.escapes.n} runs; the busiest 10% had ${dash(T.escapes.p90)}+, highest ${dash(T.escapes.max)}.` : "Not recorded in this range yet (it's counted from the Nov 16, 2026 version on)."}</p>
           ${T.escapes.n ? bandTable(T.escapeBands, M.escapes.map((b) => b.atLeast), "Escapes") : ""}
           <h4>Steps and the PL2 hold</h4>
-          <p class="small">Resources-busy-in-the-Southwest step on <b>${T.steps.capacity}</b> run days, 7-Day step on <b>${T.steps.outlook}</b>. PL held at PL2 (no fire on the ground) on <b>${T.steps.held}</b> days${T.steps.heldStarts.length ? `; those days were followed by ${(T.steps.heldStarts.reduce((a, b) => a + b, 0) / T.steps.heldStarts.length).toFixed(1)} starts over the next 7 days on average (most ${Math.max(...T.steps.heldStarts)})` : ""}. If held days were often followed by a busy week, the hold may be holding the PL down too long.</p></div>
+          <p class="small">IMTs-busy-in-the-Southwest levels added on <b>${T.steps.capacity}</b> run days.${T.steps.outlook ? ` 7-Day step (older criteria) on <b>${T.steps.outlook}</b>.` : ""} PL held at PL2 (no fire on the ground) on <b>${T.steps.held}</b> days${T.steps.heldStarts.length ? `; those days were followed by ${(T.steps.heldStarts.reduce((a, b) => a + b, 0) / T.steps.heldStarts.length).toFixed(1)} starts over the next 7 days on average (most ${Math.max(...T.steps.heldStarts)})` : ""}. If held days were often followed by a busy week, the hold may be holding the PL down too long.</p></div>
       </div>`);
 
     // 5. per-PSA checks
@@ -1469,16 +1496,16 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const fcRows = FC.rows.map((r) => `<tr><td>${r.lead === 0 ? "Today (this tool's PL)" : `${r.lead} day${r.lead > 1 ? "s" : ""} ahead`}</td><td class="num">${r.n}</td><td class="num"><b>${pctS(r.exact)}</b></td><td class="num">${pctS(r.within1)}</td>
       <td class="num">${r.bias > 0 ? "+" : ""}${r.bias}</td><td class="num">${r.mae}</td><td class="num">${r.lead === 0 ? "–" : pctS(r.persistExact)}</td><td class="num">${r.lead === 0 ? "–" : dash(r.persistMae)}</td></tr>`).join("");
     const sFc = sec("Forecast vs actual PL", FC.rows.length ? `
-      <div class="table-wrap"><table><thead><tr><th>Lead</th><th class="num">Forecasts</th><th class="num">Exactly right</th><th class="num">Within 1 PL</th><th class="num">Average error</th><th class="num">Average miss (PLs)</th><th class="num">"No change" exactly right</th><th class="num">"No change" average miss</th></tr></thead><tbody>${fcRows}</tbody></table></div>
+      <div class="table-wrap"><table class="center-cols"><thead><tr><th>Lead</th><th class="num">Forecasts</th><th class="num">Exactly right</th><th class="num">Within 1 PL</th><th class="num">Average error</th><th class="num">Average miss (PLs)</th><th class="num">"No change" exactly right</th><th class="num">"No change" average miss</th></tr></thead><tbody>${fcRows}</tbody></table></div>
       <p class="small muted">Actual PL: NICC (or the SWCC page) each day from Nov 19, 2026 on, and the published PLs before that. Average error above 0 means the forecast ran high. "No change" is the actual PL on the day the forecast was made, carried forward: the forecast is adding something when it beats that.</p>
-      ${FC.misses.length ? `<details class="day-more"><summary>Forecasts that missed (${FC.misses.length} most recent)</summary><div class="table-wrap"><table><thead><tr><th>For</th><th>Made</th><th class="num">Lead</th><th class="num">Forecast</th><th class="num">Actual</th><th>Fire Activity</th><th>7-Day</th><th>ERCy</th></tr></thead><tbody>
+      ${FC.misses.length ? `<details class="day-more"><summary>Forecasts that missed (${FC.misses.length} most recent)</summary><div class="table-wrap"><table class="center-cols"><thead><tr><th>For</th><th>Made</th><th class="num">Lead</th><th class="num">Forecast</th><th class="num">Actual</th><th>Fire Activity</th><th>7-Day</th><th>ERCy</th></tr></thead><tbody>
         ${FC.misses.map((m) => `<tr><td>${fmtDate(m.target)}</td><td>${esc(String(m.issued).slice(5, 16).replace("T", " "))}</td><td class="num">${m.lead}</td><td class="num">PL${m.forecast}</td><td class="num">PL${m.actual}</td><td>${m.fire ? chip(m.fire) : ""}</td><td>${m.outlook ? chip(m.outlook) : ""}</td><td>${m.danger ? chip(m.danger) : ""}</td></tr>`).join("")}</tbody></table></div></details>` : ""}`
       : `<p class="verdict few">… Forecasts are archived from Nov 19, 2026 on (forecast_pl.csv), and checked once the actual PL for their day is in. This fills in over the coming days.</p>`);
 
     // 5c. days the official PL differed from the tool, with the reasons
     const diffs = (health.compare || []).filter((r) => r.differs === "yes" && (!D.from || r.date >= D.from) && (!D.to || r.date <= D.to));
     const rmap = Object.fromEntries((health.reasons || []).map((r) => [String(r.date).slice(0, 10), r]));
-    const sDiff = diffs.length ? sec("When the official PL differed from the tool", `<div class="table-wrap"><table><thead><tr><th>Date</th><th class="num">Official</th><th class="num">Tool</th><th>Reason</th></tr></thead><tbody>
+    const sDiff = diffs.length ? sec("When the official PL differed from the tool", `<div class="table-wrap"><table class="center-cols"><thead><tr><th>Date</th><th class="num">Official</th><th class="num">Tool</th><th>Reason</th></tr></thead><tbody>
       ${diffs.map((r) => `<tr><td>${fmtDate(r.date)}</td><td class="num">PL${r.official_pl}</td><td class="num">PL${r.tool_pl}</td><td>${rmap[r.date] && rmap[r.date].reason ? esc(rmap[r.date].reason) : `<span class="warn-t">no reason yet</span>`}</td></tr>`).join("")}</tbody></table></div>
       <p class="small muted">${diffs.length} day${diffs.length > 1 ? "s" : ""} in this range. The reasons are the best guide to what the criteria are missing.</p>`) : "";
     // criteria versions in the range
@@ -1504,7 +1531,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const maxS = Math.max(4, ...days.map((d) => d.total || 0));
     const ys = (v) => T + (1 - v / maxS) * (H - T - B), yp = (v) => T + (1 - v) * (H - T - B);
     const bands = C.plLevels.map((l, i) => { const top = (C.plLevels[i + 1] || { min: 1 }).min;
-      return `<rect x="${L}" width="${W - L - R}" y="${yp(top)}" height="${yp(l.min) - yp(top)}" fill="var(--pl${l.pl})" opacity=".08"/>`; }).join("");
+      return `<rect class="pl-band" x="${L}" width="${W - L - R}" y="${yp(top)}" height="${yp(l.min) - yp(top)}" fill="var(--pl${l.pl})"/>`; }).join("");
     const bars = days.map((d, i) => { if (!d.starts) return "";
       let y0 = H - B;
       return [["lightning", "var(--c-light)"], ["human", "var(--c-human)"], ["unknown", "var(--c-unk)"]].map(([k, c]) => { const v = n0(d.starts[k]) || 0; if (!v) return ""; const h = (H - T - B) * (v / maxS); y0 -= h;
@@ -1513,7 +1540,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       days.forEach((d, i) => { const v = d.run ? get(d) : null; if (v === null || v === undefined || !Number.isFinite(+v)) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(1)},${yp(+v).toFixed(1)}`); });
       if (cur.length) segs.push(cur);
       return segs.map((p) => (p.length > 1 ? `<polyline points="${p.join(" ")}" fill="none" ${style}/>` : `<circle cx="${p[0].split(",")[0]}" cy="${p[0].split(",")[1]}" r="2.5" ${style.replace("stroke=", "fill=")}/>`)).join(""); };
-    const lines = line((d) => n0(d.run.old_season_score), `stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"`)
+    const lines = startsAverages(days, x, ys, (d) => (d.starts ? n0(d.total) : null))
       + (rv.trial ? line((d) => d.trial && d.trial.score, `stroke="#0e9f9a" stroke-width="2.25"`) : "")
       + line((d) => n0(d.run.model_score !== "" && d.run.model_score !== undefined ? d.run.model_score : d.run.score), `stroke="var(--ink)" stroke-width="2"`);
     const yl = [0, 0.25, 0.5, 0.75, 1].map((v) => `<text x="${L - 6}" y="${yp(v) + 4}" text-anchor="end">${v}</text>`).join("");
@@ -1552,17 +1579,17 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       ["All days", T.startsAvg3.p50, T.startsAvg3.p75, T.startsAvg3.p90, T.startsAvg3.p97, T.startsAvg3.max],
       [B("Current lines Low/Mod/High/Max"), ...T.current], ...(T.suggested ? [[B("Percentile lines (days with fire)"), ...T.suggested]] : []), [],
       [H("Band"), H("Days")], ...Object.entries(T.startsBands).map(([k, v]) => [{ v: k, s: k }, v]), [],
-      [B("Resources-busy step days"), T.steps.capacity], [B("7-Day step days"), T.steps.outlook], [B("Days held at PL2"), T.steps.held] ] });
+      [B("IMT level days"), T.steps.capacity], [B("Days held at PL2"), T.steps.held] ] });
     const psa = (title, rows) => [[H(title), H("PSA-days"), H("With a start"), H("Starts (avg)")], ...rows.map((r) => [String(r.level), r.psaDays, r.anyStart === null ? "" : Math.round(r.anyStart * 100) / 100, r.avg ?? ""]), []];
     sheets.push({ name: "PSA checks", cols: [22, 12, 14, 14], rows: [...psa("7-Day Day 1 level", D.outlook.rows), ...psa("ERCy percentile", D.ercy.rows), ...psa("Lowest RH", D.wx.rh), ...psa("Wind", D.wx.wind), ...psa("Rain", D.wx.rain)] });
-    const dayRow = (d) => [d.date, D.plOf(d) || "", d.run ? d.run.pl : "", d.run ? d.run.model_pl : "", d.trial ? d.trial.pl : "", d.run ? d.run.old_shoulder_pl : "", d.run ? d.run.old_season_pl : "",
-      d.run ? (d.trial ? d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) : "", d.run ? d.run.outlook_rating : "", d.run ? d.run.danger_rating : "", d.run ? d.run.imt_rating : "", d.run ? d.run.crews_rating : "",
+    const dayRow = (d) => [d.date, D.plOf(d) || "", d.run ? d.run.pl : "", d.run ? d.run.model_pl : "", d.trial ? d.trial.pl : "",
+      d.run ? (d.trial ? d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) : "", d.run ? d.run.outlook_rating : "", d.run ? d.run.danger_rating : "", d.run ? d.run.crews_rating : "",
       d.total ?? "", d.lightning ?? "", d.human ?? "", d.acres ?? "", d.starts3 ?? "", d.next7 ?? "", d.next7Acres ?? ""];
-    sheets.push({ name: "Days to look at", cols: [12, 8, 10, 10, 10, 10, 10, 14, 12, 12, 12, 12, 10, 10, 10, 10, 10, 12, 12], rows: [
-      [B("PL looked low")], [H("Date"), H("PL judged"), H("Published"), H("Current"), H("Trial"), H("Old shoulder"), H("Old season"), H("Fire Activity"), H("7-Day"), H("ERCy"), H("IMTs"), H("Crews"), H("Starts"), H("Lightning"), H("Human"), H("Acres"), H("3-day avg"), H("Next 7 days"), H("Acres next 7")],
+    sheets.push({ name: "Days to look at", cols: [12, 8, 10, 10, 10, 14, 12, 12, 12, 10, 10, 10, 10, 10, 12, 12], rows: [
+      [B("PL looked low")], [H("Date"), H("PL judged"), H("Published"), H("Current"), H("Trial"), H("Fire Activity"), H("7-Day"), H("ERCy"), H("Crews"), H("Starts"), H("Lightning"), H("Human"), H("Acres"), H("3-day avg"), H("Next 7 days"), H("Acres next 7")],
       ...D.miss.low.map(dayRow), [], [B("PL looked high")], ...D.miss.high.map(dayRow) ] });
-    sheets.push({ name: "Every day", cols: [12, 8, 10, 10, 10, 10, 10, 14, 12, 12, 12, 12, 10, 10, 10, 10, 10, 12, 12], rows: [
-      [H("Date"), H("PL judged"), H("Published"), H("Current"), H("Trial"), H("Old shoulder"), H("Old season"), H("Fire Activity"), H("7-Day"), H("ERCy"), H("IMTs"), H("Crews"), H("Starts"), H("Lightning"), H("Human"), H("Acres"), H("3-day avg"), H("Next 7 days"), H("Acres next 7")],
+    sheets.push({ name: "Every day", cols: [12, 8, 10, 10, 10, 14, 12, 12, 12, 10, 10, 10, 10, 10, 12, 12], rows: [
+      [H("Date"), H("PL judged"), H("Published"), H("Current"), H("Trial"), H("Fire Activity"), H("7-Day"), H("ERCy"), H("Crews"), H("Starts"), H("Lightning"), H("Human"), H("Acres"), H("3-day avg"), H("Next 7 days"), H("Acres next 7")],
       ...D.days.map(dayRow) ] });
     downloadBytes(window.PL_XLSX(sheets), `SWA_PL_Season_Review_${D.from}_to_${D.to}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   }
@@ -1712,7 +1739,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const rs = Object.fromEntries((health.reasons || []).map((r) => [String(r.date).slice(0, 10), r]));
     const days = [...new Set([...cmp.map((r) => r.date), ...Object.keys(rs)])].sort().reverse().slice(0, 60);
     return `<section class="panel"><h3>When the official PL differed from the tool</h3>
-      <div class="table-wrap"><table><thead><tr><th>Date</th><th class="num">Official</th><th class="num">Tool</th><th>Reason</th><th>By</th></tr></thead><tbody>
+      <div class="table-wrap"><table class="center-cols"><thead><tr><th>Date</th><th class="num">Official</th><th class="num">Tool</th><th>Reason</th><th>By</th></tr></thead><tbody>
       ${days.map((d) => { const c1 = cmp.find((r) => r.date === d) || {}, r = rs[d] || {}; return `<tr><td>${fmtDate(d)}</td><td class="num">PL${c1.official_pl || r.official_pl || "?"}</td><td class="num">PL${c1.tool_pl || r.tool_pl || "?"}</td><td>${r.reason ? esc(r.reason) : `<span class="warn-t">no reason yet</span>`}</td><td>${esc(r.entered_by || "")}</td></tr>`; }).join("")}
       </tbody></table></div>
       <p class="muted small">Reasons are kept in <code>decisions/pl_reasons.csv</code> in the repository (see decisions/README.md); the scheduled job never changes that file.</p></section>`;
@@ -1733,7 +1760,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         return `<tr${on(cur === b.rating)}><td>${chip(b.rating)}</td><td>${i === 0 ? `under ${hi}` : hi === null ? `${b.atLeast} or more` : `${b.atLeast} to under ${hi}`} ${unit}</td></tr>`; }).join("");
     };
     // 1. PL score
-    const elRows = r.elements.map((e) => `<tr><td>${esc(e.name)}</td><td>${chip(e.rating, false, e.inverted)}</td>
+    const elRows = r.elements.filter((e) => e.inPl !== false || e.weight).map((e) => `<tr><td>${esc(e.name)}</td><td>${chip(e.rating, false, e.inverted)}</td>
       <td class="num">${fmt2(e.multiplier)}</td><td class="num">× ${fmt2(e.weight)}</td><td class="num">= <b>${fmt3(e.contribution)}</b></td></tr>`).join("");
     const plRows = C.plLevels.map((p, i) => { const nx = C.plLevels[i + 1];
       return `<tr${on(r.scorePl === p.pl)}><td><b>PL${p.pl}</b></td><td>${nx ? `${p.min} to under ${nx.min}` : `${p.min} or more`}</td></tr>`; }).join("");
@@ -1741,7 +1768,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <p>Each element gets an adjective rating. The rating's multiplier times the element's weight is its contribution, and the contributions add up to the PL score.</p>
       <div class="table-wrap"><table><thead><tr><th>Element</th><th>Rating</th><th class="num">Multiplier</th><th class="num">Weight</th><th class="num">Contribution</th></tr></thead>
         <tbody>${elRows}<tr class="total-row"><td colspan="4">PL score</td><td class="num"><b>${fmt3(r.score)}</b></td></tr></tbody></table></div>
-      <p class="small muted">Multipliers: Minimum 0 · Low 0.25 · Moderate 0.5 · High 0.75 · Maximum/Extreme 1. IMT and crew availability use the inverted scale (fewer available = higher), but they carry no weight of their own: they count inside Fire Activity (step 2).</p>
+      <p class="small muted">Multipliers: Minimum 0 · Low 0.25 · Moderate 0.5 · High 0.75 · Maximum/Extreme 1. Crew availability uses the inverted scale (fewer available = higher). Four elements make the PL: Fire Activity ${fmt2(r.weights.fire)}, crew availability ${fmt2(r.weights.crews)}, 7-Day ${fmt2(r.weights.outlook)}, ERCy ${fmt2(r.weights.danger)}: the spreadsheet's fire-season weights with the IMT weight (0.2) moved into Fire Activity, because IMTs now count there (step 2d). IMTs aren't scored separately: they're counted once, inside Fire Activity (step 2d). Crews have their own weight and are also a small part of Fire Activity (+1 level at most, step 2e).</p>
       <div class="grid-2"><div class="table-wrap"><table><thead><tr><th>PL</th><th>Score</th></tr></thead><tbody>${plRows}</tbody></table></div>
       <div><h4>PL3 and above need fire on the ground</h4>
         <p>If Fire Activity is Minimum, the PL is held at PL${C.plGate.maxPlWithoutFire} however high the 7-Day and ERCy are.</p>
@@ -1752,11 +1779,11 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     // 2. Fire Activity
     const lgRows = C.fireActivity.map((g) => `<tr${on(f.large === g.rating)}><td>${chip(g.rating)}</td><td>${g.maxIncidents === 0 ? "no T3+ incidents" : Number.isFinite(g.maxIncidents) ? `up to ${g.maxIncidents} T3+ incidents, no more than ${g.maxComplex} T2/complex` : "more than that"}</td></tr>`).join("");
     const cap = M.capacity, im = r.imt, cr = r.crews;
-    const capHit = f.steps.some((x) => x.kind === "capacity"), outHit = f.steps.some((x) => x.kind === "outlook");
+    const capHit = f.steps.some((x) => x.kind === "imt");
     const front = o.daily.length === 7 ? (o.daily[0].score + o.daily[1].score + o.daily[2].score) / 3 : NaN;
     const back = o.daily.length === 7 ? (o.daily[3].score + o.daily[4].score + o.daily[5].score + o.daily[6].score) / 4 : NaN;
     const highDays = o.daily.reduce((a, d) => a + d.counts[4], 0);
-    const s2 = section("2 · Fire Activity: how many resources we need and how hard they're working", `
+    const s2 = section("2 · Fire Activity / Complexity: how much fire, how complex, how busy", `
       <div class="grid-2">
         <div><h4>a. Large fires</h4><p class="small">Active, uncontained T3+ incidents in the SW PSAs (WFIGS). When WFIGS has no complexity for a fire (or still lists it as Type 4/5), it counts as a Type 3 once it reaches NWCG large-fire size: ${(C.autoData.fireActivity || {}).largeFireAcresTimber || 100} acres in timber, ${(C.autoData.fireActivity || {}).largeFireAcresOther || 300} acres in grass/brush or when the fuel isn't given. Today: <b>${f.complex}</b> T2/complex, <b>${f.t3}</b> T3${(state.fire.byAcres || []).length ? ` (${state.fire.byAcres.length} counted by size: ${state.fire.byAcres.map((x) => esc(x.name)).join(", ")})` : ""}.</p>
           <div class="table-wrap"><table><tbody>${lgRows}</tbody></table></div></div>
@@ -1767,15 +1794,15 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       </div>
       <p class="calc-result">c. Demand = higher of large fires ${chip(f.large)} and initial attack ${chip(f.ia)} = ${chip(f.demand)}</p>
       <div class="grid-2">
-        <div${capHit ? ` class="hit"` : ""}><h4>d. Resources busy in the Southwest: +1 step</h4>
-          <p class="small">When ${cap.minCimtCommittedInSw}+ CIMTs or ${cap.minT3CommittedInSw}+ Type 3 teams are on Southwest incidents, or ${Math.round(cap.minCrewShareCommittedInSw * 100)}%+ of the crews in the Southwest are committed there (crews out of area are left out of the count: 20 crews with 5 out of area means 15 in the Southwest). Teams and crews out of area, off rotation or unavailable for the season don't count, so they never raise the PL.</p>
-          <p class="small">Today: ${im.commCimtSw} CIMT${im.commCimtSw === 1 ? "" : "s"} and ${im.commT3Sw} Type 3 team${im.commT3Sw === 1 ? "" : "s"} on Southwest incidents${im.commOut ? ` (${im.commOut} out of area, not counted)` : ""}; ${cr.committedSw} of the ${cr.pool} crews in the Southwest committed (${Math.round(cr.committedSwShare * 100)}%)${cr.committedOut ? `; ${cr.committedOut} out of area, left out of the count` : ""} → <b>${capHit ? "+1" : f.demand === "Minimum" && (im.commCimtSw >= cap.minCimtCommittedInSw || im.commT3Sw >= cap.minT3CommittedInSw || cr.committedSwShare >= cap.minCrewShareCommittedInSw) ? "would add +1, but no fire on the ground" : "no step"}</b></p></div>
-        <div${outHit ? ` class="hit"` : ""}><h4>e. 7-Day rising: +1 step</h4>
-          <p class="small">When the 7-Day rating is already High/Maximum, or days 4–7 average ${M.outlook.risingBy}+ points above days 1–3 with ${M.outlook.minHighRiskPsaDays}+ high-risk PSA-days in the week.</p>
-          <p class="small">Today: rating ${chip(o.rating)}; days 1–3 average ${Number.isFinite(front) ? front.toFixed(1) : "–"}, days 4–7 ${Number.isFinite(back) ? back.toFixed(1) : "–"}; ${highDays} high-risk PSA-days → <b>${outHit ? "+1" : "no step"}</b></p></div>
+        <div${capHit ? ` class="hit"` : ""}><h4>d. IMTs busy in the Southwest: +1 or +2 levels</h4>
+          <p class="small">${imtRuleText(cap)}. Only teams on Southwest incidents count; teams out of area, off rotation or unavailable for the season don't, so they never raise the PL. (IMT availability is no longer its own element: IMTs count here.)</p>
+          <p class="small">Today: ${im.commCimtSw} CIMT${im.commCimtSw === 1 ? "" : "s"} and ${im.commT3Sw} Type 3 team${im.commT3Sw === 1 ? "" : "s"} on Southwest incidents${im.commOut ? ` (${im.commOut} out of area, not counted)` : ""} → <b>${capHit ? `+${f.steps.filter((x) => x.kind === "imt").length}` : f.demand === "Minimum" && calc.imtLevels(im.commCimtSw, im.commT3Sw, cap) ? "would add a level, but no fire on the ground" : "no level added"}</b></p></div>
+        <div${f.steps.some((x) => x.kind === "crews") ? ` class="hit"` : ""}><h4>e. Crews: a small part (+1 level at most)</h4>
+          <p class="small">Crews are mainly their own element (crew availability, weight ${fmt2(r.weights.crews)} in section 1). They add to Fire Activity only when most of them are working Southwest fires: <b>+1 level when ${Math.round((cap.minCrewShareCommittedInSw || 0) * 100)}%+ of the crews in the Southwest are committed on Southwest incidents</b> (crews out of area and done for the season are left out of the count). Today: ${pct(cr.committedSwShare)} (${cr.committedSw} of ${cr.pool}) → <b>${f.steps.some((x) => x.kind === "crews") ? "+1" : "no level added"}</b>.</p>
+          <p class="small muted">The 7-Day Fire Potential Outlook isn't part of Fire Activity; it has its own weight.</p></div>
       </div>
       <p class="calc-result">Fire Activity = demand ${chip(f.demand)} ${f.steps.map(() => "+ 1").join(" ")} = ${chip(f.computed)}${f.mode === "override" ? ` · set by hand to ${chip(f.rating)}` : ""}</p>
-      <p class="small muted">Steps d and e only apply when there is fire on the ground (demand above Minimum), and the result stops at Maximum. All thresholds are starting values in <code>fireActivityModel</code> in js/config.js, to be tuned against the archive.</p>`);
+      <p class="small muted">IMT and crew levels only apply when there is fire on the ground (demand above Minimum), and the result stops at Maximum. At most +3 (2 for IMTs, 1 for crews). All thresholds are starting values in <code>fireActivityModel</code> in js/config.js, to be tuned against the archive.</p>`);
     // 3. Fire potential
     const out = C.outlook || {};
     const s3 = section("3 · 7-Day Fire Potential Trend and PSA ERCy", `
@@ -1786,19 +1813,10 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
           <p class="calc-result">97+: ${r.danger.bins.p97plus} · 90–96: ${r.danger.bins.p90to96} · 50–89: ${r.danger.bins.p50to89} · under 50: ${r.danger.bins.below50} → ${chip(r.danger.rating)}</p></div>
       </div>
       <div class="grid-2">
-        <div><h4>IMT availability</h4><p class="small">CIMTs available: 0 Minimum, 1–2 Low, 3 Moderate, 4+ High, Maximum if 4+ Type 3 teams are also available. No weight in the year-round PL; IMTs count through step 2d (teams on Southwest incidents). A committed team is in the Southwest when its incident dispatch/GACC is a Southwest center or SWCC, or its incident state is AZ or NM. Today ${im.availCimt} CIMTs, ${im.availT3} Type 3 available → ${chip(im.rating, false, true)}; ${im.commCimtSw + im.commT3Sw} committed in the Southwest, ${im.commOut} out of area.</p></div>
-        <div><h4>Crew availability</h4><p class="small">(Available + prepositioned at SWCC) ÷ crews in the Southwest: SWA crews (plus Type 2IA crews if they're switched on) minus those committed out of area (C-O). 20 crews with 5 out of area means 15 in the Southwest. No weight in the year-round PL; crews count through step 2d. Today ${cr.totalAvail} ÷ ${cr.pool} = ${Math.round(cr.ratio * 100)}% → ${chip(cr.rating, false, true)}${cr.committedOut ? ` (${cr.committedOut} out of area left out)` : ""}. SWA Type 2IA crews: ${cr.includeT2IA ? "counted" : "not counted"} (<code>crewAvailability.includeT2IA</code>).</p></div>
+        <div><h4>Crew availability</h4><p class="small">(Available + prepositioned at SWCC) ÷ crews in the Southwest: SWA crews (plus Type 2IA crews if they're switched on) minus those committed out of area (C-O). 20 crews with 5 out of area means 15 in the Southwest. Crews done for the season (UE) are left out too, so with every crew UE (the off season) crew availability adds nothing. Weight ${fmt2(r.weights.crews)} in the PL score (inverted: fewer available, higher PL).${cr.offSeason ? ` Today ${cr.offSeason} UE left out.` : ""} Today ${cr.totalAvail} ÷ ${cr.pool} = ${Math.round(cr.ratio * 100)}% → ${chip(cr.rating, false, true)}${cr.committedOut ? ` (${cr.committedOut} out of area left out)` : ""}. SWA Type 2IA crews: ${cr.includeT2IA ? "counted" : "not counted"} (<code>crewAvailability.includeT2IA</code>).</p></div>
       </div>`);
-    // 4. Old vs new
-    const keys = ["standard", "shoulder", "season"];
-    const res = { standard: { pl: r.pl, score: r.score }, shoulder: calc.oldMethod(state, "shoulder"), season: calc.oldMethod(state, "season") };
-    const s4 = section("4 · Compared with the old spreadsheet method", `
-      <div class="table-wrap"><table><thead><tr><th>Method</th>${C.elements.map((e) => `<th class="num">${esc(e.name.replace(/ \(.*\)$/, ""))}</th>`).join("")}<th class="num">Today</th></tr></thead><tbody>
-        ${keys.map((k) => `<tr${on(k === "standard")}><td>${esc(C.weightPresets[k].label)}</td>${C.elements.map((e) => `<td class="num">${fmt2(C.weightPresets[k].weights[e.key])}</td>`).join("")}<td class="num"><b>PL${res[k].pl}</b> (${fmt3(res[k].score)})</td></tr>`).join("")}
-      </tbody></table></div>
-      <p class="small muted">The old method used only the large-fire count for Fire Activity, scored IMT and crew availability directly in fire season, and had no PL2 hold. Every run saves both results in history.csv (<code>pl</code>, <code>old_shoulder_pl</code>, <code>old_season_pl</code>) so the two can be compared over a season.</p>`);
     // 5. Weather checks
-    const s5 = section("5 · Weather data checks (RAWS + ASOS/AWOS)", `
+    const s5 = section("4 · Weather data checks (RAWS + ASOS/AWOS)", `
       <p class="small">Weather is recorded in the archive to test the PL against, not used in the score. Every RAWS (FEMS) and ASOS/AWOS (Iowa Environmental Mesonet) station in a PSA is checked hour by hour before it's summarized:</p>
       <ul class="small calc-list">
         <li>Readings outside physical limits (temperature −40 to 125 °F, RH 1–100%, wind 0–80 mph, gust over 130 mph, 2+ in. of rain in one hour), FEMS "suspicious" flags, sensors stuck on one value 12+ hours, and one-hour spikes are removed.</li>
@@ -1810,18 +1828,18 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       </ul>`);
     // 6. Forecast
     const fcd = calc.forecast(state, { today: todayIso() });
-    const s6 = section("6 · PL forecast (Day 1 = today to Day 7)", `
+    const s6 = section("5 · PL forecast (Day 1 = today to Day 7)", `
       <p class="small">On the PL Outcome page. Lined up with the 7-Day Fire Potential Outlook issued that morning: Day 1 is today, Day 2 tomorrow … Day 7 six days out. Each day is worked out with the same calculation as today's PL:</p>
       <ul class="small calc-list">
         <li><b>Fire potential:</b> the outlook from that day to Day 7 (Day 1 uses Days 1–7, Day 2 uses Days 2–7 … Day 7 uses Day 7 only), so Day 1 is today's PL.</li>
         <li><b>Fire danger:</b> the FEMS forecast ERC/BI for that day for the same 40 stations, worked out like the observed values; the latest observed values if FEMS has none.</li>
-        <li><b>Fire workload:</b> today's fires, crews and IMTs held steady (they can't be forecast), with the +1 steps checked again for each day.</li>
+        <li><b>Fire workload:</b> today's fires and IMTs held steady (they can't be forecast); crew availability too.</li>
         <li>Every forecast is archived and checked against the official PL (Season Review → Forecast vs actual PL).</li>
       </ul>
       ${fcd.length ? "" : `<p class="small muted">No forecast yet: it needs this morning's 7-Day.</p>`}<p class="calc-result"${fcd.length ? "" : " hidden"}>${fcd.map((d) => `Day ${d.outlookDay} ${fmtDate(d.date).replace(/, \d{4}$/, "")}: PL${d.pl}`).join(" · ")}</p>`);
     // 7. The official PL, the reasons, the criteria version
     const cv = state.criteria || calc.criteriaVersion();
-    const s7 = section("7 · Official PL, reasons and criteria version", `
+    const s7 = section("6 · Official PL, reasons and criteria version", `
       <ul class="small calc-list">
         <li><b>Official SW PL:</b> read every update from NICC (nifc.gov/nicc, the Geographic Area table), or the SWCC page if NICC can't be read. An official PL typed into <code>decisions/pl_reasons.csv</code> for today wins. When NICC's table is empty (off season), the last official PL carries forward. ${state.actualPl && state.actualPl.pl ? `Today: PL${state.actualPl.pl} (${esc(state.actualPl.source)}).` : ""}</li>
         <li><b>When it differs from this tool</b>, the day is listed on the Data Health tab with a link to add the reason in <code>decisions/pl_reasons.csv</code>. The reasons show on Data Health, the History calendar and Season Review.</li>
@@ -1830,7 +1848,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       </ul>`);
     // 8. How to
     const repo = (C.health || {}).repo || "SWCCFireWx/sw-pl-tool-new";
-    const s8 = section("8 · How to", `
+    const s8 = section("7 · How to", `
       <ul class="small calc-list">
         <li><b>Update the data now:</b> on GitHub, Actions → Update PL data → Run workflow. (It also runs by itself at 8 AM and 9 PM Mountain.)</li>
         <li><b>Re-pull past days</b> (ERC/BI and weather): Run workflow with a date in <i>backfill_from</i>. The archive also fills itself in back to Jan 1, 2026, a month of weather per update.</li>
@@ -1844,7 +1862,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         <li><b>Who can change the data:</b> GitHub → Settings → Collaborators; only people with Write access can upload or edit.</li>
         <li><b>Something looks wrong:</b> check the Data Health tab, then the update's log on GitHub (Actions → Update PL data → the run).</li>
       </ul>`);
-    return s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8;
+    return s1 + s2 + s3 + s5 + s6 + s7 + s8;
   };
 
   /* ================= EVENTS ================= */
@@ -1867,6 +1885,8 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       let v = el.value;
       if (el.dataset.num !== undefined) v = v === "" ? "" : parseFloat(v);
       const prevPreset = state.preset;
+      // trying other weights (?edit only): start from the year-round weights, then change the one typed in
+      if (el.dataset.path.startsWith("weights.") && state.preset !== "custom") { state.weights = calc.weightsFor(state); state.preset = "custom"; }
       setPath(el.dataset.path, v);
       if (el.dataset.path.startsWith("fire.") && el.dataset.path !== "fire.updated") {
         stamp("fire");
@@ -1922,6 +1942,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (!b) return;
     const act = b.dataset.act;
     const A = {
+      "weights-reset": () => { state.preset = C.defaultPreset; delete state.weights; save(); renderView(); },
       "fire-auto": () => { delete state.fire.override; stamp("fire"); save(); renderView(); },
       "copy-brief": () => copyText(briefText(), $("#f-brief")),
       "cal-dl": () => cal.date && downloadDay(cal.date),

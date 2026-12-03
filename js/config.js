@@ -28,14 +28,16 @@
       { pl: 5, min: 0.851 },
     ],
 
-    /* Element weights (max contribution to PL, should total 1.0). One weighting all year: IMT and crew
-       availability are counted inside Fire Activity (as strained capacity), so they carry no weight of their
-       own and the PL doesn't rise in the off season just because teams and crews are unavailable. */
+    /* Element weights (max contribution to PL, total 1.0). One weighting all year, four elements: Fire
+       Activity (with IMTs busy in the Southwest inside it), crew availability, the 7-Day Outlook and PSA ERCy.
+       These are the spreadsheet's fire-season weights (PL_Outcome (2)) with the IMT weight (0.2) moved into
+       Fire Activity, since IMTs now count there: 0.2 + 0.2 = 0.4. Crews keep their 0.1, the 7-Day 0.3, ERCy 0.2.
+       Tune them in Season Review → Try different criteria as the archive grows. */
     weightPresets: {
       standard: {
         label: "Year-round",
-        source: "Fire Activity includes IMT/crew capacity and the 7-day trend in demand",
-        weights: { fire: 0.4, imt: 0, crews: 0, outlook: 0.35, danger: 0.25 },
+        source: "Fire-season spreadsheet weights with IMT folded into Fire Activity",
+        weights: { fire: 0.4, imt: 0, crews: 0.1, outlook: 0.3, danger: 0.2 },
       },
       shoulder: {
         label: "Old: shoulder season (for comparison)",
@@ -61,8 +63,10 @@
        change. Every run records it with an automatic fingerprint of the settings, so the archive always shows
        which criteria made each PL; Season Review and Data Health point out a change made without a new label. */
     criteriaVersion: {
-      label: "2026-11-19c",
+      label: "2026-12-03",
       notes: [
+        "2026-12-03: year-round only (shoulder/fire season options removed from the site). Crews also a small part of Fire Activity: +1 level when 60%+ of the crews in the Southwest are committed there (crew availability keeps its own 0.10).",
+        "2026-11-24: four elements: Fire Activity 0.40, crew availability 0.10, 7-Day 0.30, ERCy 0.20 (IMT availability taken out; IMTs on Southwest incidents raise Fire Activity +1 level at 2+ CIMTs or 4+ Type 3, +2 at 4+ CIMTs). Crews and the 7-Day no longer move Fire Activity. Crews done for the season (UE) are left out of the crew count.",
         "2026-11-16: year-round weighting (Fire Activity 0.40, 7-Day 0.35, ERCy 0.25); Fire Activity as resource need; PL2 hold without fire on the ground.",
         "2026-11-19c: crews committed out of area come out of the crew count (20 crews, 5 out of area → 15 in the Southwest) for crew availability and the share committed in the Southwest.",
         "2026-11-19b: resources-strained step counts only teams and crews on Southwest incidents (not out of area, off rotation or unavailable).",
@@ -97,18 +101,20 @@
         { rating: "Low", atLeast: 1 }, { rating: "Moderate", atLeast: 2 },
         { rating: "High", atLeast: 4 }, { rating: "Maximum", atLeast: 8 },
       ],
-      // +1 step when resources are busy in the Southwest (any one): CIMTs or Type 3 teams on Southwest incidents, or
-      // a share of the crews in the Southwest (SWA crews minus those out of area) committed there. Teams and crews out of area, off rotation or unavailable
-      // don't count, so they never raise the PL.
-      capacity: { minCimtCommittedInSw: 2, minT3CommittedInSw: 4, minCrewShareCommittedInSw: 0.6 },
-      // +1 step when the 7-day outlook is already High/Maximum, or rising (days 4–7 average score at least
-      // `risingBy` above days 1–3) with at least `minHighRiskPsaDays` high-risk PSA-days in the week
-      outlook: { alreadyHigh: ["High", "Maximum"], risingBy: 2, minHighRiskPsaDays: 3 },
+      // IMTs busy on Southwest incidents raise Fire Activity: +1 level at 2+ CIMTs or 4+ Type 3 teams, +2 levels
+      // at 4+ CIMTs. Teams out of area, off rotation or unavailable don't count, so they never raise the PL.
+      // Crews are mostly their own element (crew availability, weight 0.10) and a small part of Fire Activity:
+      // +1 level when 60%+ of the crews in the Southwest are committed on Southwest incidents.
+      capacity: { imtLevels: [{ levels: 1, cimt: 2, t3: 4 }, { levels: 2, cimt: 4 }], minCrewShareCommittedInSw: 0.6 },
+      // The 7-Day Outlook is its own element, so it doesn't move Fire Activity (enabled: false). Set enabled: true
+      // to add a level when the outlook is already High/Maximum or rising.
+      outlook: { enabled: false, alreadyHigh: ["High", "Maximum"], risingBy: 2, minHighRiskPsaDays: 3 },
     },
 
     elements: [
-      { key: "fire", name: "Fire Activity (resource need)", group: "occurring" },
-      { key: "imt", name: "IMT Availability", group: "occurring", inverted: true },
+      { key: "fire", name: "Fire Activity / Complexity", group: "occurring" },
+      // IMT availability isn't in the PL (inPl: false): IMTs count inside Fire Activity (teams on Southwest incidents)
+      { key: "imt", name: "IMT Availability", group: "occurring", inverted: true, inPl: false },
       { key: "crews", name: "T-1/T2IA Crew Availability", group: "occurring", inverted: true },
       { key: "outlook", name: "7-Day Fire Potential Trend", group: "could" },
       { key: "danger", name: "PSA ERCy Indices", group: "could" },
@@ -304,6 +310,9 @@
     /* A crew with status P counts as available only when prepositioned at this location. */
     prepoAvailableLocation: "SWCC",
     crewAvailability: {
+      // Crews with these statuses are left out of the count, like crews committed out of area: "UE" = unavailable,
+      // end of season. With every crew UE (the off season) crew availability adds nothing to the PL score.
+      leaveOutStatuses: ["UE"],
       // Count SWA Type 2IA crews in crew availability (the published PL). Every run also archives the result
       // the other way, and the Crews page and Season Review show both, to judge whether they should count.
       includeT2IA: false,

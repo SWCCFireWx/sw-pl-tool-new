@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=20261119i">
+<link rel="stylesheet" href="css/styles.css?v=20261203a">
+<script>/* light / dark: the saved choice, else the device setting */try{var t=localStorage.getItem("swa-pl-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
 <body>
 <!--APP-START-->
@@ -19,6 +20,7 @@
       <h1>SWA Preparedness Level</h1>
       <p class="asof" id="hdr-asof"></p>
     </div>
+    <button type="button" class="theme-btn no-print" id="theme-btn" aria-label="Switch light or dark mode">Auto</button>
     <a class="pl-plate" id="hdr-plate" href="#outcome" aria-label="Current preparedness level">
       <span class="pl-big"><span class="pl-label">PL</span><span class="pl-num" id="hdr-pl">–</span></span>
       <span class="pl-score">Score <b id="hdr-score">–</b></span>
@@ -38,15 +40,15 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <!--APP-END-->
-<script src="js/config.js?v=20261119i"></script>
-<script src="js/calc.js?v=20261119i"></script>
-<script src="js/sources.js?v=20261119i"></script>
-<script src="js/xlsx-lite.js?v=20261119i"></script>
-<script src="js/xlsx-read.js?v=20261119i"></script>
-<script src="js/nfdrs-calc.js?v=20261119i"></script>
-<script src="js/erc-import.js?v=20261119i"></script>
-<script src="js/export.js?v=20261119i"></script>
-<script src="js/review.js?v=20261119i"></script>
-<script src="js/app.js?v=20261119i"></script>
+<script src="js/config.js?v=20261203a"></script>
+<script src="js/calc.js?v=20261203a"></script>
+<script src="js/sources.js?v=20261203a"></script>
+<script src="js/xlsx-lite.js?v=20261203a"></script>
+<script src="js/xlsx-read.js?v=20261203a"></script>
+<script src="js/nfdrs-calc.js?v=20261203a"></script>
+<script src="js/erc-import.js?v=20261203a"></script>
+<script src="js/export.js?v=20261203a"></script>
+<script src="js/review.js?v=20261203a"></script>
+<script src="js/app.js?v=20261203a"></script>
 </body>
 </html>

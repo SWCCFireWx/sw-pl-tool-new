@@ -12,13 +12,24 @@ t("seed data, shoulder season = PL1 score 0 (PL_Outcome sheet)", () => {
   const r = calc.compute(seed);
   assert.strictEqual(r.score, 0);
   assert.strictEqual(r.pl, 1);
-  assert.deepStrictEqual(r.elements.map((e) => e.rating), ["Minimum", "Low", "Minimum", "Minimum", "Minimum"]);
+  // crews: all 20 are UE (end of season), left out of the pool → nothing to rate (Maximum, adds nothing)
+  assert.deepStrictEqual(r.elements.map((e) => e.rating), ["Minimum", "Low", "Maximum", "Minimum", "Minimum"]);
 });
 
-t("seed data, fire season weights = PL2 score 0.25 (PL_Outcome (2) sheet)", () => {
+t("seed data, fire season weights = PL2 score 0.25 (PL_Outcome (2) sheet) when end-of-season crews count, 0.15 when left out", () => {
   const r = calc.compute({ ...seed, preset: "season" });
-  assert.strictEqual(r.score, 0.25);
-  assert.strictEqual(r.pl, 2);
+  assert.strictEqual(r.score, 0.15); // IMT Low 0.75 × 0.2; the UE crews are left out
+  const keep = C.crewAvailability.leaveOutStatuses;
+  C.crewAvailability.leaveOutStatuses = [];
+  try { const s = calc.compute({ ...seed, preset: "season" }); assert.strictEqual(s.score, 0.25); assert.strictEqual(s.pl, 2); }
+  finally { C.crewAvailability.leaveOutStatuses = keep; }
+});
+
+t("crews done for the season (UE) come out of the crew pool, like crews out of area", () => {
+  const list = [...Array(10).fill({ status: "UE" }), ...Array(4).fill({ status: "A" }), ...Array(6).fill({ status: "C" })];
+  const c = calc.crewSummary(list, []);
+  assert.deepStrictEqual([c.total, c.offSeason, c.pool, c.totalAvail, Math.round(c.ratio * 100), c.rating], [20, 10, 10, 4, 40, "Moderate"]);
+  assert.strictEqual(calc.crewSummary(Array(20).fill({ status: "UE" }), []).rating, "Maximum"); // off season: adds nothing
 });
 
 t("PL score boundaries follow MISC!E2:G6", () => {
@@ -67,7 +78,7 @@ t("IMT availability (IMT's!D43)", () => {
 });
 
 t("Crew availability ratio bands (Crews!N44)", () => {
-  const crews = (n) => Array.from({ length: 20 }, (_, i) => ({ status: i < n ? "A" : "UE" }));
+  const crews = (n) => Array.from({ length: 20 }, (_, i) => ({ status: i < n ? "A" : "U" }));
   assert.strictEqual(calc.crewSummary(crews(2), []).rating, "Minimum");   // 10%
   assert.strictEqual(calc.crewSummary(crews(3), []).rating, "Low");       // 15%
   assert.strictEqual(calc.crewSummary(crews(8), []).rating, "Moderate");  // 40%
@@ -96,32 +107,44 @@ t("Fire Activity demand = higher of large fires and initial attack", () => {
   assert.strictEqual(calc.compute(auto({ complex: 1, t3: 2, startsAvg3: 1, escapes: 4 }, { imts: teams(4), crews: crewsAvail(20) })).fire.rating, "High");
 });
 
-t("Fire Activity: +1 for strained IMTs/crews, +1 for a rising 7-day; never from Minimum", () => {
-  const st = auto({ complex: 1, t3: 2, startsAvg3: 0, escapes: 0 }, { imts: teams(1), crews: crewsAvail(20) });
+t("Fire Activity: IMTs on SW incidents add +1 (2+ CIMTs) or +2 (4+ CIMTs), crews +1 at 60%+ committed in the SW; the 7-Day never; never from Minimum", () => {
+  const st = auto({ complex: 1, t3: 2, startsAvg3: 0, escapes: 0 }, { imts: teams(1), crews: crewsAvail(20) }); // 3 CIMTs committed, all crews available
+  for (const k in st.outlook.values) st.outlook.values[k] = [4, 4, 4, 4, 4, 4, 4]; // outlook Maximum
   let f = calc.compute(st).fire;
-  assert.strictEqual(f.demand, "Low"); assert.strictEqual(f.rating, "Moderate"); assert.strictEqual(f.steps[0].kind, "capacity");
-  for (const k in st.outlook.values) st.outlook.values[k] = [1, 1, 1, 2, 3, 3, 3];
-  st.outlook.values[Object.keys(st.outlook.values)[0]] = [1, 1, 1, 4, 4, 4, 1];
+  assert.strictEqual(f.demand, "Low"); assert.deepStrictEqual(f.steps.map((x) => x.kind), ["imt"]); assert.strictEqual(f.rating, "Moderate");
+  st.imts = teams(0); // 4 CIMTs on SW incidents
   f = calc.compute(st).fire;
-  assert.deepStrictEqual(f.steps.map((x) => x.kind), ["capacity", "outlook"]); assert.strictEqual(f.rating, "High");
+  assert.deepStrictEqual(f.steps.map((x) => x.kind), ["imt", "imt"]); assert.strictEqual(f.rating, "High");
+  st.crews = crewsAvail(8); // 12 of 20 committed in the SW = 60% → crews add one level
+  f = calc.compute(st).fire;
+  assert.deepStrictEqual(f.steps.map((x) => x.kind), ["imt", "imt", "crews"]); assert.strictEqual(f.rating, "Maximum");
+  st.crews = crewsAvail(9); // 11 of 20 = 55%: no crew level
+  assert.deepStrictEqual(calc.compute(st).fire.steps.map((x) => x.kind), ["imt", "imt"]);
+  st.imts = teams(4); st.crews = crewsAvail(20); // none committed, outlook Maximum: nothing added (the 7-Day never moves Fire Activity)
+  assert.deepStrictEqual(calc.compute(st).fire.steps, []);
   const quiet = auto({ complex: 0, t3: 0, startsAvg3: 0, escapes: 0 }, { imts: teams(0), crews: crewsAvail(0), outlook: st.outlook });
   assert.strictEqual(calc.compute(quiet).fire.rating, "Minimum");
+  // 4+ Type 3 teams on SW incidents: +1
+  assert.strictEqual(calc.imtLevels(0, 4), 1); assert.strictEqual(calc.imtLevels(3, 9), 1); assert.strictEqual(calc.imtLevels(5, 0), 2); assert.strictEqual(calc.imtLevels(1, 3), 0);
 });
 
-t("Resources step counts only teams and crews busy in the Southwest, never out of area, off rotation or unavailable", () => {
+t("The PL uses four elements: Fire Activity 0.40, crews 0.10, 7-Day 0.30, ERCy 0.20 (no IMT availability)", () => {
+  const r = calc.compute(auto({ complex: 0, t3: 0, startsAvg3: 0, escapes: 0 }, { imts: teams(0), crews: crewsAvail(0) }));
+  assert.deepStrictEqual(r.weights, { fire: 0.4, imt: 0, crews: 0.1, outlook: 0.3, danger: 0.2 });
+  assert.strictEqual(r.weightTotal, 1);
+  assert.strictEqual(r.elements.find((e) => e.key === "imt").contribution, 0); // no IMT available, still nothing added
+  assert.strictEqual(r.elements.find((e) => e.key === "crews").contribution, 0.1); // no crews available: the full crew weight
+});
+
+t("IMT and crew levels count only teams and crews busy in the Southwest, never out of area, off rotation or unavailable", () => {
   const fire = { complex: 1, t3: 2, startsAvg3: 0, escapes: 0 }; // demand Low
   const cimts = (list) => list.map(([status, extra]) => ({ type: "CIMT", status, ...(extra || {}) }));
   const crews = (n, status) => Array.from({ length: 20 }, (_, i) => ({ status: i < n ? status : "A" }));
   const step = (imts, cr) => calc.compute(auto(fire, { imts, crews: cr })).fire.steps.map((x) => x.kind);
-  // 3 of 4 CIMTs out of area (Idaho, Northwest) or off rotation: no step
   assert.deepStrictEqual(step(cimts([["C", { incState: "ID" }], ["C", { incDisp: "NWCC" }], ["O-R"], ["AN"]]), crews(15, "C-O")), []);
-  // the same, all season-unavailable: no step
   assert.deepStrictEqual(step(cimts([["UE"], ["UE"], ["O-R"], ["O-R"]]), crews(20, "UE")), []);
-  // 2 CIMTs on Southwest incidents: step
-  assert.deepStrictEqual(step(cimts([["C", { incState: "NM" }], ["C", { incDisp: "AZ-PHC" }], ["AN"], ["AN"]]), crews(0, "A")), ["capacity"]);
-  // 12 of 20 SWA crews committed in SWA (60%): step; 12 committed out of area: none
-  assert.deepStrictEqual(step(cimts([["AN"]]), crews(12, "C")), ["capacity"]);
-  assert.deepStrictEqual(step(cimts([["AN"]]), crews(12, "C-O")), []);
+  assert.deepStrictEqual(step(cimts([["C", { incState: "NM" }], ["C", { incDisp: "AZ-PHC" }], ["AN"], ["AN"]]), crews(0, "A")), ["imt"]);
+  assert.deepStrictEqual(step(cimts([["AN"]]), crews(20, "C")), ["crews"]); // every crew committed in SWA: the one crew level
   const r = calc.compute(auto(fire, { imts: cimts([["C", { incState: "ID" }], ["C", { incState: "AZ" }], ["C"]]), crews: crews(5, "C-O") }));
   assert.deepStrictEqual([r.imt.commCimtSw, r.imt.commOut, r.imt.commNoLocation, r.crews.committedSw, r.crews.committedOut], [2, 1, 1, 0, 5]);
 });
@@ -152,7 +175,7 @@ t("PL2 gate: no fire on the ground holds the PL at 2", () => {
 
 t("Old spreadsheet method is still available for comparison", () => {
   assert.strictEqual(calc.oldMethod(seed, "shoulder").pl, 1);
-  assert.strictEqual(calc.oldMethod(seed, "season").score, 0.25);
+  assert.strictEqual(calc.oldMethod(seed, "season").score, 0.15); // 0.25 in the sheet; the UE crews are left out here
   assert.strictEqual(calc.compute({ ...seed, preset: "standard" }).pl, 1);
 });
 
@@ -174,7 +197,7 @@ t("PL forecast: today + 6 days from this morning's 7-Day (Day 1 = today … Day 
   const g = calc.forecast(st, { today: "2026-11-03" });
   assert.strictEqual(g[2].ratings.danger, "Extreme");
   assert.strictEqual(g[3].ratings.danger, g[0].ratings.danger); // Nov 6 has none: latest observed
-  assert.ok(g[2].pl <= 2 && g[2].held, "no fire on the ground: held at PL2");
+  assert.ok(g[2].pl <= 2, "no fire on the ground: PL2 at most");
 });
 
 t("SWA Type 2IA crews counted or not in crew availability", () => {

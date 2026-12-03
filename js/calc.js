@@ -34,11 +34,21 @@
      * Fire Activity = how much work is on the ground and how hard it is to meet it.
      *  demand   = the higher of the large-fire rating and the initial-attack rating
      *             (IA = the higher of the 3-day new-start average and escapes);
-     *  +1 step  if IMTs or crews are busy in the Southwest (on Southwest incidents; out of area doesn't count);
-     *  +1 step  if the 7-day outlook is rising or already High/Maximum.
+     *  +1 or +2 levels when IMTs are busy on Southwest incidents (C.fireActivityModel.capacity.imtLevels;
+     *           teams out of area don't count). Crews and the 7-Day Outlook are their own elements, so they
+     *           don't move Fire Activity (their steps are off unless turned back on in the config).
      * The steps only apply when demand is above Minimum: no fire on the ground stays Minimum.
      * ctx = { imt, crews, outlook, fireStarts } summaries; fire.override wins when a person picked a rating.
      */
+    /* Levels Fire Activity goes up for IMTs on Southwest incidents: the highest level whose CIMT or Type 3 count is met. */
+    function imtLevels(cimtSw, t3Sw, K = C.fireActivityModel.capacity) {
+      let lv = 0;
+      for (const s of (K && K.imtLevels) || []) {
+        const hit = (s.cimt && cimtSw !== null && cimtSw !== undefined && cimtSw >= s.cimt) || (s.t3 && t3Sw !== null && t3Sw !== undefined && t3Sw >= s.t3);
+        if (hit) lv = Math.max(lv, s.levels);
+      }
+      return lv;
+    }
     function fireActivity(fire, ctx = {}) {
       const M = C.fireActivityModel;
       const complex = num(fire.complex) || 0;
@@ -56,13 +66,11 @@
         // Strained = busy in the Southwest: only teams and crews working Southwest incidents count. Teams and crews
         // out of area, off rotation or unavailable for the season don't raise the PL.
         const im = ctx.imt, cr = ctx.crews, K = M.capacity;
-        const cap = [];
-        if (im && im.commCimtSw >= K.minCimtCommittedInSw) cap.push(`${im.commCimtSw} CIMT${im.commCimtSw === 1 ? "" : "s"} on Southwest incidents`);
-        if (im && K.minT3CommittedInSw && im.commT3Sw >= K.minT3CommittedInSw) cap.push(`${im.commT3Sw} Type 3 teams on Southwest incidents`);
-        if (cr && cr.swaTotal && cr.committedSwShare >= K.minCrewShareCommittedInSw) cap.push(`${Math.round(cr.committedSwShare * 100)}% of crews on Southwest incidents`);
-        if (cap.length) steps.push({ kind: "capacity", why: `resources strained: ${cap.join(", ")}` });
+        const lv = im ? imtLevels(im.commCimtSw, im.commT3Sw, K) : 0;
+        for (let i = 1; i <= lv; i++) steps.push({ kind: "imt", why: i === 1 ? `IMTs busy in the Southwest: ${im.commCimtSw} CIMT${im.commCimtSw === 1 ? "" : "s"} and ${im.commT3Sw} Type 3 team${im.commT3Sw === 1 ? "" : "s"} on Southwest incidents` : `${im.commCimtSw} CIMTs on Southwest incidents: a second level` });
+        if (cr && K.minCrewShareCommittedInSw && cr.swaTotal && cr.committedSwShare >= K.minCrewShareCommittedInSw) steps.push({ kind: "crews", why: `${Math.round(cr.committedSwShare * 100)}% of crews on Southwest incidents` });
         const o = ctx.outlook;
-        if (o && o.daily && o.daily.length) {
+        if (o && o.daily && o.daily.length && M.outlook && M.outlook.enabled !== false) {
           // first 3 days vs the rest (Days 1–3 vs 4–7 for a full week; fewer days later in a forecast)
           const cut = Math.min(3, Math.ceil(o.daily.length / 2));
           const avgOf = (list) => (list.length ? list.reduce((a, d) => a + d.score, 0) / list.length : NaN);
@@ -175,7 +183,10 @@
       const t2Avail = t2.available + t2.prepoSWCC;
       const total = crews.length + (includeT2IA ? (t2ia || []).length : 0);
       const committedOut = (swa.byStatus["C-O"] || 0) + (includeT2IA ? t2.byStatus["C-O"] || 0 : 0);
-      const pool = Math.max(0, total - committedOut);
+      // crews done for the season (UE, by default) are left out too, so the off season doesn't raise the PL
+      const offCodes = C.crewAvailability.leaveOutStatuses || [];
+      const offSeason = offCodes.reduce((a, k) => a + (swa.byStatus[k] || 0) + (includeT2IA ? t2.byStatus[k] || 0 : 0), 0);
+      const pool = Math.max(0, total - committedOut - offSeason);
       const denom = pool || 1;
       const swaAvail = swa.available + swa.prepoSWCC;
       const ooaAvail = (C.crewAvailability.includeOOAAvailable ? ooa.available : 0) + ooa.prepoSWCC;
@@ -185,11 +196,12 @@
       // and (when counted) Type 2IA crews committed
       const committedSw = (swa.byStatus.C || 0) + (ooa.byStatus.C || 0) + (includeT2IA ? t2.byStatus.C || 0 : 0);
       const committedSwShare = pool ? committedSw / denom : 0;
-      return { committedSw, committedOut, committedSwShare, pool, total,
+      return { committedSw, committedOut, offSeason, committedSwShare, pool, total,
         swa, ooa, t2ia: t2, swaTotal: crews.length, ooaTotal: (ooaCrews || []).length, t2iaTotal: (t2ia || []).length, t2iaAvail: t2Avail, includeT2IA: Boolean(includeT2IA),
         swaAvail, ooaAvail, totalAvail, ratio,
         swaRating: crewRatio(pool ? swaAvail / denom : 0),
-        rating: crewRatio(ratio),
+        // no crews in the Southwest pool (all out of area or done for the season): nothing to rate, no weight added
+        rating: pool ? crewRatio(ratio) : "Maximum",
         commitRatio: pool ? (swa.byStatus.C || 0) / denom : 0,
         commitment: crewRatio(pool ? (swa.byStatus.C || 0) / denom : 0),
       };
@@ -353,7 +365,7 @@
       return { ...pc, changed };
     }
 
-    return { compute, oldMethod, forecast, criteriaFingerprint, criteriaVersion, confirmPl, inSouthwest, fireActivity, largeFireRating, startsAverage, imtSummary, crewSummary, outlookSummary, dangerSummary,
+    return { compute, oldMethod, forecast, criteriaFingerprint, criteriaVersion, confirmPl, inSouthwest, fireActivity, imtLevels, largeFireRating, startsAverage, imtSummary, crewSummary, outlookSummary, dangerSummary,
       outlookRating, crewRatio, plLevel, weightsFor };
   }
 

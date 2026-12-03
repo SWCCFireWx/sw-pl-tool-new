@@ -30,6 +30,8 @@
   --b-ink: #14200f; --b-ink-dark: #ffffff;
   /* fire-start causes */
   --c-light: #7a5cc8; --c-human: #d0661b; --c-unk: #8a94a6;
+  /* fire-start moving averages (3-day, 7-day) and the PL bands behind the charts */
+  --ma3: #0b7f99; --ma7: #b0175f; --band-op: .12;
 
   --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --font-body: "Public Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -45,6 +47,8 @@
     --r-mod: #f0cf5e; --r-mod-bg: #3a3112; --r-high: #f5a265; --r-high-bg: #43260f;
     --r-max: #f58c8c; --r-max-bg: #4a1a1a; --r-ext: #e79ac4; --r-ext-bg: #3e1630;
     --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --c-light: #a58bf0; --c-human: #f08a45; --c-unk: #a7b1c2;
+    --ma3: #4fd1e8; --ma7: #f6a5d0; --band-op: .24;
     color-scheme: dark;
   }
 }
@@ -55,6 +59,8 @@
   --r-mod: #f0cf5e; --r-mod-bg: #3a3112; --r-high: #f5a265; --r-high-bg: #43260f;
   --r-max: #f58c8c; --r-max-bg: #4a1a1a; --r-ext: #e79ac4; --r-ext-bg: #3e1630;
   --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --c-light: #a58bf0; --c-human: #f08a45; --c-unk: #a7b1c2;
+  --ma3: #4fd1e8; --ma7: #f6a5d0; --band-op: .24;
   color-scheme: dark;
 }
 
@@ -476,3 +482,22 @@ input.w-xs { width: 5.5em; }
 .hc-i { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85em; color: #fff; background: var(--muted); }
 .hc.bad .hc-i { background: #b91c1c; } .hc.warn .hc-i { background: #d97706; } .hc.ok .hc-i { background: var(--pl1); } .hc.info .hc-i { background: var(--pl2); }
 .health-banner { margin: 0 0 12px; }
+
+/* light / dark switch in the masthead */
+.theme-btn { flex: none; margin-left: auto; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; font: 600 .8rem var(--font-body); cursor: pointer; white-space: nowrap; }
+.theme-btn:hover { border-color: var(--accent); }
+.theme-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 560px) { .theme-btn { padding: 5px 9px; font-size: .74rem; } }
+/* PL bands behind the Season Review / History charts: stronger in dark mode so they show */
+.chart .pl-band { opacity: var(--band-op); }
+.legend i.ma { height: 3px; border-radius: 2px; vertical-align: middle; }
+/* read-only resource tables */
+td.status-cell { white-space: nowrap; }
+.num-c, th.num-c, td.num-c { text-align: center; }
+.status-tag { display: inline-block; font-weight: 700; padding: 1px 8px; border-radius: 4px; border-left: 5px solid var(--muted); background: var(--surface-2); color: var(--ink); }
+.status-tag[data-g="available"], .status-tag[data-g="local"] { border-left-color: var(--r-min); }
+.status-tag[data-g="prepo"] { border-left-color: var(--r-low); }
+.status-tag[data-g="committed"], .status-tag[data-g="committedOut"], .status-tag[data-g="travel"] { border-left-color: var(--r-high); }
+.ro-table td { vertical-align: top; }
+.center-cols th.num, .center-cols td.num { text-align: center; }

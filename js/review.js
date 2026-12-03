@@ -64,9 +64,13 @@
           // busy in the Southwest only (runs archived before Nov 19, 2026 get these columns from their snapshots)
           const K = M.capacity, cimtSw = num(run.imt_cimt_committed_sw), t3Sw = num(run.imt_t3_committed_sw), swa = num(run.crews_swa_total);
           const share = num(run.crews_committed_sw_share);
-          if ((cimtSw !== null && cimtSw >= K.minCimtCommittedInSw) || (t3Sw !== null && K.minT3CommittedInSw && t3Sw >= K.minT3CommittedInSw) || (swa && share !== null && share >= K.minCrewShareCommittedInSw)) steps.push("capacity");
+          // IMTs on Southwest incidents: +1 or +2 levels (same rule as calc.imtLevels)
+          let lv = 0;
+          for (const s of K.imtLevels || []) if ((s.cimt && cimtSw !== null && cimtSw >= s.cimt) || (s.t3 && t3Sw !== null && t3Sw >= s.t3)) lv = Math.max(lv, s.levels);
+          for (let i = 0; i < lv; i++) steps.push("imt");
+          if (K.minCrewShareCommittedInSw && swa && share !== null && share >= K.minCrewShareCommittedInSw) steps.push("crews");
           const oRating = outlookRatingOf(run, cri), front = num(run.outlook_days13_avg), back = num(run.outlook_days47_avg), hr = num(run.outlook_high_risk_psa_days) || 0;
-          if (M.outlook.alreadyHigh.includes(oRating) || (front !== null && back !== null && back - front >= M.outlook.risingBy && hr >= M.outlook.minHighRiskPsaDays)) steps.push("outlook");
+          if (M.outlook && M.outlook.enabled !== false && (M.outlook.alreadyHigh.includes(oRating) || (front !== null && back !== null && back - front >= M.outlook.risingBy && hr >= M.outlook.minHighRiskPsaDays))) steps.push("outlook");
         }
         fire = { rating: R[Math.min(4, idx(demand) + steps.length)], demand, large, ia, starts, steps };
       }
@@ -141,8 +145,6 @@
     const METHODS = {
       published: { label: "Published at the time", pl: (d) => num(d.run.pl), score: (d) => num(d.run.score) },
       model: { label: "Current criteria", pl: (d) => (d.run.origin === "imported" ? null : num(d.run.model_pl) ?? num(d.run.pl)), score: (d) => (d.run.origin === "imported" ? null : num(d.run.model_score) ?? num(d.run.score)) },
-      shoulder: { label: "Old: shoulder season", pl: (d) => num(d.run.old_shoulder_pl), score: (d) => num(d.run.old_shoulder_score) },
-      season: { label: "Old: fire season", pl: (d) => num(d.run.old_season_pl), score: (d) => num(d.run.old_season_score) },
       withT2IA: { label: "Type 2IA crews counted", pl: (d) => num(d.run.pl_with_t2ia), score: (d) => num(d.run.score_with_t2ia) },
       withoutT2IA: { label: "Type 2IA crews not counted", pl: (d) => num(d.run.pl_without_t2ia), score: (d) => num(d.run.score_without_t2ia) },
       actual: { label: "Actual (NICC / SWCC)", pl: (d) => (d.actual ? d.actual.pl : null), score: () => null },
@@ -187,10 +189,9 @@
     const ELEMENTS = [
       { key: "ia", label: "New-starts load (3-day average, part of Fire Activity)", all: true, col: (d) => d.iaStarts },
       { key: "ercyDaily", label: "PSA ERCy from FEMS (every day)", all: true, col: (d) => d.ercyDaily },
-      { key: "fire", label: "Fire Activity", col: (d, t) => (t ? d.trial && d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) },
+      { key: "fire", label: "Fire Activity / Complexity", col: (d, t) => (t ? d.trial && d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) },
       { key: "outlook", label: "7-Day trend", col: (d, t) => (t ? d.trial && d.trial.ratings.outlook : d.run.outlook_rating) },
       { key: "danger", label: "PSA ERCy", col: (d, t) => (t ? d.trial && d.trial.ratings.danger : d.run.danger_rating) },
-      { key: "imt", label: "IMT availability", col: (d) => d.run.imt_rating, inverted: true },
       { key: "crews", label: "Crew availability", col: (d) => d.run.crews_rating, inverted: true },
     ];
     function elementOutcomes(days, useTrial) {
@@ -222,7 +223,7 @@
         if (!d.trial && !d.run) continue;
         const t = d.trial || null;
         steps.runs += d.run ? 1 : 0;
-        if (t) { if (t.fire.steps && t.fire.steps.includes("capacity")) steps.capacity++; if (t.fire.steps && t.fire.steps.includes("outlook")) steps.outlook++; if (t.held) { steps.held++; if (d.next7 !== null) steps.heldStarts.push(d.next7); } }
+        if (t) { if (t.fire.steps && t.fire.steps.some((x) => x === "imt" || x === "crews" || x === "capacity")) steps.capacity++; if (t.fire.steps && t.fire.steps.includes("outlook")) steps.outlook++; if (t.held) { steps.held++; if (d.next7 !== null) steps.heldStarts.push(d.next7); } }
         else if (d.run) { if (d.run.fire_capacity_step === "yes") steps.capacity++; if (d.run.fire_outlook_step === "yes") steps.outlook++; if (d.run.model_held === "yes" || d.run.pl_held_no_fire === "yes") { steps.held++; if (d.next7 !== null) steps.heldStarts.push(d.next7); } }
       }
       const pctl = (a) => ({ n: a.length, p50: pct(a, 0.5), p75: pct(a, 0.75), p90: pct(a, 0.9), p97: pct(a, 0.97), max: a.length ? a[a.length - 1] : null });

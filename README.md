@@ -16,12 +16,12 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 | Tab | Replaces sheet(s) | What you enter |
 |---|---|---|
 | PL Outcome | `PL_Outcome`, `PL_Outcome (2)` | Briefing date, preparer, notes. Shows the PL, score, and each element's contribution. |
-| Fire Activity | `PL_worksheet` (Fire Activity) | Complex / T3 incident counts and the Fire Activity rating. A rating is suggested from the counts. |
-| IMTs | `Teams_raw`, `IMT's` | Read from the SWCC SharePoint "Incident Management Teams" tab twice a day; can be edited. |
-| Crews | `Crews_raw`, `OOA Crews_raw`, `Crews` | Read from the SWCC SharePoint "SWA Type 1 IHC" and "OOA Type 1 IHC" tabs twice a day; can be edited. |
+| Fire Activity / Complexity | `PL_worksheet` (Fire Activity) | Large fires by incident complexity, new starts, escapes, IMTs and crews busy in the Southwest, and the rating. Includes a note on where the numbers come from (IRWIN / 209) and their limits. |
+| IMTs | `Teams_raw`, `IMT's` | Read from the SWCC SharePoint "Incident Management Teams" tab twice a day; a read-only table. IMTs count inside Fire Activity / Complexity, not as their own score. |
+| Crews | `Crews_raw`, `OOA Crews_raw`, `Crews` | Read from the SWCC SharePoint "SWA Type 1 IHC", "OOA Type 1 IHC" and "SWA Type 2IA" tabs twice a day; read-only tables. |
 | 7-Day Outlook | `SW_7-Day_ingest`, `7-Day_Dryness`, PL_worksheet chart | Pulled from NPSG automatically; cells can be overridden, or paste the 7-Day rows. |
 | PSA ERCy | `NFDRSy_Ingest`, `PSA_ERCy_Values` | Upload the day's ERC/BI file (.xlsx or .csv), paste rows, or type ERCy/BIy values and percentiles. |
-| Model & Data | `MISC` | Weight preset (shoulder season / fire season / custom), save and load data files. |
+| Model & Data | `MISC` | The year-round weights (no shoulder or fire season options), crew and IMT archive downloads. |
 | History & Data | — | Every archived update; **Look up a day** calendar (weather, ERC/BI, fires, PL, crews, IMTs) and downloads. |
 | Season Review | — | Is the criteria working: PL days vs fire starts, forecast vs official PL, when the official PL differed, try different criteria. |
 | Calculations | — | How everything is calculated, with today's numbers, and a **How to** list of common tasks. |
@@ -29,7 +29,10 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 
 ## How to (common tasks)
 
-The same list is on the site: **Calculations → 8 · How to**.
+The same list is on the site: **Calculations → 7 · How to**.
+
+**Light or dark mode:** the button at the top right switches Auto (follows the device) → Light → Dark; the choice is
+remembered in that browser.
 
 | To… | Do this |
 |---|---|
@@ -92,25 +95,27 @@ PL1 < 0.151 ≤ PL2 < 0.386 ≤ PL3 < 0.62 ≤ PL4 < 0.851 ≤ PL5.
 
 | Element | Rule |
 |---|---|
-| Fire Activity (resource need) | Calculated, see below. Can be overridden by picking a rating on the Fire Activity page. |
-| IMT Availability | CIMTs available: 0 → Minimum, 1–2 → Low, 3 → Moderate, 4+ → High, or Maximum if 4+ Type 3 teams also available. |
+| Fire Activity / Complexity | Calculated, see below (IMTs and, a little, crews count inside it). |
 | Crew Availability | (available crews + crews prepositioned at SWCC) ÷ crews in the Southwest (SWA crews minus those committed out of area): ≥100% Maximum, >60% High, >39% Moderate, >11% Low, else Minimum. |
 | 7-Day trend | Daily score = sum of PSA levels (15–60). Average of 7 days: <25 Minimum, <37 Low, <46 Moderate, <52 High, else Maximum. |
 | PSA ERCy | 8+ PSAs ≥97th → Extreme; any ≥97th → High; any 90–96th → Moderate; any 50–89th → Low; else Minimum. |
 
-### One year-round weighting
+### One year-round weighting: four elements
 
-| Weighting | Fire Activity | IMT | Crews | 7-Day | ERCy |
-|---|---|---|---|---|---|
-| **Year-round (default)** | 0.40 | 0 | 0 | 0.35 | 0.25 |
-| Old: shoulder season (`PL_Outcome`), for comparison | 0.3 | 0 | 0 | 0.4 | 0.3 |
-| Old: fire season (`PL_Outcome (2)`), for comparison | 0.2 | 0.2 | 0.1 | 0.3 | 0.2 |
+| Fire Activity / Complexity | Crew availability | 7-Day | ERCy |
+|---|---|---|---|
+| **0.40** (IMTs counted inside it) | **0.10** | **0.30** | **0.20** |
 
-IMT and crew availability have no weight of their own any more: they are counted **inside** Fire Activity,
-so they only raise the PL when there is fire for those teams and crews to work on. That's what lets one
-weighting work all year (in the off season crews are unavailable, but nothing needs them).
+There are no shoulder or fire season options: one weighting all year.
 
-### Fire Activity: how many resources we need and how hard they're working
+**Where the weights come from:** the spreadsheet's fire-season weights, with the IMT weight (0.2) moved into
+Fire Activity because IMTs now count there: Fire Activity 0.2 + 0.2 = 0.40, crews 0.10, 7-Day 0.30, ERCy
+0.20. IMTs are counted once, inside Fire Activity. Crews are mainly their own element (inverted: fewer available,
+higher PL) and a small part of Fire Activity (+1 level at most, step 5 below). The 7-Day has its own weight and
+doesn't move Fire Activity. These are starting weights: check and tune them in **Season Review → Try different
+criteria** as the archive grows.
+
+### Fire Activity / Complexity: how much fire, how complex, how busy
 
 1. **Large fires**: active T3+ incidents in the SW PSAs (WFIGS), rated with the spreadsheet guidance
    (Low ≤3 with ≤1 T2/complex, Moderate ≤7 with ≤2, High ≤14 with ≤4, else Maximum).
@@ -119,36 +124,39 @@ weighting work all year (in the off season crews are unavailable, but nothing ne
    - escapes: fires found in the last 3 days that are still uncontained and 100+ acres or T3+
      (Low 1, Moderate 2, High 4, Maximum 8+).
 3. **Demand** = the higher of 1 and 2.
-4. **+1 step** if resources are busy **in the Southwest**: 2 or more CIMTs, or 4 or more Type 3 teams, on Southwest
-   incidents, or 60% or more of the **crews in the Southwest** committed there. Crews committed out of area come out
-   of the count: with 20 SWA crews and 5 out of area the Southwest has 15, so 3 committed here is 3 of 15 (20%), not
-   8 of 20. Crew availability uses the same 15 (available ÷ crews in the Southwest). Teams and crews **out of area, off rotation or
-   unavailable for the season don't count**, so they never raise the PL. A committed team is in the Southwest when
-   its incident dispatch/GACC on the IMT sheet is a Southwest center or SWCC, or its incident state is AZ or NM;
-   another GACC or state means out of area (with nothing on the sheet it's counted as in the Southwest). Crews use
-   their status: C = committed in SWA, C-O = committed out of area. The Crews and IMT counts are archived both ways.
-5. **+1 step** if the 7-Day outlook is already High/Maximum, or rising (days 4–7 average score 2+ above
-   days 1–3, with at least 3 high-risk PSA-days in the week).
-6. Steps 4–5 only apply when demand is above Minimum, and the result is capped at Maximum.
+4. **IMTs busy in the Southwest**: **+1 level** when 2 or more CIMTs, or 4 or more Type 3 teams, are on Southwest
+   incidents; **+2 levels** when 4 or more CIMTs are. Teams **out of area, off rotation or unavailable for the season
+   don't count**, so they never raise the PL. A committed team is in the Southwest when its incident dispatch/GACC
+   on the IMT sheet is a Southwest center or SWCC, or its incident state is AZ or NM; another GACC or state means
+   out of area (with nothing on the sheet it's counted as in the Southwest).
+5. **Crews, a small part**: **+1 level** when 60% or more of the crews in the Southwest are committed on Southwest
+   incidents (`minCrewShareCommittedInSw`). Crew availability is still its own element (weight 0.10); this is the
+   only way crews touch Fire Activity, and it's one level at most.
+6. IMT and crew levels only apply when demand is above Minimum, and the result is capped at Maximum (at most +3).
+
+The 7-Day Outlook doesn't move Fire Activity: it's its own element. Crew availability = (available
++ prepositioned at SWCC) ÷ crews in the Southwest, where crews committed out of area come out of the count: with
+20 SWA crews and 5 out of area the Southwest has 15. Crews unavailable for the end of the season (UE) are
+left out the same way, so in the off season (every crew UE) crew availability adds nothing to the score. (To bring a 7-Day step back into Fire Activity,
+see the comments in `fireActivityModel` in `js/config.js`.)
 
 These thresholds are starting values in `fireActivityModel` in `js/config.js`. Tune them against the archive.
 
 The **Calculations** tab (last tab on the site) walks through all of this with the current numbers:
 each element's multiplier × weight, the PL bands and the PL2 hold, every Fire Activity step with the
-row that applies highlighted, the 7-Day and ERCy rules, today's PL by the old method, and the weather
-data checks.
+row that applies highlighted, the 7-Day and ERCy rules, and the weather data checks.
 
 ### PL3 and above need fire on the ground
 
 If Fire Activity is Minimum, the PL is held at **PL2** however high the 7-Day outlook and ERCy are
 (`plGate.maxPlWithoutFire`). The Outcome page and briefing say when the PL is being held.
 
-### Comparing with the old method
+### What's archived about Fire Activity
 
-Every scheduled run archives, next to the new PL, the PL the old spreadsheet method would have given
-(`old_shoulder_pl`, `old_season_pl` in `data/archive/history.csv`), plus each Fire Activity component
-(`fire_large_rating`, `fire_starts_avg3`, `fire_escapes`, `fire_demand`, `fire_capacity_step`,
-`fire_outlook_step`, `pl_held_no_fire`). The Model & Data page shows today's comparison.
+Every scheduled run archives each Fire Activity component (`fire_large_rating`, `fire_starts_avg3`,
+`fire_escapes`, `fire_demand`, `fire_capacity_step`, `fire_imt_levels`, `pl_held_no_fire`). The archive also
+keeps the old spreadsheet method's PL (`old_shoulder_pl`, `old_season_pl`) as data only; the site no longer
+shows the shoulder/fire season options.
 
 All weights, thresholds, PSAs, rosters and status codes live in **`js/config.js`**. Edit that file to
 change the model; the calculation code (`js/calc.js`) has no numbers of its own.
@@ -170,7 +178,7 @@ The workbook had a few broken references and hard-coded values. The site does th
 ## Checking the math
 
 `node tests/calc.test.js` runs the calculation engine against results from the workbook
-(shoulder season seed → PL1 / 0.000; fire-season weights → PL2 / 0.250) and against each rating rule's boundaries.
+(the spreadsheet's seed data → PL1 / 0.000) and against each rating rule's boundaries.
 
 ## Exporting for email
 
@@ -222,6 +230,14 @@ listed as Type 4/5, counts as a **Type 3 large fire once it reaches NWCG large-f
 300 acres in grass/brush or when the fuel isn't given** (`autoData.fireActivity.largeFireByAcres` and the two
 acreages in `js/config.js`). Each one is listed on the Data Health tab to check with dispatch.
 
+**Where the numbers come from, and their limits** (also on the Fire Activity / Complexity tab): fires come from
+WFIGS, which IRWIN feeds from dispatch (WildCAD/IROC), the ICS-209 program and agency systems; the tool doesn't read
+209s directly. It counts what's entered (garbage in, garbage out). A fire counts as Type 3 by its incident
+complexity, not by whether a team is assigned, so an ICT3 fire with complexity Type 3 counts. What can be missed is
+a Type 3 whose complexity was never entered (or still says Type 4/5) and is smaller than the acreage backup. The
+fix is at the source: when a fire goes Type 3, dispatch or the IC enters or updates the complexity in IRWIN (through
+the CAD or the 209).
+
 ## Criteria version on every run
 
 `criteriaVersion` in `js/config.js` holds a label and notes: change the label whenever weights, thresholds or
@@ -257,7 +273,7 @@ Sat, Nov 21 as fire potential rises"), then a card per day with the PL and three
 |---|---|
 | Fire potential | the 7-Day outlook from that day to Day 7, the same way today's PL looks at the whole week (Day 1 uses Days 1–7, Day 2 uses Days 2–7 … Day 7 uses Day 7 only) |
 | Fire danger | the **FEMS forecast ERC** for that day for the same 40 stations, worked out exactly like the observed ERCy; the latest observed values if FEMS has no forecast |
-| Fire workload | Fire Activity: today's fires, crews and IMTs held steady (they can't be forecast), plus its +1 step on days when fire potential is High or rising |
+| Fire workload | Fire Activity: today's fires and IMTs held steady (they can't be forecast); crew availability too |
 
 Day 1 is today's PL. If the morning's 7-Day isn't in yet, the page says so, uses the latest one, and only
 forecasts the days it still covers (nothing past its Day 7 is made up). The forecast also goes in the email
@@ -513,18 +529,18 @@ the last 30 or 90 days, a whole year, a fire season, or any dates); the fire-sea
 
 - **At a glance**: days, new starts (lightning/human), acres, highest PL, how often the PL changed and how many
   times it went up and straight back down, and the correlation between the PL score and the next 7 days' starts.
-- **PL score and new fire starts** over the whole range: the current criteria, the old fire-season weighting,
-  and the trial criteria if one is applied.
+- **PL score and new fire starts** over the whole range: the current criteria and the trial criteria if one is
+  applied, with lightning/human/unknown bars and **3-day and 7-day moving averages** of new starts (the same
+  lines are on the History & Data chart).
 - **Does a higher PL mean more fire?** Days at each PL for every method: the PL *published at the time*, the
-  *current criteria* (every run re-scored with today's `js/config.js`), the old shoulder-season and
-  fire-season weightings, and the trial. Then for the method chosen in "Judge which PL": what followed each PL
+  *current criteria* (every run re-scored with today's `js/config.js`), and the trial. Then for the method chosen in "Judge which PL": what followed each PL
   (starts that day, starts and acres over the next 7 days, active T3+ fires, days with an escape), with a
   plain-language verdict on whether each higher PL was followed by more fire.
-- **Does each element line up with fire?** The same for each Fire Activity, 7-Day, ERCy, IMT and crew rating,
+- **Does each element line up with fire?** The same for each Fire Activity, 7-Day, ERCy and crew rating,
   with a warning when one rating covers 85%+ of the days (the element hardly moves, so it adds little).
 - **Fire Activity criteria against this range**: how new starts per day and escapes were spread out, how many
   days fell in each band, and lines set at the 50th/75th/90th/97th percentile of the days with fire as a
-  starting point; how often each +1 step fired; how many days the PL2 hold applied and what followed them.
+  starting point; how often the IMT levels were added; how many days the PL2 hold applied and what followed them.
 - **PSA by PSA**: did 7-Day Day 1 levels and ERCy percentiles point at the PSAs that got starts (that day and
   the next 2)? And weather (lowest RH, wind events, wetting rain from RAWS + ASOS/AWOS) vs starts the next 2 days,
   to see whether weather would add something the current elements miss.

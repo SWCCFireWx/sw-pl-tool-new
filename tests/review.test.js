@@ -48,7 +48,12 @@ t("trial criteria change the result the way the config would", () => {
   assert.strictEqual(RV.scoreRun(row, RV.criteria({ plGate: { maxPlWithoutFire: 0 } })).pl, 3); // no hold
   assert.strictEqual(RV.scoreRun(row, RV.criteria({ plGate: { maxPlWithoutFire: 3 } })).pl, 3);
   row.fire_starts_avg3 = "5";
-  assert.strictEqual(RV.scoreRun(row, RV.criteria()).fire.rating, "Moderate"); // Low +1 (7-Day already Maximum)
+  row.imt_cimt_committed_sw = "0"; row.imt_t3_committed_sw = "0";
+  assert.strictEqual(RV.scoreRun(row, RV.criteria()).fire.rating, "Low"); // the 7-Day (Maximum) no longer moves Fire Activity
+  row.imt_cimt_committed_sw = "4";
+  assert.strictEqual(RV.scoreRun(row, RV.criteria()).fire.rating, "High"); // Low +2 levels: 4 CIMTs on SW incidents
+  row.imt_cimt_committed_sw = "2";
+  assert.strictEqual(RV.scoreRun(row, RV.criteria()).fire.rating, "Moderate"); // +1 level
   assert.strictEqual(RV.scoreRun(row, RV.criteria({ fireActivityModel: { startsPerDay: [{ rating: "Low", atLeast: 6 }, { rating: "Moderate", atLeast: 10 }, { rating: "High", atLeast: 20 }, { rating: "Maximum", atLeast: 40 }] } })).fire.rating, "Minimum");
 });
 

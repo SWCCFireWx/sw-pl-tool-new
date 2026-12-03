@@ -37,7 +37,7 @@
       const lines = [`SWA Preparedness Level: PL${pc ? pc.pl : r.pl}${pc && pc.pl !== r.pl ? ` (calculated PL${r.pl}; changes when the next scheduled run agrees)` : ""} (score ${r.score.toFixed(3)})${r.held ? ` – held at PL${r.pl}: no fire on the ground (score alone gives PL${r.scorePl})` : ""}`,
         `As of ${fmt(state.meta.asOf, true)}${state.meta.preparedBy ? ` – ${state.meta.preparedBy}` : ""}`,
         `Model: ${presetLabel(state)}`, ""];
-      for (const e of r.elements) lines.push(`${e.name}: ${e.rating} (${e.contribution.toFixed(3)} of ${e.weight.toFixed(2)})`);
+      for (const e of r.elements.filter((x) => x.inPl !== false || x.weight)) lines.push(`${e.name}: ${e.rating} (${e.contribution.toFixed(3)} of ${e.weight.toFixed(2)})`);
       if (f.demand) lines.push("", `Fire Activity ${f.rating}${f.mode === "override" ? ` (set by hand; calculated ${f.computed})` : ""}: demand ${f.demand} – large fires ${f.large} (${f.complex} complex, ${f.t3} T3), initial attack ${f.ia} (${f.startsAvg ?? "–"} starts/day, ${f.escapes ?? 0} escapes)${f.steps.map((x) => `; +1 ${x.why}`).join("")}`);
       try {
         const today = new Intl.DateTimeFormat("en-CA", { timeZone: (C.autoData || {}).timeZone || "America/Denver" }).format(new Date());
@@ -71,7 +71,7 @@
         outlook: fmt(state.outlook.startDate), danger: fmt(state.danger.date) };
       for (const [g, label] of [["occurring", "What is occurring (within the Southwest Area)…"], ["could", "What could occur…"]]) {
         rows.push([{ v: label, s: "bold" }]);
-        for (const e of r.elements.filter((x) => x.group === g)) rows.push([e.name, R(e.rating), e.weight, e.contribution, dates[e.key]]);
+        for (const e of r.elements.filter((x) => x.group === g && (x.inPl !== false || x.weight))) rows.push([e.name, R(e.rating), e.weight, e.contribution, dates[e.key]]);
       }
       rows.push([B("PL score"), B(`PL${r.pl}`), r.weightTotal, B(r.score)]);
       rows.push([], [B("PL ranges")], ...C.plLevels.map((l, i) => [`PL${l.pl}`, `${l.min} – ${C.plLevels[i + 1] ? `below ${C.plLevels[i + 1].min}` : "1.0"}`]));
@@ -145,7 +145,7 @@
         [B("SWA total incidents"), r.fire.total], [B("Fire Activity rating"), R(r.fire.rating)], [B("Large-fire rating"), R(r.fire.large)],
         [B("New starts/day (3-day avg)"), r.fire.startsAvg ?? ""], [B("Escapes (last 3 days)"), r.fire.escapes ?? ""],
         [B("Initial-attack rating"), R(r.fire.ia)], [B("Demand"), R(r.fire.demand)],
-        ...r.fire.steps.map((x) => [B("+1 step"), x.why]),
+        ...r.fire.steps.map((x) => [B("+1 level"), x.why]),
         [B("Calculated rating"), R(r.fire.computed)], [B("How it was set"), r.fire.mode],
         [], [B("PL held at PL2 (no fire on the ground)"), r.held ? "Yes" : "No"],
       ] });
