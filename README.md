@@ -27,6 +27,26 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 | Calculations | — | How everything is calculated, with today's numbers, and a **How to** list of common tasks. |
 | Data Health | — | Anything that isn't working right: failed or late updates, stations not reporting, crews/IMTs not pulled, criteria changes. |
 
+## Changes Dec 3 (second round)
+
+- **Harder to leave PL1 on ERC alone:** ERCy is *Low* only when **3 or more PSAs** are at the 50th percentile or
+  above (`danger.lowMinPsas`). In 2026, days with only 1–2 PSAs there averaged about 2.5 new starts a day the next
+  week and were published PL1 every time; one PSA at the 90th+ was a real signal, so those rules are unchanged.
+- **Two-signal test (tracked, not published):** leaving PL1 needs two elements adding to the score. Each run archives
+  the PL this rule gives (`model_pl_two_signal` in history.csv).
+- **Season Review → Side by side:** current criteria, the two-signal test, Type 2IA counted / not counted, published
+  and official PL over the same days: days at PL1 / PL3+, how often each matches the official PL, fire starts in the
+  week after PL1 vs PL2+ days, and how closely each tracks fire (r). This is the place to watch the season and to
+  decide on the two-signal rule and Type 2IA crews at the end of it.
+- **Weather checks:** a gust over 75 mph now needs another station within 80 % of it (75 % over 90 mph), and a
+  station whose other sensors failed that day can't vouch for its own big gust. (Dec 2: Hopkins 102 and Humbug
+  Creek 80 mph were kept on 60–62 mph next door.) The whole weather archive re-checks itself, a month per update.
+- **History & Data chart:** a colored bar under the chart shows the official PL each day.
+- **PL Outcome:** "How this forecast is made" is three short bullets; the Briefing details and Share boxes are gone.
+- **ERC/BI percentiles under the 50th show as <50** (the workbook's 45 only means "below the 50th").
+- **Briefing PDF** (Save as PDF, and the scheduled reports/SWA_PL_latest.pdf): a cleaner layout with the next 7 days
+  up top.
+
 ## Recent additions (Dec 3)
 
 - **History & Data chart:** Start date / End date above the chart (the last 4 months to start; *Everything* shows
@@ -113,7 +133,7 @@ PL1 < 0.151 ≤ PL2 < 0.386 ≤ PL3 < 0.62 ≤ PL4 < 0.851 ≤ PL5.
 | Fire Activity / Complexity | Calculated, see below (IMTs and, a little, crews count inside it). |
 | Crew Availability | (available crews + crews prepositioned at SWCC) ÷ crews in the Southwest (SWA crews minus those committed out of area): ≥100% Maximum, >60% High, >39% Moderate, >11% Low, else Minimum. |
 | 7-Day trend | Daily score = sum of PSA levels (15–60). Average of 7 days: <25 Minimum, <37 Low, <46 Moderate, <52 High, else Maximum. |
-| PSA ERCy | 8+ PSAs ≥97th → Extreme; any ≥97th → High; any 90–96th → Moderate; any 50–89th → Low; else Minimum. |
+| PSA ERCy | 8+ PSAs ≥97th → Extreme; any ≥97th → High; any 90–96th → Moderate; **3+ PSAs at the 50th or above → Low** (Dec 2026; was any one); else Minimum. Under the 50th shows as <50. |
 
 ### One year-round weighting: four elements
 
@@ -499,8 +519,8 @@ strength**, so a 125 mph gust can't be backed up by a 43 mph gust next door:
 | Gust | Backed up by (any one) |
 |---|---|
 | up to 75 mph | the station's own sustained wind is 25+ mph and at least 40 % of the gust · the hour before or after gusted 40+ mph and at least 70 % of it · an outflow signature (temperature fell 10 °F, RH jumped 15 points, or rain) · another RAWS or ASOS/AWOS in the PSA gusted at least 60 % of it (and 40+) within 2 hours |
-| 75–90 mph | the same, but an outflow signature alone isn't enough |
-| over 90 mph | only another station in the PSA gusting at least half of it (and 45+ mph) within 2 hours |
+| 75–90 mph | the station's own sustained wind or the hour before/after (as above, but not when another of its sensors failed that day), or another station in the PSA gusting **at least 80 %** of it within 2 hours; an outflow signature alone isn't enough |
+| over 90 mph | only another station in the PSA gusting **at least 75 %** of it (and 45+ mph) within 2 hours |
 | over 130 mph | always removed |
 
 A PSA counts as having a **wind event** only when 2 or more stations (or a quarter of them) still have gusts

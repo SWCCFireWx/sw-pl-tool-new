@@ -106,8 +106,9 @@
         ...C.psas.map((p) => {
           const x = state.danger.rows[p.ercId] || {};
           const ep = num(x.ercPct), bp = num(x.biPct);
-          return [B(p.ercId), p.name, { v: ep, s: binOf(ep) === null ? "normal" : `b${binOf(ep)}` }, r1(num(x.ercVal)),
-            { v: bp, s: binOf(bp) === null ? "normal" : `b${binOf(bp)}` }, r1(num(x.biVal))];
+          const lab = (v) => (v !== null && v < 50 ? "<50" : v); // under the 50th: "<50", not the workbook's 45
+          return [B(p.ercId), p.name, { v: lab(ep), s: binOf(ep) === null ? "normal" : `b${binOf(ep)}` }, r1(num(x.ercVal)),
+            { v: lab(bp), s: binOf(bp) === null ? "normal" : `b${binOf(bp)}` }, r1(num(x.biVal))];
         }),
         [],
         ["", "", H("PSA count ERCyPerc"), H("% of PSAs ERCy"), H("PSA count BI-y"), H("% of PSAs BI-y")],

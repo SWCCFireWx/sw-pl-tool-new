@@ -354,11 +354,21 @@ if (BF.from && !args.has("--no-backfill") && !bfFrom) {
   if (e.length) await step(`Filling in ERC/BI since ${BF.from}`, async () => { const done = await backfillErcy(e); mark("ercy", e, done); console.log(`✓ ERC/BI filled in for ${done.size} of ${e.length} missing days`); });
   const w = todo("weather", have("raws_daily.csv"), BF.weatherDaysPerRun || 30);
   if (w.length) await step(`Filling in weather since ${BF.from}`, async () => { const done = await backfillWeather(w); mark("weather", w, done); console.log(`✓ Weather filled in for ${done.size} of ${w.length} days (${w[0]} to ${w[w.length - 1]})`); });
+  // The weather checks changed (CHECKS_VERSION in scripts/lib/wxcheck.cjs): re-check the archived weather, newest first.
+  const WXV = require(join(root, "scripts/lib/wxcheck.cjs")).CHECKS_VERSION;
+  if (!status.wxChecks || status.wxChecks.version !== WXV) {
+    const had = [...have("raws_daily.csv")].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+    status.wxChecks = { version: WXV, todo: had };
+    console.log(`· Weather checks changed (${WXV}): re-checking ${had.length} archived days, ${BF.weatherDaysPerRun || 30} per run`);
+  }
+  const rc = (status.wxChecks.todo || []).slice(0, Math.max(0, (BF.weatherDaysPerRun || 30) - w.length));
+  if (rc.length) await step(`Re-checking archived weather (checks ${WXV})`, async () => { const done = await backfillWeather(rc); status.wxChecks.todo = status.wxChecks.todo.filter((d) => !done.has(d)); console.log(`✓ Re-checked ${done.size} days (${rc[rc.length - 1]} to ${rc[0]}); ${status.wxChecks.todo.length} to go`); });
   const left = (kind, setOf) => all.filter((d) => !setOf.has(d)).length;
   status.remaining = { ercy: left("ercy", have("ercy_psa_daily.csv")), weather: left("weather", have("raws_daily.csv")), from: BF.from, checked: stamp() };
   status.gaveUp = { ercy: Object.entries(status.ercy || {}).filter(([, n]) => n >= 3).map(([d]) => d), weather: Object.entries(status.weather || {}).filter(([, n]) => n >= 3).map(([d]) => d) };
   writeFileSync(statusFile, JSON.stringify(status, null, 1));
   state.health.backfill = status.remaining;
+  state.health.wxRecheck = status.wxChecks ? { version: status.wxChecks.version, left: (status.wxChecks.todo || []).length } : null;
   state.health.backfillGaveUp = status.gaveUp;
 }
 

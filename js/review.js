@@ -32,6 +32,8 @@
         fireActivityModel: clone(C.fireActivityModel),
         outlookBands: clone(C.outlook.bands),
         extremeCount: C.danger.extremeCount,
+        lowMinPsas: C.danger.lowMinPsas || 1,
+        signalsToLeavePl1: (C.twoSignalTest || {}).signalsToLeavePl1 || 2,
       };
       return deepMerge(c, over);
     }
@@ -76,12 +78,13 @@
       }
       const crewsRating = cri.includeT2IA === true && run.crews_rating_with_t2ia ? run.crews_rating_with_t2ia : cri.includeT2IA === false && run.crews_rating_without_t2ia ? run.crews_rating_without_t2ia : run.crews_rating;
       const ratings = { fire: fire.rating, imt: run.imt_rating || "Maximum", crews: crewsRating || "Maximum", outlook: outlookRatingOf(run, cri), danger: dangerRatingOf(run, cri) };
-      let score = 0;
-      for (const e of C.elements) score += r4((cri.weights[e.key] || 0) * ((e.inverted ? INV : MULT)[ratings[e.key]] ?? 0));
+      let score = 0, signals = 0;
+      for (const e of C.elements) { const c = r4((cri.weights[e.key] || 0) * ((e.inverted ? INV : MULT)[ratings[e.key]] ?? 0)); score += c; if (c > 0) signals++; }
       score = r4(score);
       let pl = plLevel(score, cri.plLevels), held = false;
       if (cri.plGate && cri.plGate.maxPlWithoutFire && fire.rating === "Minimum" && pl > cri.plGate.maxPlWithoutFire) { pl = cri.plGate.maxPlWithoutFire; held = true; }
-      return { pl, score, held, fire, ratings };
+      const twoSignalPl = pl > 1 && signals < (cri.signalsToLeavePl1 || 2) ? 1 : pl;
+      return { pl, score, held, fire, ratings, signals, twoSignalPl };
     }
     function outlookRatingOf(run, cri) {
       const avg = num(run.outlook_avg);
@@ -95,7 +98,7 @@
       if (p97 >= cri.extremeCount) return "Extreme";
       if (p97 > 0) return "High";
       if (p90 > 0) return "Moderate";
-      if (p50 > 0) return "Low";
+      if ((p50 || 0) + (p90 || 0) + (p97 || 0) >= (cri.lowMinPsas || 1)) return "Low";
       return "Minimum";
     }
 
@@ -145,6 +148,7 @@
     const METHODS = {
       published: { label: "Published at the time", pl: (d) => num(d.run.pl), score: (d) => num(d.run.score) },
       model: { label: "Current criteria", pl: (d) => (d.run.origin === "imported" ? null : num(d.run.model_pl) ?? num(d.run.pl)), score: (d) => (d.run.origin === "imported" ? null : num(d.run.model_score) ?? num(d.run.score)) },
+      twoSignal: { label: "Test: two signals to leave PL1", pl: (d) => (d.run.origin === "imported" ? null : num(d.run.model_pl_two_signal) ?? scoreRun(d.run, criteria()).twoSignalPl), score: (d) => (d.run.origin === "imported" ? null : num(d.run.model_score) ?? num(d.run.score)) },
       withT2IA: { label: "Type 2IA crews counted", pl: (d) => num(d.run.pl_with_t2ia), score: (d) => num(d.run.score_with_t2ia) },
       withoutT2IA: { label: "Type 2IA crews not counted", pl: (d) => num(d.run.pl_without_t2ia), score: (d) => num(d.run.score_without_t2ia) },
       actual: { label: "Actual (NICC / SWCC)", pl: (d) => (d.actual ? d.actual.pl : null), score: () => null },

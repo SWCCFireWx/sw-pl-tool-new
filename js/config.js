@@ -63,8 +63,9 @@
        change. Every run records it with an automatic fingerprint of the settings, so the archive always shows
        which criteria made each PL; Season Review and Data Health point out a change made without a new label. */
     criteriaVersion: {
-      label: "2026-12-03",
+      label: "2026-12-03b",
       notes: [
+        "2026-12-03b: ERCy Low needs 3+ PSAs at the 50th percentile or above (was any one PSA). Two-signal rule tracked as a test only.",
         "2026-12-03: year-round only (shoulder/fire season options removed from the site). Crews also a small part of Fire Activity: +1 level when 60%+ of the crews in the Southwest are committed there (crew availability keeps its own 0.10).",
         "2026-11-24: four elements: Fire Activity 0.40, crew availability 0.10, 7-Day 0.30, ERCy 0.20 (IMT availability taken out; IMTs on Southwest incidents raise Fire Activity +1 level at 2+ CIMTs or 4+ Type 3, +2 at 4+ CIMTs). Crews and the 7-Day no longer move Fire Activity. Crews done for the season (UE) are left out of the crew count.",
         "2026-11-16: year-round weighting (Fire Activity 0.40, 7-Day 0.35, ERCy 0.25); Fire Activity as resource need; PL2 hold without fire on the ground.",
@@ -88,6 +89,10 @@
     /* PL3 and above need fire on the ground: when Fire Activity is Minimum the PL is held at this level,
        however high the 7-day outlook and ERCy are. */
     plGate: { maxPlWithoutFire: 2 },
+    /* TEST, tracked all season but not used for the published PL: leaving PL1 needs two signals, i.e. at least two
+       elements adding to the score (for example ERCy and the 7-Day, or ERCy and fire on the ground). Each run
+       archives the PL this rule would give (pl_two_signal); Season Review compares it with the others. */
+    twoSignalTest: { signalsToLeavePl1: 2 },
 
     /* Fire Activity model (starting thresholds; tune them against data/archive/history.csv). */
     fireActivityModel: {
@@ -261,7 +266,10 @@
     /* PSA ERCy percentiles (PSA_ERCy_Values!D28). */
     danger: {
       extremeCount: 8, // 8+ PSAs at 97th+ percentile → Extreme
-      // Otherwise: any PSA ≥97 → High; any 90–96 → Moderate; any 50–89 → Low; else Minimum.
+      // Otherwise: any PSA ≥97 → High; any 90–96 → Moderate; Low only when lowMinPsas+ PSAs are at the 50th or
+      // above; else Minimum. (Dec 2026: in 2026, days with only 1–2 PSAs at 50th+ averaged ~2.5 starts/day over the
+      // next week and were published PL1 every time; one PSA at 90th+ was a real signal, so those rules stay.)
+      lowMinPsas: 3,
     },
 
     /* IMT roster and status codes (IMT's sheet). */

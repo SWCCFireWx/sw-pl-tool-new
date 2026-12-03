@@ -404,23 +404,7 @@
     ${head("Preparedness Level outcome", "Each element gets an adjective rating. The rating's multiplier times the element's weight is its contribution; contributions add up to the PL score.")}
     ${(() => { const bad = healthChecks().filter((x) => x.level === "bad"); return bad.length ? `<p class="warn health-banner">${bad.length} data problem${bad.length > 1 ? "s" : ""}: ${esc(bad[0].area)}${bad.length > 1 ? " and more" : ""}. See <a href="#health">Data Health</a>.</p>` : ""; })()}
     <section class="panel" id="summary"></section>
-    <section class="panel" id="pl-forecast">${forecastPanel()}</section>
-    <div class="grid-2">
-      <section class="panel">
-        <h3>Briefing details</h3>
-        <div class="row">
-          <label class="field"><span>PL as of</span><input type="datetime-local" id="f-asof" data-path="meta.asOf" value="${esc(state.meta.asOf)}"></label>
-          <label class="field" style="flex:1"><span>Prepared by</span><input type="text" id="f-prepared" data-path="meta.preparedBy" value="${esc(state.meta.preparedBy)}" placeholder="Name / initials"></label>
-        </div>
-        <label class="field"><span>Notes</span><textarea id="f-notes" data-path="meta.notes" placeholder="Context for this PL call">${esc(state.meta.notes)}</textarea></label>
-      </section>
-      <section class="panel">
-        <h3>Share</h3>
-        <p class="muted small">Copy a plain-text summary for email, a briefing, or Teams.</p>
-        <textarea id="f-brief" readonly></textarea>
-        <div class="btn-row"><button class="btn primary" data-act="copy-brief">Copy summary</button></div>
-      </section>
-    </div>`;
+    <section class="panel" id="pl-forecast">${forecastPanel()}</section>`;
   /* PL forecast: Day 1 (today) to Day 7, from this morning's 7-Day outlook (see calc.forecast). */
   function forecastDays() { return calc.forecast(state, { today: todayIso() }); }
   const dayName = (iso, lead) => (lead === 0 ? "Today" : lead === 1 ? "Tomorrow" : new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }));
@@ -469,12 +453,11 @@
       <div class="fc-strip">${f.map(card).join("")}</div>
       <details class="help"><summary>How this forecast is made</summary>
         <ul class="small">
-          <li><b>Day 1 is today</b>, Day 2 is tomorrow, and so on to Day 7, matching the 7-Day Fire Potential Outlook issued this morning${o.startDate ? ` (${fmtDate(o.startDate)})` : ""}.</li>
-          <li><b>Fire potential</b> comes from that outlook. Like today's PL, each day looks ahead from that day to the end of the outlook: Day 1 looks at all 7 days, Day 2 at Days 2–7, and Day 7 at Day 7 only.</li>
-          <li><b>Fire danger</b> is the ERC forecast from FEMS for the same 40 weather stations the PL uses${Object.keys(fd).length ? "" : " (not available right now, so the latest observed values are used for every day)"}.</li>
-          <li><b>Fire workload</b> starts from today's fires, crews and incident management teams, which can't be forecast and are held steady. It goes up a step on days when the fire potential is High or rising, so it can change from day to day.</li>
-          <li>This is a forecast, not the official PL. Every forecast is saved and checked against the official PL (Season Review → Forecast vs actual PL).</li>
-        </ul></details>`;
+          <li><b>Fire workload:</b> today's fires, IMTs and crews, kept the same every day (they can't be forecast).</li>
+          <li><b>Fire potential:</b> this morning's 7-Day Fire Potential Outlook for that day (Day 1 is today).</li>
+          <li><b>Fire danger:</b> the FEMS ERC forecast for that day${Object.keys(fd).length ? "" : " (none right now, so today's values are used)"}.</li>
+        </ul>
+        <p class="muted small">A forecast, not the official PL. Each one is saved and checked against the official PL in Season Review.</p></details>`;
   }
   SUMMARY.outcome = () => {
     const r = result;
@@ -550,30 +533,37 @@
     const n = r.danger.count;
     const ercRows = C.psas.map((p) => {
       const x = state.danger.rows[p.ercId] || {};
-      const cell = (v) => { const b = binOf(v); return `<td class="num${b === "" ? "" : " bin"}" data-bin="${b}">${esc(showVal(v))}</td>`; };
+      const cell = (v) => { const b = binOf(v); return `<td class="num${b === "" ? "" : " bin"}" data-bin="${b}">${esc(pctLabel(v))}</td>`; };
       return `<tr><td class="psa-id">${p.ercId}</td><td class="psa-name">${esc(p.name)}</td>${cell(x.ercPct)}<td class="num">${esc(showVal(x.ercVal))}</td>${cell(x.biPct)}<td class="num">${esc(showVal(x.biVal))}</td></tr>`;
     }).join("");
     const f = r.fire, m = r.imt, c = r.crews;
+    const fc = (() => { try { return forecastDays(); } catch (e) { return []; } })();
+    const a = state.actualPl || {};
+    const imtLv = f.steps.filter((x) => x.kind === "imt").length, crewLv = f.steps.some((x) => x.kind === "crews");
+    const fs1 = state.fireStarts, y = fs1 && fs1.daily && fs1.daily[fs1.to];
     return `<article class="report">
-      <header class="rep-head">
-        <div><p class="eyebrow">Southwest Area · Predictive Services</p>
-          <h2>Southwest Area Preparedness Level</h2>
-          <p class="muted">As of ${fmtDate(state.meta.asOf, true)}${state.meta.preparedBy ? ` · ${esc(state.meta.preparedBy)}` : ""} · ${esc(presetLabel())}</p></div>
+      <header class="rep-band">
+        <div class="rep-title"><p class="rep-eyebrow">Southwest Area · Predictive Services</p>
+          <h2>Preparedness Level Briefing</h2>
+          <p class="rep-meta">${fmtDate(state.meta.asOf, true)} · ${esc(presetLabel())}${a.pl ? ` · Official SW PL today: <b>PL${a.pl}</b>` : ""}</p></div>
         <div class="pl-plate rep-plate" data-pl="${shownPl()}"><span class="pl-big"><span class="pl-label">PL</span><span class="pl-num">${shownPl()}</span></span><span class="pl-score">Score <b>${fmt3(r.score)}</b></span></div>
       </header>
-      <section class="rep-sec">${SUMMARY.outcome()}</section>
+      ${fc.length ? `<section class="rep-sec"><h3 class="rep-h">Next 7 days</h3>
+        <p class="rep-lead">${forecastSentence(fc)}</p>
+        <div class="rep-days">${fc.map((d) => `<div class="rep-day" data-pl="${d.pl}"><span class="d">${d.lead === 0 ? "Today" : esc(new Date(`${d.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }))}</span><span class="n">PL${d.pl}</span><span class="t">${+d.date.slice(5, 7)}/${+d.date.slice(8)}</span></div>`).join("")}</div></section>` : ""}
+      <section class="rep-sec"><h3 class="rep-h">How today's PL adds up</h3>${SUMMARY.outcome()}</section>
       <section class="rep-sec rep-facts">
-        <div><h3>Fire Activity ${chip(f.rating)}</h3><p class="small">Demand ${esc(f.demand)}: ${f.complex} complex (T2+), ${f.t3} T3; ${f.startsAvg ?? "–"} new starts/day; ${f.escapes ?? 0} escapes.${f.steps.map((x) => ` +1: ${esc(x.why)}.`).join("")}${f.mode === "override" ? ` Set by hand (calculated ${esc(f.computed)}).` : ""}</p></div>
-        <div><h3>IMTs ${chip(m.rating, false, true)}</h3><p class="small">CIMTs available ${m.availCimt} of ${m.cimt}; Type 3 available ${m.availT3} of ${m.t3}; CIMTs committed ${m.commCimt}.</p></div>
-        <div><h3>Crews ${chip(c.rating, false, true)}</h3><p class="small">${c.totalAvail} of ${c.swaTotal} available (${pct(c.ratio)}); ${c.swa.committed} committed in SWA; ${c.ooaTotal} OOA crews.</p></div>
-        ${(() => { const fs1 = state.fireStarts, y = fs1 && fs1.daily && fs1.daily[fs1.to]; return y ? `<div><h3>New starts ${fmtDate(fs1.to)}</h3><p class="small"><b>${y.total}</b> total: ${y.lightning} lightning, ${y.human} human, ${y.unknown} unknown; ${y.acres} acres (WFIGS).</p></div>` : ""; })()}
+        <div><h3>Fire Activity / Complexity ${chip(f.rating)}</h3><p class="small">${f.complex} complex (T2+), ${f.t3} Type 3 · ${f.startsAvg ?? "–"} new starts/day (3-day avg) · ${f.escapes ?? 0} escapes.</p>
+          <p class="small">IMTs on SW incidents: ${m.commCimtSw} CIMT, ${m.commT3Sw} Type 3${imtLv ? ` → <b>+${imtLv}</b>` : ""} · crews ${crewLv ? "<b>+1</b>" : "no level"}.</p></div>
+        <div><h3>Crews ${chip(c.rating, false, true)}</h3><p class="small">${c.pool ? `${c.totalAvail} of ${c.pool} crews in the Southwest available (${pct(c.ratio)}) · ${c.committedSw} committed in the SW · ${c.committedOut} out of area` : `No crews in the Southwest pool${c.offSeason ? ` (${c.offSeason} done for the season)` : ""}, so crews add nothing`}${c.pool && c.offSeason ? ` · ${c.offSeason} done for the season` : ""}.</p></div>
+        ${y ? `<div><h3>New starts ${fmtDate(fs1.to)}</h3><p class="small"><b>${y.total}</b> total: ${y.lightning} lightning, ${y.human} human, ${y.unknown} unknown${y.acres ? `; ${y.acres} acres` : ""}.</p></div>` : ""}
       </section>
-      <section class="rep-sec">
-        <div class="panel-head"><h3>7-Day Significant Fire Potential</h3><span class="muted small">Day 1 ${fmtDate(state.outlook.startDate)} · ${esc(state.outlook.source || "Manual entry")}</span></div>
+      <section class="rep-sec rep-page2">
+        <div class="panel-head"><h3 class="rep-h">7-Day Significant Fire Potential</h3><span class="muted small">Day 1 ${fmtDate(state.outlook.startDate)} · ${esc(state.outlook.source || "Manual entry")}</span></div>
         ${SUMMARY.outlook()}
       </section>
       <section class="rep-sec">
-        <div class="panel-head"><h3>PSA ERCy Values (observed fire danger)</h3><span class="muted small">Updated ${fmtDate(state.danger.date)} · ${esc(state.danger.source || "Manual entry")}</span></div>
+        <div class="panel-head"><h3 class="rep-h">PSA ERCy (observed fire danger)</h3><span class="muted small">Updated ${fmtDate(state.danger.date)} · ${esc(state.danger.source || "Manual entry")}</span></div>
         <div class="rep-erc">
           <div class="table-wrap"><table class="erc-table">
             <thead><tr><th>PSA</th><th>Description</th><th class="num">ERCy perc</th><th class="num">ERCy val</th><th class="num">BIy perc</th><th class="num">BIy val</th></tr></thead>
@@ -581,8 +571,8 @@
           <div>${SUMMARY.danger()}</div>
         </div>
       </section>
-      ${state.meta.notes ? `<section class="rep-sec"><h3>Notes</h3><p class="rep-notes">${esc(state.meta.notes)}</p></section>` : ""}
-      <p class="muted small rep-foot">PL3+ needs fire on the ground (Fire Activity above Minimum) · PL1 &lt; 0.151 ≤ PL2 &lt; 0.386 ≤ PL3 &lt; 0.62 ≤ PL4 &lt; 0.851 ≤ PL5 · Generated ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+      ${state.meta.notes && !/^Seeded from /.test(state.meta.notes) ? `<section class="rep-sec"><h3 class="rep-h">Notes</h3><p class="rep-notes">${esc(state.meta.notes)}</p></section>` : ""}
+      <footer class="rep-foot"><span>SWA PL tool (new model) · criteria ${esc((state.criteria || {}).label || "")}</span><span>PL1 &lt; 0.151 ≤ PL2 &lt; 0.386 ≤ PL3 &lt; 0.62 ≤ PL4 &lt; 0.851 ≤ PL5 · PL3+ needs fire on the ground</span><span>Generated ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span></footer>
     </article>`;
   };
   AFTER.briefing = [() => { const b = $("#f-brief"); if (b) b.value = briefText(); }, checkLatestFiles];
@@ -912,6 +902,8 @@
   }
 
   /* ---------- PSA ERCy ---------- */
+  /* A percentile under 50 is shown as "<50" (the 45 the workbook uses only means "below the 50th") */
+  const pctLabel = (v) => { const n = parseFloat(v); return Number.isFinite(n) && n < 50 ? "<50" : showVal(v); };
   const binOf = (v) => { const n = parseFloat(v); if (!Number.isFinite(n)) return ""; return n < 50 ? 0 : n < 90 ? 1 : n < 97 ? 2 : 3; };
   const showVal = (v) => (v === "" || v === undefined || v === null ? "" : Math.round(parseFloat(v) * 10) / 10);
   let lastImport = null;
@@ -932,10 +924,11 @@
           <thead><tr><th>PSA</th><th>Description</th><th class="num">ERCy perc</th><th class="num">ERCy val</th><th class="num">BIy perc</th><th class="num">BIy val</th></tr></thead>
           <tbody>${C.psas.map((p) => { const r = state.danger.rows[p.ercId] || {}; const k = p.ercId; return `<tr>
             <td class="psa-id">${k}</td><td class="psa-name">${esc(p.name)}</td>
-            <td class="pct"><input type="number" min="0" max="100" id="erc-${k}-pct" data-erc="${k}" data-field="ercPct" data-bin="${binOf(r.ercPct)}" value="${esc(showVal(r.ercPct))}" aria-label="${k} ERCy percentile"></td>
+            ${EDIT ? `<td class="pct"><input type="number" min="0" max="100" id="erc-${k}-pct" data-erc="${k}" data-field="ercPct" data-bin="${binOf(r.ercPct)}" value="${esc(showVal(r.ercPct))}" aria-label="${k} ERCy percentile"></td>
             <td class="num"><input type="number" step="0.1" id="erc-${k}-val" data-erc="${k}" data-field="ercVal" value="${esc(showVal(r.ercVal))}" aria-label="${k} ERCy value"></td>
             <td class="pct"><input type="number" min="0" max="100" id="erc-${k}-bipct" data-erc="${k}" data-field="biPct" data-bin="${binOf(r.biPct)}" value="${esc(showVal(r.biPct))}" aria-label="${k} BIy percentile"></td>
-            <td class="num"><input type="number" step="0.1" id="erc-${k}-bival" data-erc="${k}" data-field="biVal" value="${esc(showVal(r.biVal))}" aria-label="${k} BIy value"></td></tr>`; }).join("")}
+            <td class="num"><input type="number" step="0.1" id="erc-${k}-bival" data-erc="${k}" data-field="biVal" value="${esc(showVal(r.biVal))}" aria-label="${k} BIy value"></td>` : `<td class="pct-ro bin" data-bin="${binOf(r.ercPct)}">${esc(pctLabel(r.ercPct))}</td><td class="num">${esc(showVal(r.ercVal))}</td><td class="pct-ro bin" data-bin="${binOf(r.biPct)}">${esc(pctLabel(r.biPct))}</td><td class="num">${esc(showVal(r.biVal))}</td>`}
+          </tr>`; }).join("")}
           </tbody></table></div>
       </section>
       <section class="panel" id="summary"></section>
@@ -951,7 +944,7 @@
       const r = state.danger.rows[psa] || {}, bp = N && N.BREAKPOINTS[psa];
       return list.map((x, i) => `<tr${i === 0 ? ' class="grp"' : ""}>${i === 0 ? `<td class="psa-id" rowspan="${list.length}">${psa}</td>` : ""}<td>${esc(x.name)} <span class="muted small">${x.id}</span></td>
         <td class="num">${x.reported ? x.erc : `<span class="warn-t">not reported</span>`}</td><td class="num">${x.reported ? dash1(x.bi) : ""}</td>
-        ${i === 0 ? `<td class="num" rowspan="${list.length}"><b>${showVal(r.ercVal)}</b> → ${showVal(r.ercPct)}th</td><td class="num" rowspan="${list.length}">${showVal(r.biVal)} → ${showVal(r.biPct)}th</td>
+        ${i === 0 ? `<td class="num" rowspan="${list.length}"><b>${showVal(r.ercVal)}</b> → ${pctLabel(r.ercPct) === "<50" ? "&lt;50th" : `${showVal(r.ercPct)}th`}</td><td class="num" rowspan="${list.length}">${showVal(r.biVal)} → ${pctLabel(r.biPct) === "<50" ? "&lt;50th" : `${showVal(r.biPct)}th`}</td>
         <td class="small muted" rowspan="${list.length}">${bp ? `${bp.erc.p50} / ${bp.erc.p75} / ${bp.erc.p85} / ${bp.erc.p90} / ${bp.erc.p97}` : ""}</td>` : ""}</tr>`).join("");
     }).join("");
     return `<section class="panel"><div class="panel-head"><h3>Stations behind the PSA values · ${fmtDate(state.danger.date)}</h3><span class="muted small">${esc(state.danger.source || "")}</span></div>
@@ -982,7 +975,7 @@
           <tr class="total-row"><td>50th and up</td><td class="num">${d.above50}</td><td class="num">${pct(d.above50 / n)}</td><td></td><td></td></tr></tbody></table></div>
       ${d.bins.missing ? `<p class="warn">${d.bins.missing} PSA${d.bins.missing > 1 ? "s have" : " has"} no ERCy percentile and ${d.bins.missing > 1 ? "are" : "is"} left out.</p>` : ""}
       <div class="metric" data-r="${d.rating}"><span class="label">Fire Danger Metric ${chip(d.rating)}</span>
-        <span class="why">${C.danger.extremeCount}+ PSAs at 97th+ → Extreme · any PSA at 97th+ → High · any at 90th–96th → Moderate · any at 50th–89th → Low · otherwise Minimum.</span></div>`;
+        <span class="why">${C.danger.extremeCount}+ PSAs at 97th+ → Extreme · any PSA at 97th+ → High · any at 90th–96th → Moderate · ${C.danger.lowMinPsas || 1}+ PSAs at 50th+ → Low · otherwise Minimum.</span></div>`;
   };
   function applyErcImport(res, label) {
     const rows = {};
@@ -1102,7 +1095,7 @@
         byPsa(x.raws, (r) => [`<b>${r.psa}</b>`, r.raws_stations !== undefined && r.raws_stations !== "" ? `${r.raws_stations} + ${r.asos_stations || 0}` : r.stations, r.avg_max_temp_f, r.avg_min_rh, r.lowest_rh, r.max_gust_mph, r.avg_precip_in, r.wetting_rain_stations, r.wind_event, r.readings_removed]))}
       <h4>ERC / BI by PSA</h4>
       ${t([["PSA"], N("ERCy"), N("ERCy percentile"), N("BI"), N("BI percentile"), N("Stations"), ["Not reported"], ["Source"]],
-        byPsa(x.ercy, (r) => [`<b>${r.psa}</b>`, r.erc_val, r.erc_pct, r.bi_val, r.bi_pct, r.stations, esc(r.not_reported || ""), `<span class="muted small">${esc(r.source)}</span>`]))}
+        byPsa(x.ercy, (r) => [`<b>${r.psa}</b>`, r.erc_val, esc(pctLabel(r.erc_pct)), r.bi_val, esc(pctLabel(r.bi_pct)), r.stations, esc(r.not_reported || ""), `<span class="muted small">${esc(r.source)}</span>`]))}
       <details class="day-more"><summary>Weather by station (${x.stations.length})</summary>
         ${t([["PSA"], ["Network"], ["Station"], N("Hours"), N("Max temp °F"), N("Min RH %"), N("Max gust mph"), N("Precip in"), N("Checks")], x.stations.map((r) => [r.psa, r.network, esc(r.station), r.hours, r.max_temp_f, r.min_rh, r.max_gust_mph, r.precip_in, r.checks]))}</details>
       <details class="day-more"><summary>Weather checks (${x.checks.length}: readings removed, kept as wind events, or flagged)</summary>
@@ -1192,7 +1185,7 @@
     if (!archive.history.length && !archive.daily.length) return `<div class="panel-head"><h3>PL score and new fire starts</h3></div>
       <div class="chart-empty"><p><b>No archived runs on this site yet.</b></p><p class="muted small">The chart appears after the update job runs once (8 AM or 9 PM Mountain, or <b>Actions → Update PL data → Run workflow</b> on GitHub). If runs have happened but nothing shows here, the repository's <code>.github/workflows/update-data.yml</code> is an older copy that doesn't save the archive; replace it with the current one. The first run also fills in this year's fire starts from WFIGS; the PL line then grows by one point a day.</p></div>${downloads()}`;
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real archive fills in from the scheduled runs.</p>` : ""}
-      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}</span></div>
+      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3))"></i>Official PL (bar under the chart)</span></span></div>
       ${histRangeBar(days)}
       <figure class="chart" id="hist-chart">${histChartFor(days)}</figure>
       <p class="muted small">Pick any start and end date (the last 4 months to start). Whether the criteria are working, over any range or season, is on <a href="#review">Season Review</a>.</p>
@@ -1240,9 +1233,15 @@
     return pick.length > 1 ? historyChart(pick) : `<p class="muted">No archived days between ${esc(f)} and ${esc(t)}.</p>`;
   }
   function redrawHistChart() { const days = joinedDays(); const fig = $("#hist-chart"); if (fig) fig.innerHTML = histChartFor(days); const a = $("#hist-from"), b = $("#hist-to"); const [f, t] = histRange(days); if (a) a.value = f; if (b) b.value = t; }
+  function officialPl() {
+    const out = {};
+    for (const r of archive.imported || []) if (/^[1-5]$/.test(String(r.pl))) out[r.date] = { pl: +r.pl, source: "published list" };
+    for (const r of archive.actual || []) if (/^[1-5]$/.test(String(r.pl))) out[r.date] = { pl: +r.pl, source: r.source || "NICC" };
+    return out;
+  }
   function historyChart(days) {
     if (!days.length) return "";
-    const W = 760, H = 280, L = 44, R = 44, T = 30, B = 34;
+    const W = 760, H = 292, L = 44, R = 44, T = 30, B = 46;
     const n = days.length, bw = Math.max(2, ((W - L - R) / n) * 0.7);
     const x = (i) => L + ((i + 0.5) * (W - L - R)) / n;
     const maxS = Math.max(4, ...days.map((d) => n0(d.starts && d.starts.total) || 0));
@@ -1260,11 +1259,13 @@
     const yr = [0, Math.round(maxS / 2), maxS].map((v) => `<text x="${W - R + 6}" y="${ys(v) + 4}">${v}</text>`).join("");
     // published PL as a coloured strip under the plot
     const cw = (W - L - R) / n;
-    const strip = days.map((d, i) => (d.run && n0(d.run.pl) ? `<rect x="${(L + i * cw).toFixed(2)}" y="${H - B + 3}" width="${(cw + 0.4).toFixed(2)}" height="7" fill="var(--pl${n0(d.run.pl)})"><title>${d.date}: published PL${d.run.pl}</title></rect>` : "")).join("");
+    // the official SW PL each day (NICC / SWCC; the published list before the archive started) as a coloured strip
+    const off = officialPl();
+    const strip = days.map((d, i) => { const o = off[d.date]; return o ? `<rect x="${(L + i * cw).toFixed(2)}" y="${H - B + 4}" width="${(cw + 0.4).toFixed(2)}" height="9" fill="var(--pl${o.pl})"><title>${d.date}: official PL${o.pl} (${esc(o.source)})</title></rect>` : ""; }).join("");
     const step = Math.ceil(n / 8);
     const xl = days.map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${+d.date.slice(5, 7)}/${+d.date.slice(8)}</text>` : "")).join("");
     const ma = startsAverages(days, x, ys, (d) => (d.starts ? n0(d.starts.total) : null));
-    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PL score and daily new fire starts">${bands}${bars}${ma}${line}${dots}${yl}${yr}${xl}
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PL score and daily new fire starts">${bands}${bars}${ma}${line}${dots}${strip}${yl}${yr}${xl}
       <text x="4" y="14" class="axis">PL score</text><text x="${W - R + 6}" y="14" class="axis">Starts</text></svg>`;
   }
   function calibration(days) {
@@ -1603,6 +1604,24 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       ${verdict(sel.verdict)}
       <p class="small muted">"Current criteria" re-scores every archived run with today's js/config.js, so a season run under older settings can still be judged against the new ones.</p>`);
 
+    // Side by side: each version of the PL over the same days (current, the two-signal test, Type 2IA on/off, published, official)
+    const cmpKeys = ["model", "twoSignal", "withT2IA", "withoutT2IA", "published", "actual", ...(rv.trial ? ["trial"] : [])];
+    const offPl = (d) => (d.actual && d.actual.pl ? +d.actual.pl : d.run && d.run.origin === "imported" ? +d.run.pl || null : null); // NICC/SWCC, else the published list
+    const cmpRows = cmpKeys.filter((k) => D.methods[k]).map((k) => {
+      const m = D.methods[k], ds = days.filter((d) => d.run || d.actual).map((d) => ({ d, pl: (() => { try { return m.pl(d); } catch (e) { return null; } })() })).filter((x) => x.pl !== null && x.pl !== undefined);
+      const n = ds.length, pl1 = ds.filter((x) => x.pl === 1).length, pl3 = ds.filter((x) => x.pl >= 3).length;
+      const both = ds.filter((x) => offPl(x.d) !== null), same = both.filter((x) => x.pl === offPl(x.d)).length;
+      const avg = (arr) => { const v = arr.map((x) => x.d.next7).filter((y) => y !== null && y !== undefined); return v.length ? (v.reduce((a, y) => a + y, 0) / v.length).toFixed(1) : "–"; };
+      const r = Review.correlation(ds.map((x) => x.d), (d) => { const y = ds.find((z) => z.d === d); return y ? y.pl : null; });
+      return `<tr${k === rv.method ? ' class="on"' : ""}><td>${esc(m.label)}</td><td class="num">${n || "–"}</td><td class="num">${n ? pctS(pl1 / n) : "–"}</td><td class="num">${n ? pctS(pl3 / n) : "–"}</td>
+        <td class="num">${k === "actual" ? "–" : both.length ? `${pctS(same / both.length)} <span class="muted small">of ${both.length}</span>` : "–"}</td>
+        <td class="num">${avg(ds.filter((x) => x.pl === 1))}</td><td class="num">${avg(ds.filter((x) => x.pl >= 2))}</td><td class="num">${r === null ? "–" : r.toFixed(2)}</td></tr>`;
+    }).join("");
+    const sCmp = sec("Side by side: which version of the PL tracks fire best?", `
+      <p class="small">The same days scored each way. Use this through the season and at the end of it: the <b>two-signal test</b> (leaving PL1 needs two elements adding to the score) and <b>Type 2IA counted vs not counted</b> are tracked every run but don't change the published PL.</p>
+      <div class="table-wrap"><table class="center-cols"><thead><tr><th>Version</th><th class="num">Days</th><th class="num">At PL1</th><th class="num">At PL3+</th><th class="num">Same as official PL</th><th class="num">Fire starts, next 7 days, after a PL1 day (avg)</th><th class="num">…after a PL2+ day</th><th class="num">Tracks fire (r)</th></tr></thead><tbody>${cmpRows}</tbody></table></div>
+      <p class="muted small">A good version has quiet weeks after PL1 days (few new starts), busier weeks after PL2+ days, and a higher <i>r</i> (how closely the PL follows fire starts over the next 7 days, 0 to 1). "Same as official PL" counts days with an official PL (NICC/SWCC, or the published list before the archive started).</p>`);
+
     // 3. elements
     const thin = D.elements.filter((e) => e.rows.reduce((a, r) => a + r.days, 0) < 10);
     const s3 = sec(`Does each element line up with fire?${rv.trial ? " · trial criteria" : ""}`, (thin.length ? `<p class="verdict few">… ${thin.map((e) => esc(e.label.replace(/ \(.*\)$/, ""))).join(", ")}: ${(() => { const k = Math.max(0, ...thin.map((e) => e.rows.reduce((a, r) => a + r.days, 0))); return k ? `only ${k} archived day${k === 1 ? "" : "s"}` : "no archived days"; })()} with these ratings in this range, so they're left out until there are 10+. They come from the tool's own runs; the imported PLs don't have them.</p>` : "") + D.elements.filter((e) => !thin.includes(e)).map((e) => `
@@ -1682,7 +1701,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <p class="small muted">These are the days worth pulling up in a season review: what was known that morning, and which element should have moved.</p>` : `<p class="muted small">Needs 10+ days with a PL run and a full following week.</p>`);
 
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real review fills in from the scheduled runs.</p>` : ""}
-      ${verNote}${tiles}${s1}${s2}${sFc}${sDiff}${s3}${s4}${s5}${s6}`;
+      ${verNote}${tiles}${s1}${sCmp}${s2}${sFc}${sDiff}${s3}${s4}${s5}${s6}`;
   };
   function reviewChart(days) {
     const W = 760, H = 290, L = 44, R = 44, T = 20, B = 44;
@@ -1969,7 +1988,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <div class="grid-2">
         <div><h4>7-Day trend</h4><p class="small">Each day's score is the sum of the 15 PSA levels (1–4, so 15–60). The 7-day average sets the rating: under 25 Minimum, under 37 Low, under 46 Moderate, under 52 High, otherwise Maximum.</p>
           <p class="calc-result">Daily scores ${o.daily.map((d) => d.score).join(", ")} → average ${o.avg.toFixed(2)} → ${chip(o.rating)}</p></div>
-        <div><h4>PSA ERCy</h4><p class="small">From yesterday's FEMS daily summary (fuel model Y, each station's daily maximum) for the 40 SWCC stations, worked out like the NFDRSy processing workbook: each station's ERC rounded to one decimal; a PSA's ERCy = its stations' ERC added up, rounded up to a whole number, divided by the stations that reported, to one decimal (a station that didn't report is left out). BI is the plain average, to one decimal. The percentile comes from the ERC/BI BREAK POINTS (data/erc_bi_breakpoints.csv, shown on the PSA ERCy page): ERCy 97 / 90 / 85 / 75 / 50, otherwise 45. Then: 8+ PSAs at the 97th percentile or above → Extreme; any at 97+ → High; any 90–96 → Moderate; any 50–89 → Low; otherwise Minimum.</p>
+        <div><h4>PSA ERCy</h4><p class="small">From yesterday's FEMS daily summary (fuel model Y, each station's daily maximum) for the 40 SWCC stations, worked out like the NFDRSy processing workbook: each station's ERC rounded to one decimal; a PSA's ERCy = its stations' ERC added up, rounded up to a whole number, divided by the stations that reported, to one decimal (a station that didn't report is left out). BI is the plain average, to one decimal. The percentile comes from the ERC/BI BREAK POINTS (data/erc_bi_breakpoints.csv, shown on the PSA ERCy page): ERCy 97 / 90 / 85 / 75 / 50, otherwise 45. Then: 8+ PSAs at the 97th percentile or above → Extreme; any at 97+ → High; any 90–96 → Moderate; <b>${C.danger.lowMinPsas || 1} or more PSAs at the 50th or above → Low</b> (one or two alone isn't enough: in 2026 those days averaged about 2.5 new starts a day the next week and were always published PL1); otherwise Minimum. A percentile under the 50th shows as &lt;50 (the workbook writes 45).</p>
           <p class="calc-result">97+: ${r.danger.bins.p97plus} · 90–96: ${r.danger.bins.p90to96} · 50–89: ${r.danger.bins.p50to89} · under 50: ${r.danger.bins.below50} → ${chip(r.danger.rating)}</p></div>
       </div>
       <div class="grid-2">
@@ -1982,7 +2001,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         <li>Readings outside physical limits (temperature −40 to 125 °F, RH 1–100%, wind 0–80 mph, gust over 130 mph, 2+ in. of rain in one hour), FEMS "suspicious" flags, sensors stuck on one value 12+ hours, and one-hour spikes are removed.</li>
         <li>A gust that looks odd (over 75 mph, far above the sustained wind, a 40 mph jump from the hours either side, or far above every other station in the PSA) is kept only when something backs it up <b>at a similar strength</b>:
           up to 75 mph, the station's own sustained wind is 40% of the gust, the hour before or after gusted 70% of it, an outflow signature (temperature drop 10 °F, RH jump 15, rain), or another station in the PSA gusted 60% of it within 2 hours;
-          75–90 mph, the same without the outflow signature; over 90 mph, only another station gusting half of it (45+ mph) counts.</li>
+          75–90 mph, the station's own wind or the hour before/after, or another station gusting <b>80%</b> of it (not the station's own data if another of its sensors failed that day); over 90 mph, only another station gusting <b>75%</b> of it counts. (Tightened Dec 2026 after Hopkins 102 and Humbug Creek 80 mph on Dec 2 were kept on 60–62 mph next door; the whole weather archive is re-checked automatically, a month per update.)</li>
         <li>A PSA has a wind event only when 2+ stations (or a quarter of them) still have gusts of 40+ mph after the checks.</li>
         <li>Example: Nov 15, The Bowl (SW-12) reported 125 mph. The nearest backing was 43 mph at Pinery, short of the 63 needed, so it's removed.</li>
       </ul>`);

@@ -59,7 +59,9 @@ t("7-Day risk score bands (7-Day_Dryness!D35)", () => {
 t("ERCy metric (PSA_ERCy_Values!D28)", () => {
   const s = clone(seed);
   const set = (vals) => Object.keys(s.danger.rows).forEach((k, i) => (s.danger.rows[k].ercPct = vals[i] ?? 45));
-  set([60]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Low");
+  set([60]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Minimum"); // one PSA at 50th+ isn't enough (lowMinPsas 3)
+  set([60, 55]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Minimum");
+  set([60, 55, 51]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Low");
   set([92]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Moderate");
   set([97]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "High");
   set([97, 97, 97, 97, 97, 97, 97, 98]); assert.strictEqual(calc.dangerSummary(s.danger).rating, "Extreme");
@@ -231,6 +233,17 @@ t("Weights in each preset total 1.0", () => {
     const sum = Object.values(p.weights).reduce((a, b) => a + b, 0);
     assert.ok(Math.abs(sum - 1) < 1e-9, p.label);
   }
+});
+
+t("Two-signal test: leaving PL1 needs two elements adding to the score (tracked, not published)", () => {
+  const st = auto({ complex: 0, t3: 0, startsAvg3: 0, escapes: 0 }, { imts: teams(4), crews: crewsAvail(20) });
+  Object.values(st.danger.rows).forEach((x, i) => (x.ercPct = i === 0 ? 98 : 45)); // one PSA at 97th+: ERCy High
+  st.weights = { fire: 0.4, imt: 0, crews: 0.1, outlook: 0.3, danger: 0.25 }; st.preset = "custom"; // weights where ERCy alone reaches PL2
+  let r = calc.compute(st);
+  assert.deepStrictEqual([r.pl, r.twoSignal.signals, r.twoSignal.pl], [2, 1, 1]);
+  for (const k in st.outlook.values) st.outlook.values[k] = [2, 2, 2, 2, 2, 2, 2]; // 7-Day adds too: two signals
+  r = calc.compute(st);
+  assert.ok(r.twoSignal.signals >= 2); assert.strictEqual(r.twoSignal.pl, r.pl);
 });
 
 console.log(`\n${passed} checks passed`);

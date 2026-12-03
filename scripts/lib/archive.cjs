@@ -59,7 +59,7 @@ function upsert(file, columns, keyOf, records, sortOf = keyOf) {
 /* ---------- columns ---------- */
 const HISTORY_COLS = ["run_time", "run_date", "run_slot", "pl", "score", "weights", "pl_from_score", "pl_held_no_fire",
   "pl_calculated", "pl_confirmed", "pl_pending", "run_trigger", "criteria_version", "criteria_fingerprint",
-  "model_pl", "model_score", "model_held", "model_fire_rating",
+  "model_pl", "model_score", "model_held", "model_fire_rating", "model_pl_two_signal", "model_signals",
   "old_shoulder_pl", "old_shoulder_score", "old_season_pl", "old_season_score",
   "w_fire", "w_imt", "w_crews", "w_outlook", "w_danger",
   "fire_rating", "fire_mode", "fire_complex", "fire_t3", "fire_contribution",
@@ -129,7 +129,7 @@ function historyRow(state, r, runTime, snapshotRel, C) {
     outlook_rating: r.outlook.rating, outlook_avg: r.outlook.avg,
     outlook_days13_avg: r.outlook.daily.length === 7 ? Math.round(r.outlook.daily.slice(0, 3).reduce((a, d) => a + d.score, 0) / 3 * 100) / 100 : "",
     outlook_days47_avg: r.outlook.daily.length === 7 ? Math.round(r.outlook.daily.slice(3).reduce((a, d) => a + d.score, 0) / 4 * 100) / 100 : "",
-    model_pl: (r.model || r).pl, model_score: (r.model || r).score, model_held: (r.model || r).held ? "yes" : "no", model_fire_rating: (r.model || r).fire.rating, outlook_day1_score: r.outlook.daily[0].score,
+    model_pl: (r.model || r).pl, model_score: (r.model || r).score, model_pl_two_signal: ((r.model || r).twoSignal || {}).pl ?? "", model_signals: ((r.model || r).twoSignal || {}).signals ?? "", model_held: (r.model || r).held ? "yes" : "no", model_fire_rating: (r.model || r).fire.rating, outlook_day1_score: r.outlook.daily[0].score,
     outlook_day1: state.outlook.startDate, outlook_high_risk_psa_days: r.outlook.daily.reduce((a, d) => a + d.counts[4], 0),
     outlook_contribution: el.outlook.contribution,
     danger_rating: r.danger.rating, erc_date: state.danger.date, erc_p97plus: r.danger.bins.p97plus, erc_p90_96: r.danger.bins.p90to96,

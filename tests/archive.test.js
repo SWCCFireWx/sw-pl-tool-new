@@ -184,16 +184,29 @@ let state0 = {};
   checkNeighbours([x1, x2]);
   assert.strictEqual(x1.maxGust, 36);
   const y1 = named(checkStationDay([hr(12, 60, 10, 30, 35), hr(13, 60, 10, 38, 96), hr(14, 60, 10, 30, 36)]), 1);
-  const y2 = named(checkStationDay([hr(12, 60, 10, 30, 41), hr(14, 60, 10, 32, 52)]), 2);
+  const y2 = named(checkStationDay([hr(12, 60, 10, 30, 41), hr(14, 60, 10, 32, 74)]), 2);
   checkNeighbours([y1, y2]);
-  assert.strictEqual(y1.maxGust, 96);
+  assert.strictEqual(y1.maxGust, 96); // backed up by 74 mph (≥ 75% of 96)
+  // Dec 2, 2026: Hopkins 102 mph "backed up" by 60 at Fort Huachuca, Humbug Creek 80 by 62 at Moss Basin → now removed
+  const hop = named(checkStationDay([hr(11, 46, 100, 20, 40), hr(12, 46, 100, 22, 102), hr(13, 46, 100, 20, 42)]), 1);
+  const fhu = named(checkStationDay([hr(11, 58, 50, 25, 45), hr(12, 58, 50, 30, 60), hr(13, 58, 50, 25, 48)]), 2);
+  checkNeighbours([hop, fhu, named(checkStationDay([hr(12, 51, 53, 20, 55)]), 3)]);
+  assert.ok(hop.maxGust < 60 && hop.issues.some((i) => i.value === 102 && i.action === "dropped"), JSON.stringify(hop.issues));
+  const hum = named(checkStationDay([hr(7, 45, 100, 12, 30), hr(8, 45, 100, 14, 80), hr(9, 45, 100, 12, 32)]), 1);
+  const moss = named(checkStationDay([hr(7, 43, 91, 20, 50), hr(8, 43, 91, 25, 62), hr(9, 43, 91, 22, 55)]), 2);
+  checkNeighbours([hum, moss]);
+  assert.ok(hum.maxGust < 62 && hum.issues.some((i) => i.value === 80 && i.action === "dropped"), JSON.stringify(hum.issues));
+  // …while an 80 next to a 66 (≥ 80%) is still a wind event
+  const k1 = named(checkStationDay([hr(7, 45, 30, 12, 30), hr(8, 45, 30, 14, 80), hr(9, 45, 30, 12, 32)]), 1);
+  checkNeighbours([k1, named(checkStationDay([hr(7, 43, 31, 20, 50), hr(8, 43, 31, 25, 66), hr(9, 43, 31, 22, 55)]), 2)]);
+  assert.strictEqual(k1.maxGust, 80);
   // The Bowl, Nov 15 2026: 125 mph with an RH jump of 17 points; Pinery gusted 43 → removed, no wind event
   const bowl = named(checkStationDay([hr(9, 45, 30, 12, 25), hr(10, 44, 47, 14, 125), hr(11, 46, 40, 12, 24)]), 1);
   const pinery = named(checkStationDay([hr(9, 58, 40, 15, 30), hr(10, 58, 40, 18, 43), hr(11, 60, 40, 15, 28)]), 2);
   const others = [3, 4, 5].map((k) => named(checkStationDay([hr(10, 55, 45, 8, 18 + k)]), k));
   const sw12 = checkNeighbours([bowl, pinery, ...others]);
   assert.strictEqual(bowl.maxGust, 25);
-  assert.ok(bowl.issues.some((i) => i.value === 125 && i.action === "dropped" && /no station nearby gusted 63\+/.test(i.reason)), JSON.stringify(bowl.issues));
+  assert.ok(bowl.issues.some((i) => i.value === 125 && i.action === "dropped" && /no station nearby gusted 94\+/.test(i.reason)), JSON.stringify(bowl.issues));
   assert.strictEqual(sw12.windEvent, false);
   // one-hour gust with no local support, but a nearby station gusted 48 within 2 hours → restored
   const w1 = named(checkStationDay([hr(12, 60, 20, 8, 15), hr(13, 60, 20, 9, 70), hr(14, 60, 20, 8, 16)]), 1);

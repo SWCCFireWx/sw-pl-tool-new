@@ -250,7 +250,7 @@
       if (bins.p97plus >= C.danger.extremeCount) rating = "Extreme";
       else if (bins.p97plus > 0) rating = "High";
       else if (bins.p90to96 > 0) rating = "Moderate";
-      else if (bins.p50to89 > 0) rating = "Low";
+      else if (bins.p50to89 + bins.p90to96 + bins.p97plus >= (C.danger.lowMinPsas || 1)) rating = "Low";
       else rating = "Minimum";
       return { bins, biBins, above50: bins.p50to89 + bins.p90to96 + bins.p97plus, count: C.psas.length, rating };
     }
@@ -291,7 +291,11 @@
       let pl = plLevel(score), held = false;
       const gate = opts.gate ?? true;
       if (gate && C.plGate && fire.rating === "Minimum" && pl > C.plGate.maxPlWithoutFire) { pl = C.plGate.maxPlWithoutFire; held = true; }
-      return { fire, imt, crews, outlook, danger, weights, weightTotal, elements, score, pl, scorePl: plLevel(score), held };
+      // TEST (not published): leaving PL1 needs at least two elements adding to the score
+      const signals = elements.filter((e) => e.contribution > 0).length;
+      const needSig = (C.twoSignalTest || {}).signalsToLeavePl1 || 2;
+      const twoSignal = { signals, pl: pl > 1 && signals < needSig ? 1 : pl };
+      return { fire, imt, crews, outlook, danger, weights, weightTotal, elements, score, pl, scorePl: plLevel(score), held, twoSignal };
     }
     /* The PL the old spreadsheet method would give (seasonal weights, large-fire rule only, no gate). */
     function oldMethod(state, preset) {

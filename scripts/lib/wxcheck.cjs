@@ -18,8 +18,12 @@
 //   • up to 75 mph: the station's own sustained wind is ≥ 40% of the gust (and ≥ 25 mph), the hour before
 //     or after gusted ≥ 70% of it, an outflow signature (temperature drop ≥ 10 °F, RH jump ≥ 15, rain),
 //     or another station (RAWS or ASOS/AWOS) in the PSA gusted ≥ 60% of it within 2 hours;
-//   • 75–90 mph: the same, except an outflow signature alone is not enough;
-//   • over 90 mph: another station in the PSA must have gusted ≥ half of it (and ≥ 45 mph) within 2 hours.
+//   • 75–90 mph: the station's own sustained wind or the hour before/after (as above), or another station in
+//     the PSA gusted ≥ 80% of it within 2 hours (an outflow signature alone is not enough). Not by its own data
+//     when another of the station's sensors failed that day (stuck RH/temperature: often icing or a storm-hit
+//     station);
+//   • over 90 mph: another station in the PSA must have gusted ≥ 75% of it (and ≥ 45 mph) within 2 hours.
+//  (Tightened Dec 2026: a 62 mph gust next door no longer backs up an 80, nor a 60 a 102.)
 //  A day and PSA listed in autoData.raws.windEvents in js/config.js keeps gusts up to the hard limit.
 //  Gusts above LIMITS.peak_gust_speed (130 mph) are always removed.
 //  A PSA counts as having a wind event only when 2+ stations (or a quarter of them) keep gusts ≥ 40 mph
@@ -38,7 +42,9 @@ const SPIKE = { temperature: 20, relative_humidity: 40, wind_speed: 30 }; // jum
 const GUST = { factor: 3, plus: 30, spike: 40 };   // gust looks odd above 3 × wind + 30, or 40 mph above both neighbours
 const SUSPECT_GUST = 75;                            // above this, an outflow signature alone isn't enough
 const EXTREME_GUST = 90;                            // above this, only another station can back it up
-const BACKING = { sustainedShare: 0.4, adjacentShare: 0.7, nearbyShare: 0.6, extremeNearbyShare: 0.5, extremeNearbyMin: 45 };
+const BACKING = { sustainedShare: 0.4, adjacentShare: 0.7, nearbyShare: 0.6, suspectNearbyShare: 0.8, extremeNearbyShare: 0.75, extremeNearbyMin: 45 };
+// Bump this when the checks change: the scheduled job then re-checks the whole weather archive, a month per run.
+const CHECKS_VERSION = "2026-12-03";
 const WIND_EVENT = { gust: 40, sustained: 25, nearbyHours: 2, outflowTempDrop: 10, outflowRhJump: 15 };
 const STUCK_HOURS = 12;
 const MAX_DAILY_PRECIP = 6;                         // inches
@@ -55,6 +61,8 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.leng
    can't be backed up by the station alone; over SUSPECT_GUST an outflow signature isn't enough. */
 function ownSupport(d, i, g = d.rawGust[i]) {
   if (!(g <= EXTREME_GUST)) return "";
+  // another sensor at the station failed that day (stuck RH/temperature): its own data can't vouch for a big gust
+  if (g > SUSPECT_GUST && (d.issues || []).some((x) => /stuck/.test(x.reason || ""))) return "";
   const S = d.series;
   const w = S.wind_speed[i];
   if (w >= WIND_EVENT.sustained && w >= BACKING.sustainedShare * g) return `sustained wind ${w} mph`;
@@ -73,7 +81,8 @@ function ownSupport(d, i, g = d.rawGust[i]) {
   return "";
 }
 /* Smallest gust at another station that backs up a gust of g mph. */
-const nearbyNeeded = (g) => g > EXTREME_GUST ? Math.max(BACKING.extremeNearbyMin, BACKING.extremeNearbyShare * g) : Math.max(WIND_EVENT.gust, BACKING.nearbyShare * g);
+const nearbyNeeded = (g) => g > EXTREME_GUST ? Math.max(BACKING.extremeNearbyMin, BACKING.extremeNearbyShare * g)
+  : g > SUSPECT_GUST ? Math.max(WIND_EVENT.gust, BACKING.suspectNearbyShare * g) : Math.max(WIND_EVENT.gust, BACKING.nearbyShare * g);
 
 /* rows: one station's hourly records for the day. Returns daily values and the problems found.
    Odd gusts the station's own data can't back up are held back as `pending`; checkNeighbours()
@@ -238,4 +247,4 @@ function checkNeighbours(days, opts = {}) {
   return days;
 }
 
-module.exports = { checkStationDay, checkNeighbours, ownSupport, nearbyNeeded, LIMITS, SPIKE, GUST, WIND_EVENT, SUSPECT_GUST, EXTREME_GUST, BACKING, NEIGHBOUR, MAX_DAILY_PRECIP };
+module.exports = { CHECKS_VERSION, checkStationDay, checkNeighbours, ownSupport, nearbyNeeded, LIMITS, SPIKE, GUST, WIND_EVENT, SUSPECT_GUST, EXTREME_GUST, BACKING, NEIGHBOUR, MAX_DAILY_PRECIP };
