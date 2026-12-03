@@ -202,3 +202,10 @@ issued,issued_date,lead_days,target_date,outlook_issued,outlook_day,criteria_ver
 2026-12-03T09:28,2026-12-03,4,2026-12-07,2026-12-03,5,2026-11-19c,89e2f9fe,1,0,no,Minimum,Low,Minimum,Minimum,Minimum,15,FEMS forecast ERC/BI
 2026-12-03T09:28,2026-12-03,5,2026-12-08,2026-12-03,6,2026-11-19c,89e2f9fe,1,0,no,Minimum,Low,Minimum,Minimum,Minimum,15,FEMS forecast ERC/BI
 2026-12-03T09:28,2026-12-03,6,2026-12-09,2026-12-03,7,2026-11-19c,89e2f9fe,1,0,no,Minimum,Low,Minimum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,0,2026-12-03,2026-12-03,1,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,observed 2026-12-02
+2026-12-03T10:45,2026-12-03,1,2026-12-04,2026-12-03,2,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,2,2026-12-05,2026-12-03,3,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,3,2026-12-06,2026-12-03,4,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,4,2026-12-07,2026-12-03,5,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,5,2026-12-08,2026-12-03,6,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
+2026-12-03T10:45,2026-12-03,6,2026-12-09,2026-12-03,7,2026-12-03,ccf56c6b,1,0,no,Minimum,Low,Maximum,Minimum,Minimum,15,FEMS forecast ERC/BI
