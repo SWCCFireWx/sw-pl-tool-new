@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-02T21:53",
+  "asOf": "2026-12-03T09:28",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-02T21:53"
+  "source": "automated pull 2026-12-03T09:28"
  },
  "preset": "standard",
  "weights": {
@@ -18,10 +18,10 @@
   "rating": "Minimum",
   "complex": 0,
   "t3": 0,
-  "updated": "2026-12-02T21:52",
+  "updated": "2026-12-03T09:27",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:27",
   "source": "WFIGS active incidents (auto)",
   "incidents": [],
   "activeTotal": 1,
@@ -188,7 +188,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-02T21:52",
+ "imtsUpdated": "2026-12-03T09:27",
  "crews": [
   {
    "name": "Aravaipa",
@@ -452,9 +452,9 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-02T21:52",
+ "crewsUpdated": "2026-12-03T09:27",
  "outlook": {
-  "startDate": "2026-12-02",
+  "startDate": "2026-12-03",
   "values": {
    "SW01": [
     1,
@@ -592,44 +592,44 @@
     1
    ]
   },
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:27",
   "missing": []
  },
  "danger": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "rows": {
    "SW-01": {
-    "ercVal": 28,
-    "biVal": 23.3,
+    "ercVal": 18,
+    "biVal": 7.6,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 3,
     "stationsListed": 3,
     "missing": []
    },
    "SW-02": {
-    "ercVal": 34.7,
-    "biVal": 34,
+    "ercVal": 18.7,
+    "biVal": 2.6,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 3,
     "stationsListed": 3,
     "missing": []
    },
    "SW-03": {
-    "ercVal": 38,
-    "biVal": 39.1,
+    "ercVal": 29,
+    "biVal": 20.6,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 1,
     "stationsListed": 1,
     "missing": []
    },
    "SW-04": {
-    "ercVal": 29.7,
-    "biVal": 20.1,
+    "ercVal": 28,
+    "biVal": 17.7,
     "ercPct": 45,
     "biPct": 45,
     "stations": 3,
@@ -637,17 +637,17 @@
     "missing": []
    },
    "SW-05": {
-    "ercVal": 30.7,
-    "biVal": 26.9,
+    "ercVal": 20.3,
+    "biVal": 5.8,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 3,
     "stationsListed": 3,
     "missing": []
    },
    "SW-06N": {
-    "ercVal": 33,
-    "biVal": 25.4,
+    "ercVal": 27,
+    "biVal": 19.9,
     "ercPct": 45,
     "biPct": 45,
     "stations": 2,
@@ -655,17 +655,17 @@
     "missing": []
    },
    "SW-06S": {
-    "ercVal": 37,
-    "biVal": 31.3,
+    "ercVal": 30.8,
+    "biVal": 22.7,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 4,
     "stationsListed": 4,
     "missing": []
    },
    "SW-07": {
-    "ercVal": 31.3,
-    "biVal": 20.6,
+    "ercVal": 29.3,
+    "biVal": 17.9,
     "ercPct": 45,
     "biPct": 45,
     "stations": 3,
@@ -673,17 +673,17 @@
     "missing": []
    },
    "SW-08": {
-    "ercVal": 33.8,
-    "biVal": 26.9,
+    "ercVal": 27,
+    "biVal": 17.3,
     "ercPct": 45,
-    "biPct": 50,
+    "biPct": 45,
     "stations": 4,
     "stationsListed": 4,
     "missing": []
    },
    "SW-09": {
-    "ercVal": 36,
-    "biVal": 29.5,
+    "ercVal": 32.7,
+    "biVal": 24.4,
     "ercPct": 45,
     "biPct": 45,
     "stations": 3,
@@ -691,8 +691,8 @@
     "missing": []
    },
    "SW-10": {
-    "ercVal": 26,
-    "biVal": 20.8,
+    "ercVal": 24,
+    "biVal": 16.6,
     "ercPct": 45,
     "biPct": 45,
     "stations": 2,
@@ -700,8 +700,8 @@
     "missing": []
    },
    "SW-11": {
-    "ercVal": 32,
-    "biVal": 25.7,
+    "ercVal": 29.5,
+    "biVal": 21.4,
     "ercPct": 45,
     "biPct": 45,
     "stations": 2,
@@ -709,17 +709,17 @@
     "missing": []
    },
    "SW-12": {
-    "ercVal": 36.3,
-    "biVal": 32.3,
-    "ercPct": 50,
-    "biPct": 50,
+    "ercVal": 33,
+    "biVal": 24.2,
+    "ercPct": 45,
+    "biPct": 45,
     "stations": 3,
     "stationsListed": 3,
     "missing": []
    },
    "SW-13": {
-    "ercVal": 27.5,
-    "biVal": 18.5,
+    "ercVal": 26,
+    "biVal": 21.7,
     "ercPct": 45,
     "biPct": 45,
     "stations": 2,
@@ -727,8 +727,8 @@
     "missing": []
    },
    "SW-14N": {
-    "ercVal": 32,
-    "biVal": 25.6,
+    "ercVal": 30.7,
+    "biVal": 26.8,
     "ercPct": 45,
     "biPct": 45,
     "stations": 3,
@@ -741,343 +741,343 @@
     "psa": "SW-01",
     "id": 20207,
     "name": "Tusayan",
-    "erc": 28.8,
-    "bi": 19.7,
+    "erc": 18.3,
+    "bi": 7.7,
     "reported": true
    },
    {
     "psa": "SW-01",
     "id": 20212,
     "name": "Dry Park",
-    "erc": 23.5,
-    "bi": 19.1,
+    "erc": 16.3,
+    "bi": 8.2,
     "reported": true
    },
    {
     "psa": "SW-01",
     "id": 20213,
     "name": "Frazier Wells",
-    "erc": 31.3,
-    "bi": 31,
+    "erc": 19.2,
+    "bi": 7,
     "reported": true
    },
    {
     "psa": "SW-02",
     "id": 20115,
     "name": "Moss Basin",
-    "erc": 31,
-    "bi": 30.2,
+    "erc": 16.1,
+    "bi": 0,
     "reported": true
    },
    {
     "psa": "SW-02",
     "id": 20501,
     "name": "Iron Springs",
-    "erc": 31.8,
-    "bi": 35.8,
+    "erc": 17.2,
+    "bi": 7.8,
     "reported": true
    },
    {
     "psa": "SW-02",
     "id": 20509,
     "name": "Stanton",
-    "erc": 40.7,
-    "bi": 36,
+    "erc": 22.1,
+    "bi": 0,
     "reported": true
    },
    {
     "psa": "SW-03",
     "id": 45801,
     "name": "Senator Wash",
-    "erc": 37.1,
-    "bi": 39.1,
+    "erc": 28.2,
+    "bi": 20.6,
     "reported": true
    },
    {
     "psa": "SW-04",
     "id": 20402,
     "name": "Piney Hill",
-    "erc": 34.6,
-    "bi": 22.3,
+    "erc": 32.4,
+    "bi": 18.8,
     "reported": true
    },
    {
     "psa": "SW-04",
     "id": 290101,
     "name": "Washington Pass",
-    "erc": 28.3,
-    "bi": 18.2,
+    "erc": 26.1,
+    "bi": 14.9,
     "reported": true
    },
    {
     "psa": "SW-04",
     "id": 290102,
     "name": "Albino",
-    "erc": 26.1,
-    "bi": 19.9,
+    "erc": 24.8,
+    "bi": 19.5,
     "reported": true
    },
    {
     "psa": "SW-05",
     "id": 20209,
     "name": "Flagstaff",
-    "erc": 28,
-    "bi": 28.4,
+    "erc": 13.1,
+    "bi": 0,
     "reported": true
    },
    {
     "psa": "SW-05",
     "id": 20301,
     "name": "Heber",
-    "erc": 31.3,
-    "bi": 29.7,
+    "erc": 18.3,
+    "bi": 0,
     "reported": true
    },
    {
     "psa": "SW-05",
     "id": 20303,
     "name": "Lakeside",
-    "erc": 31.8,
-    "bi": 22.5,
+    "erc": 28.9,
+    "bi": 17.4,
     "reported": true
    },
    {
     "psa": "SW-06N",
     "id": 20601,
     "name": "Globe",
-    "erc": 37.3,
-    "bi": 26.9,
+    "erc": 30.8,
+    "bi": 25.6,
     "reported": true
    },
    {
     "psa": "SW-06N",
     "id": 20606,
     "name": "Tonto Basin",
-    "erc": 28.6,
-    "bi": 23.8,
+    "erc": 22.9,
+    "bi": 14.2,
     "reported": true
    },
    {
     "psa": "SW-06S",
     "id": 21005,
     "name": "Columbine",
-    "erc": 30.1,
-    "bi": 27,
+    "erc": 19.3,
+    "bi": 0,
     "reported": true
    },
    {
     "psa": "SW-06S",
     "id": 21007,
     "name": "Muleshoe",
-    "erc": 40.5,
-    "bi": 30.7,
+    "erc": 34.8,
+    "bi": 31.4,
     "reported": true
    },
    {
     "psa": "SW-06S",
     "id": 21202,
     "name": "Saguaro",
-    "erc": 42.5,
-    "bi": 29.9,
+    "erc": 38.4,
+    "bi": 27.6,
     "reported": true
    },
    {
     "psa": "SW-06S",
     "id": 21206,
     "name": "Sasabe",
-    "erc": 34.3,
-    "bi": 37.5,
+    "erc": 29.8,
+    "bi": 31.6,
     "reported": true
    },
    {
     "psa": "SW-07",
     "id": 290702,
     "name": "Jemez",
-    "erc": 28.9,
-    "bi": 17.1,
+    "erc": 26.3,
+    "bi": 14.8,
     "reported": true
    },
    {
     "psa": "SW-07",
     "id": 290801,
     "name": "Tower",
-    "erc": 32.8,
-    "bi": 23.5,
+    "erc": 31.5,
+    "bi": 19.3,
     "reported": true
    },
    {
     "psa": "SW-07",
     "id": 291302,
     "name": "Grants",
-    "erc": 31.8,
-    "bi": 21.1,
+    "erc": 30,
+    "bi": 19.6,
     "reported": true
    },
    {
     "psa": "SW-08",
     "id": 20401,
     "name": "Alpine",
-    "erc": 32.8,
-    "bi": 24.5,
+    "erc": 19.6,
+    "bi": 9.4,
     "reported": true
    },
    {
     "psa": "SW-08",
     "id": 292001,
     "name": "Beaverhead",
-    "erc": 33.1,
-    "bi": 25,
+    "erc": 26.2,
+    "bi": 12.9,
     "reported": true
    },
    {
     "psa": "SW-08",
     "id": 292008,
     "name": "Slaughter",
-    "erc": 33.1,
-    "bi": 25.2,
+    "erc": 30.6,
+    "bi": 24.2,
     "reported": true
    },
    {
     "psa": "SW-08",
     "id": 292009,
     "name": "Pelona",
-    "erc": 35.2,
-    "bi": 32.9,
+    "erc": 31.3,
+    "bi": 22.7,
     "reported": true
    },
    {
     "psa": "SW-09",
     "id": 292103,
     "name": "Bosque",
-    "erc": 30.2,
-    "bi": 22.6,
+    "erc": 22.5,
+    "bi": 8.7,
     "reported": true
    },
    {
     "psa": "SW-09",
     "id": 292702,
     "name": "Hachita Valley/Hatchett",
-    "erc": 36.1,
-    "bi": 29.3,
+    "erc": 34.2,
+    "bi": 24.6,
     "reported": true
    },
    {
     "psa": "SW-09",
     "id": 292903,
     "name": "Dripping Springs",
-    "erc": 41.5,
-    "bi": 36.7,
+    "erc": 41.2,
+    "bi": 39.8,
     "reported": true
    },
    {
     "psa": "SW-10",
     "id": 290210,
     "name": "Truchas",
-    "erc": 22.6,
-    "bi": 16.4,
+    "erc": 20.4,
+    "bi": 15.5,
     "reported": true
    },
    {
     "psa": "SW-10",
     "id": 291202,
     "name": "Pecos",
-    "erc": 28.8,
-    "bi": 25.2,
+    "erc": 27.1,
+    "bi": 17.6,
     "reported": true
    },
    {
     "psa": "SW-11",
     "id": 291501,
     "name": "Mountainair",
-    "erc": 31.6,
-    "bi": 23.9,
+    "erc": 29.8,
+    "bi": 18.9,
     "reported": true
    },
    {
     "psa": "SW-11",
     "id": 292102,
     "name": "Chupadera",
-    "erc": 32,
-    "bi": 27.5,
+    "erc": 28.5,
+    "bi": 23.9,
     "reported": true
    },
    {
     "psa": "SW-12",
     "id": 292203,
     "name": "Smokey Bear",
-    "erc": 36.1,
-    "bi": 39.4,
+    "erc": 33.4,
+    "bi": 26,
     "reported": true
    },
    {
     "psa": "SW-12",
     "id": 293002,
     "name": "Mayhill",
-    "erc": 37.9,
-    "bi": 25.2,
+    "erc": 33.6,
+    "bi": 22.7,
     "reported": true
    },
    {
     "psa": "SW-12",
     "id": 293003,
     "name": "Mescal",
-    "erc": 34.7,
-    "bi": 32.3,
+    "erc": 31.6,
+    "bi": 23.8,
     "reported": true
    },
    {
     "psa": "SW-13",
     "id": 418701,
     "name": "Cedar",
-    "erc": 27.7,
-    "bi": 20.1,
+    "erc": 26.7,
+    "bi": 22.2,
     "reported": true
    },
    {
     "psa": "SW-13",
     "id": 292301,
     "name": "Eight Mile",
-    "erc": 26.5,
-    "bi": 16.8,
+    "erc": 25.3,
+    "bi": 21.1,
     "reported": true
    },
    {
     "psa": "SW-14N",
     "id": 292301,
     "name": "Eight Mile",
-    "erc": 26.5,
-    "bi": 16.8,
+    "erc": 25.3,
+    "bi": 21.1,
     "reported": true
    },
    {
     "psa": "SW-14N",
     "id": 293101,
     "name": "Batdraw",
-    "erc": 37.3,
-    "bi": 32.3,
+    "erc": 35.9,
+    "bi": 27.2,
     "reported": true
    },
    {
     "psa": "SW-14N",
     "id": 293104,
     "name": "Caprock",
-    "erc": 32.1,
-    "bi": 27.8,
+    "erc": 30.3,
+    "bi": 32.1,
     "reported": true
    }
   ],
   "source": "FEMS NFDR daily summary (auto)",
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:28",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:27",
   "lastUpdate": "0700 11/30/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:27",
   "lastUpdate": "11/12/2026 07:00",
   "ooaLastUpdate": "11/12/2026 07:00",
   "t2iaLastUpdate": "11/12/2026 07:00",
@@ -1085,17 +1085,9 @@
  },
  "modelVersion": 2,
  "fireStarts": {
-  "from": "2026-11-25",
-  "to": "2026-12-01",
+  "from": "2026-11-26",
+  "to": "2026-12-02",
   "daily": {
-   "2026-11-25": {
-    "total": 0,
-    "lightning": 0,
-    "human": 0,
-    "unknown": 0,
-    "acres": 0,
-    "byPsa": {}
-   },
    "2026-11-26": {
     "total": 0,
     "lightning": 0,
@@ -1163,6 +1155,14 @@
       "unknown": 1
      }
     }
+   },
+   "2026-12-02": {
+    "total": 0,
+    "lightning": 0,
+    "human": 0,
+    "unknown": 0,
+    "acres": 0,
+    "byPsa": {}
    }
   },
   "fires": [
@@ -1211,98 +1211,98 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-02T21:52",
+  "fetchedAt": "2026-12-03T09:27",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "byPsa": {
    "SW-01": {
     "stations": 7,
     "stationsListed": 7,
     "rawsStations": 6,
     "asosStations": 1,
-    "avgMaxTemp": 52,
-    "avgMinRh": 30.6,
-    "lowestRh": 24,
-    "maxGust": 41,
-    "avgPrecip": 0,
-    "wettingRain": 0,
+    "avgMaxTemp": 40,
+    "avgMinRh": 81,
+    "lowestRh": 76,
+    "maxGust": 38,
+    "avgPrecip": 0.27,
+    "wettingRain": 5,
     "readingsDropped": 0,
     "windEvent": false,
-    "windyStations": 1
+    "windyStations": 0
    },
    "SW-02": {
     "stations": 19,
     "stationsListed": 19,
     "rawsStations": 13,
     "asosStations": 6,
-    "avgMaxTemp": 64,
-    "avgMinRh": 40.1,
-    "lowestRh": 27,
-    "maxGust": 65,
-    "avgPrecip": 0.29,
-    "wettingRain": 15,
-    "readingsDropped": 0,
+    "avgMaxTemp": 51.3,
+    "avgMinRh": 78.1,
+    "lowestRh": 56,
+    "maxGust": 80,
+    "avgPrecip": 0.9,
+    "wettingRain": 16,
+    "readingsDropped": 1,
     "windEvent": true,
-    "windyStations": 14
+    "windyStations": 10
    },
    "SW-03": {
     "stations": 11,
     "stationsListed": 11,
     "rawsStations": 6,
     "asosStations": 5,
-    "avgMaxTemp": 77.1,
-    "avgMinRh": 39.5,
-    "lowestRh": 32,
-    "maxGust": 67,
-    "avgPrecip": 0.31,
-    "wettingRain": 8,
+    "avgMaxTemp": 65,
+    "avgMinRh": 63.9,
+    "lowestRh": 50,
+    "maxGust": 43,
+    "avgPrecip": 0.27,
+    "wettingRain": 5,
     "readingsDropped": 0,
-    "windEvent": true,
-    "windyStations": 10
+    "windEvent": false,
+    "windyStations": 1
    },
    "SW-04": {
     "stations": 10,
     "stationsListed": 10,
     "rawsStations": 6,
     "asosStations": 4,
-    "avgMaxTemp": 59.7,
-    "avgMinRh": 16.6,
-    "lowestRh": 12,
-    "maxGust": 43,
-    "avgPrecip": 0,
-    "wettingRain": 0,
+    "avgMaxTemp": 46.7,
+    "avgMinRh": 46.9,
+    "lowestRh": 35,
+    "maxGust": 35,
+    "avgPrecip": 0.3,
+    "wettingRain": 10,
     "readingsDropped": 0,
-    "windEvent": true,
-    "windyStations": 2
+    "windEvent": false,
+    "windyStations": 0
    },
    "SW-05": {
     "stations": 15,
     "stationsListed": 15,
     "rawsStations": 10,
     "asosStations": 5,
-    "avgMaxTemp": 57,
-    "avgMinRh": 28.5,
-    "lowestRh": 16,
-    "maxGust": 54,
-    "avgPrecip": 0.06,
-    "wettingRain": 3,
-    "readingsDropped": 0,
+    "avgMaxTemp": 44.7,
+    "avgMinRh": 83,
+    "lowestRh": 66,
+    "maxGust": 47,
+    "avgPrecip": 1.36,
+    "wettingRain": 14,
+    "readingsDropped": 1,
     "windEvent": true,
-    "windyStations": 7
+    "windyStations": 6
    },
    "SW-06N": {
     "stations": 22,
     "stationsListed": 22,
     "rawsStations": 10,
     "asosStations": 12,
-    "avgMaxTemp": 74.4,
-    "avgMinRh": 25.2,
-    "lowestRh": 18,
-    "maxGust": 67,
-    "avgPrecip": 0.1,
-    "wettingRain": 8,
+    "avgMaxTemp": 60.6,
+    "avgMinRh": 70.2,
+    "lowestRh": 41,
+    "maxGust": 61,
+    "avgPrecip": 0.95,
+    "wettingRain": 18,
     "readingsDropped": 0,
     "windEvent": true,
     "windyStations": 9
@@ -1312,27 +1312,27 @@
     "stationsListed": 29,
     "rawsStations": 17,
     "asosStations": 10,
-    "avgMaxTemp": 70,
-    "avgMinRh": 20.3,
-    "lowestRh": 11,
-    "maxGust": 59,
-    "avgPrecip": 0,
-    "wettingRain": 0,
-    "readingsDropped": 0,
+    "avgMaxTemp": 57.6,
+    "avgMinRh": 50.2,
+    "lowestRh": 37,
+    "maxGust": 102,
+    "avgPrecip": 1.25,
+    "wettingRain": 26,
+    "readingsDropped": 4,
     "windEvent": true,
-    "windyStations": 12
+    "windyStations": 17
    },
    "SW-07": {
     "stations": 19,
     "stationsListed": 19,
     "rawsStations": 16,
     "asosStations": 3,
-    "avgMaxTemp": 56.8,
-    "avgMinRh": 17.8,
-    "lowestRh": 12,
-    "maxGust": 30,
-    "avgPrecip": 0,
-    "wettingRain": 0,
+    "avgMaxTemp": 43.3,
+    "avgMinRh": 49.3,
+    "lowestRh": 38,
+    "maxGust": 39,
+    "avgPrecip": 0.25,
+    "wettingRain": 14,
     "readingsDropped": 0,
     "windEvent": false,
     "windyStations": 0
@@ -1342,58 +1342,58 @@
     "stationsListed": 19,
     "rawsStations": 16,
     "asosStations": 3,
-    "avgMaxTemp": 59.3,
-    "avgMinRh": 20,
-    "lowestRh": 9,
-    "maxGust": 49,
-    "avgPrecip": 0.01,
-    "wettingRain": 0,
+    "avgMaxTemp": 47.3,
+    "avgMinRh": 55.6,
+    "lowestRh": 42,
+    "maxGust": 51,
+    "avgPrecip": 1.04,
+    "wettingRain": 19,
     "readingsDropped": 0,
     "windEvent": true,
-    "windyStations": 2
+    "windyStations": 5
    },
    "SW-09": {
     "stations": 17,
     "stationsListed": 17,
     "rawsStations": 6,
     "asosStations": 11,
-    "avgMaxTemp": 65.8,
-    "avgMinRh": 23.3,
-    "lowestRh": 17,
-    "maxGust": 38,
-    "avgPrecip": 0.02,
-    "wettingRain": 1,
-    "readingsDropped": 0,
+    "avgMaxTemp": 52.3,
+    "avgMinRh": 45.3,
+    "lowestRh": 28,
+    "maxGust": 42,
+    "avgPrecip": 0.28,
+    "wettingRain": 13,
+    "readingsDropped": 1,
     "windEvent": false,
-    "windyStations": 0
+    "windyStations": 1
    },
    "SW-10": {
     "stations": 10,
     "stationsListed": 10,
     "rawsStations": 5,
     "asosStations": 5,
-    "avgMaxTemp": 55.3,
-    "avgMinRh": 14.4,
-    "lowestRh": 7,
-    "maxGust": 36,
-    "avgPrecip": 0,
-    "wettingRain": 0,
+    "avgMaxTemp": 46.2,
+    "avgMinRh": 37.1,
+    "lowestRh": 25,
+    "maxGust": 43,
+    "avgPrecip": 0.04,
+    "wettingRain": 1,
     "readingsDropped": 0,
     "windEvent": false,
-    "windyStations": 0
+    "windyStations": 1
    },
    "SW-11": {
     "stations": 6,
     "stationsListed": 6,
     "rawsStations": 4,
     "asosStations": 2,
-    "avgMaxTemp": 58.2,
-    "avgMinRh": 21.2,
-    "lowestRh": 15,
-    "maxGust": 23,
-    "avgPrecip": 0,
-    "wettingRain": 0,
-    "readingsDropped": 1,
+    "avgMaxTemp": 47.7,
+    "avgMinRh": 39.8,
+    "lowestRh": 32,
+    "maxGust": 39,
+    "avgPrecip": 0.18,
+    "wettingRain": 5,
+    "readingsDropped": 0,
     "windEvent": false,
     "windyStations": 0
    },
@@ -1402,13 +1402,13 @@
     "stationsListed": 12,
     "rawsStations": 11,
     "asosStations": 1,
-    "avgMaxTemp": 64.3,
-    "avgMinRh": 17.6,
-    "lowestRh": 11,
-    "maxGust": 46,
-    "avgPrecip": 0,
-    "wettingRain": 0,
-    "readingsDropped": 0,
+    "avgMaxTemp": 59.9,
+    "avgMinRh": 34.3,
+    "lowestRh": 22,
+    "maxGust": 66,
+    "avgPrecip": 0.28,
+    "wettingRain": 9,
+    "readingsDropped": 2,
     "windEvent": true,
     "windyStations": 2
    },
@@ -1417,12 +1417,12 @@
     "stationsListed": 8,
     "rawsStations": 2,
     "asosStations": 4,
-    "avgMaxTemp": 66.8,
-    "avgMinRh": 17.8,
-    "lowestRh": 14,
-    "maxGust": 28,
-    "avgPrecip": 0,
-    "wettingRain": 0,
+    "avgMaxTemp": 62.6,
+    "avgMinRh": 35.3,
+    "lowestRh": 24,
+    "maxGust": 39,
+    "avgPrecip": 0.06,
+    "wettingRain": 1,
     "readingsDropped": 0,
     "windEvent": false,
     "windyStations": 0
@@ -1432,15 +1432,15 @@
     "stationsListed": 8,
     "rawsStations": 4,
     "asosStations": 4,
-    "avgMaxTemp": 67.1,
-    "avgMinRh": 31.5,
-    "lowestRh": 15,
-    "maxGust": 27,
-    "avgPrecip": 0,
-    "wettingRain": 0,
-    "readingsDropped": 0,
+    "avgMaxTemp": 68.6,
+    "avgMinRh": 40,
+    "lowestRh": 27,
+    "maxGust": 41,
+    "avgPrecip": 0.28,
+    "wettingRain": 8,
+    "readingsDropped": 1,
     "windEvent": false,
-    "windyStations": 0
+    "windyStations": 1
    }
   },
   "stations": [
@@ -1450,10 +1450,10 @@
     "name": "BRIGHT ANGEL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 51,
-    "minRh": 31,
-    "maxGust": 30,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 84,
+    "maxGust": 28,
+    "precip": 0.37,
     "issues": 0
    },
    {
@@ -1462,10 +1462,10 @@
     "name": "DRY PARK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 45,
-    "minRh": 35,
-    "maxGust": 23,
-    "precip": 0,
+    "maxTemp": 36,
+    "minRh": 85,
+    "maxGust": 20,
+    "precip": 0.3,
     "issues": 0
    },
    {
@@ -1474,10 +1474,10 @@
     "name": "FRAZIER WELLS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 55,
-    "minRh": 36,
-    "maxGust": 34,
-    "precip": 0,
+    "maxTemp": 42,
+    "minRh": 81,
+    "maxGust": 32,
+    "precip": 0.35,
     "issues": 0
    },
    {
@@ -1486,10 +1486,10 @@
     "name": "LINDBERGH HILL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 48,
-    "minRh": 35,
-    "maxGust": 23,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 78,
+    "maxGust": 31,
+    "precip": 0.34,
     "issues": 0
    },
    {
@@ -1498,10 +1498,10 @@
     "name": "TUSAYAN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 57,
-    "minRh": 27,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 43,
+    "minRh": 83,
+    "maxGust": 22,
+    "precip": 0.41,
     "issues": 0
    },
    {
@@ -1510,10 +1510,10 @@
     "name": "WARM SPRINGS CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 52,
-    "minRh": 24,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 38,
+    "minRh": 80,
+    "maxGust": 14,
+    "precip": 0.09,
     "issues": 0
    },
    {
@@ -1522,9 +1522,9 @@
     "name": "GRAND CANYON PARK (GCN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 26,
-    "maxGust": 41,
+    "maxTemp": 43,
+    "minRh": 76,
+    "maxGust": 38,
     "precip": 0,
     "issues": 0
    },
@@ -1534,10 +1534,10 @@
     "name": "CHERRY",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 38,
-    "maxGust": 51,
-    "precip": 0.65,
+    "maxTemp": 47,
+    "minRh": 95,
+    "maxGust": 42,
+    "precip": 1.51,
     "issues": 0
    },
    {
@@ -1546,10 +1546,10 @@
     "name": "CROWN KING",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 55,
-    "minRh": 48,
-    "maxGust": 33,
-    "precip": 0.39,
+    "maxTemp": 42,
+    "minRh": 95,
+    "maxGust": 34,
+    "precip": 2.93,
     "issues": 0
    },
    {
@@ -1558,10 +1558,10 @@
     "name": "GOODWIN MESA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 59,
-    "minRh": 48,
-    "maxGust": 53,
-    "precip": 0.35,
+    "maxTemp": 48,
+    "minRh": 79,
+    "maxGust": 50,
+    "precip": 1.14,
     "issues": 0
    },
    {
@@ -1570,10 +1570,10 @@
     "name": "HAVASU",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 77,
-    "minRh": 42,
-    "maxGust": 33,
-    "precip": 0.35,
+    "maxTemp": 67,
+    "minRh": 56,
+    "maxGust": 28,
+    "precip": 0.01,
     "issues": 0
    },
    {
@@ -1582,11 +1582,11 @@
     "name": "HUMBUG CREEK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 42,
-    "maxGust": 57,
-    "precip": 0.24,
-    "issues": 0
+    "maxTemp": 45,
+    "minRh": "",
+    "maxGust": 80,
+    "precip": 2.35,
+    "issues": 2
    },
    {
     "psa": "SW-02",
@@ -1594,10 +1594,10 @@
     "name": "IRON SPRINGS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 29,
-    "maxGust": 40,
-    "precip": 0.14,
+    "maxTemp": 45,
+    "minRh": 82,
+    "maxGust": 41,
+    "precip": 0.92,
     "issues": 0
    },
    {
@@ -1606,10 +1606,10 @@
     "name": "MOSS BASIN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 52,
-    "minRh": 58,
-    "maxGust": 60,
-    "precip": 0.79,
+    "maxTemp": 43,
+    "minRh": 91,
+    "maxGust": 62,
+    "precip": 0.68,
     "issues": 0
    },
    {
@@ -1618,10 +1618,10 @@
     "name": "MUSIC MOUNTAIN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 50,
-    "maxGust": 39,
-    "precip": 0.02,
+    "maxTemp": 46,
+    "minRh": 79,
+    "maxGust": 42,
+    "precip": 0.24,
     "issues": 0
    },
    {
@@ -1630,10 +1630,10 @@
     "name": "SMITH PEAK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 37,
-    "maxGust": 65,
-    "precip": 0.44,
+    "maxTemp": 55,
+    "minRh": 69,
+    "maxGust": 35,
+    "precip": 1.61,
     "issues": 0
    },
    {
@@ -1642,10 +1642,10 @@
     "name": "STANTON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 65,
-    "minRh": 35,
-    "maxGust": 43,
-    "precip": 0.12,
+    "maxTemp": 51,
+    "minRh": 81,
+    "maxGust": 39,
+    "precip": 1.32,
     "issues": 0
    },
    {
@@ -1654,10 +1654,10 @@
     "name": "SUNSET POINT",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 34,
-    "maxGust": 46,
-    "precip": 0.03,
+    "maxTemp": 52,
+    "minRh": 92,
+    "maxGust": 50,
+    "precip": 0.31,
     "issues": 0
    },
    {
@@ -1666,10 +1666,10 @@
     "name": "TRUXTON CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 48,
-    "maxGust": 51,
-    "precip": 0.01,
+    "maxTemp": 47,
+    "minRh": 83,
+    "maxGust": 53,
+    "precip": 0.16,
     "issues": 0
    },
    {
@@ -1678,10 +1678,10 @@
     "name": "UNION PASS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 47,
-    "maxGust": 38,
-    "precip": 0.49,
+    "maxTemp": 50,
+    "minRh": 77,
+    "maxGust": 35,
+    "precip": 0.12,
     "issues": 0
    },
    {
@@ -1690,10 +1690,10 @@
     "name": "BULL HEAD CITY (IFP)",
     "network": "ASOS/AWOS",
     "hours": 23,
-    "maxTemp": 75.2,
-    "minRh": 39,
-    "maxGust": 38,
-    "precip": 0.11,
+    "maxTemp": 64.4,
+    "minRh": 60,
+    "maxGust": 39,
+    "precip": 0,
     "issues": 0
    },
    {
@@ -1702,10 +1702,10 @@
     "name": "Cottonwood (P52)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 30,
-    "maxGust": 40,
-    "precip": 0.43,
+    "maxTemp": 50,
+    "minRh": 87,
+    "maxGust": 39,
+    "precip": 1.42,
     "issues": 0
    },
    {
@@ -1713,11 +1713,11 @@
     "id": "ASOS:IGM",
     "name": "Kingman (IGM)",
     "network": "ASOS/AWOS",
-    "hours": 23,
-    "maxTemp": 65,
-    "minRh": 38,
-    "maxGust": 48,
-    "precip": 0.02,
+    "hours": 24,
+    "maxTemp": 52,
+    "minRh": 68,
+    "maxGust": 60,
+    "precip": 0.09,
     "issues": 0
    },
    {
@@ -1726,10 +1726,10 @@
     "name": "Lake Havasu City (HII)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 75.2,
-    "minRh": 37,
-    "maxGust": 44,
-    "precip": 0.45,
+    "maxTemp": 62.6,
+    "minRh": 63,
+    "maxGust": 31,
+    "precip": 0.13,
     "issues": 0
    },
    {
@@ -1738,11 +1738,11 @@
     "name": "LUKE AFB/PHOENIX (LUF)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 79.5,
-    "minRh": 27,
-    "maxGust": 62,
-    "precip": 0.43,
-    "issues": 1
+    "maxTemp": 62.6,
+    "minRh": 73,
+    "maxGust": 37,
+    "precip": 1.37,
+    "issues": 0
    },
    {
     "psa": "SW-02",
@@ -1750,10 +1750,10 @@
     "name": "PRESCOTT/LOVE FLD (PRC)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 34,
-    "maxGust": 58,
-    "precip": 0.14,
+    "maxTemp": 46,
+    "minRh": 76,
+    "maxGust": 46,
+    "precip": 0.75,
     "issues": 0
    },
    {
@@ -1762,10 +1762,10 @@
     "name": "AHAKHAV PRESERVE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 79,
-    "minRh": 37,
-    "maxGust": 33,
-    "precip": 0.49,
+    "maxTemp": 64,
+    "minRh": 69,
+    "maxGust": 12,
+    "precip": 0.39,
     "issues": 0
    },
    {
@@ -1774,10 +1774,10 @@
     "name": "BELMONT",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 41,
-    "maxGust": 46,
-    "precip": 0.45,
+    "maxTemp": 58,
+    "minRh": 79,
+    "maxGust": 30,
+    "precip": 0.87,
     "issues": 0
    },
    {
@@ -1786,10 +1786,10 @@
     "name": "CIBOLA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 78,
-    "minRh": 44,
-    "maxGust": 52,
-    "precip": 0.8,
+    "maxTemp": 65,
+    "minRh": 73,
+    "maxGust": 20,
+    "precip": 0.33,
     "issues": 0
    },
    {
@@ -1798,10 +1798,10 @@
     "name": "FORT YUMA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 78,
-    "minRh": 43,
-    "maxGust": 47,
-    "precip": 0.3,
+    "maxTemp": 69,
+    "minRh": 56,
+    "maxGust": 18,
+    "precip": 0.01,
     "issues": 0
    },
    {
@@ -1810,10 +1810,10 @@
     "name": "OATMAN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 74,
-    "minRh": 39,
-    "maxGust": 65,
-    "precip": 0.17,
+    "maxTemp": 60,
+    "minRh": 72,
+    "maxGust": 43,
+    "precip": 0.09,
     "issues": 0
    },
    {
@@ -1822,10 +1822,10 @@
     "name": "SELLS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 75,
-    "minRh": 32,
-    "maxGust": 52,
-    "precip": 0.01,
+    "maxTemp": 63,
+    "minRh": 67,
+    "maxGust": 32,
+    "precip": 0.32,
     "issues": 0
    },
    {
@@ -1834,10 +1834,10 @@
     "name": "Buckeye (BXK)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 77,
-    "minRh": 37,
-    "maxGust": 51,
-    "precip": 0.34,
+    "maxTemp": 62.6,
+    "minRh": 72,
+    "maxGust": 28,
+    "precip": 0.9,
     "issues": 0
    },
    {
@@ -1845,11 +1845,11 @@
     "id": "ASOS:GXF",
     "name": "Gila Bend Af Aux (GXF)",
     "network": "ASOS/AWOS",
-    "hours": 23,
-    "maxTemp": 82,
-    "minRh": 37,
-    "maxGust": 60,
-    "precip": 0,
+    "hours": 17,
+    "maxTemp": 69.3,
+    "minRh": 50,
+    "maxGust": 33,
+    "precip": 0.01,
     "issues": 0
    },
    {
@@ -1858,10 +1858,10 @@
     "name": "Laguna AAF (LGF)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 78.3,
-    "minRh": 41,
-    "maxGust": 45,
-    "precip": 0.03,
+    "maxTemp": 68,
+    "minRh": 51,
+    "maxGust": 13,
+    "precip": 0,
     "issues": 0
    },
    {
@@ -1870,10 +1870,10 @@
     "name": "Wellton (NOZ)",
     "network": "ASOS/AWOS",
     "hours": 20,
-    "maxTemp": 77,
-    "minRh": 43,
-    "maxGust": 67,
-    "precip": 0.38,
+    "maxTemp": 68,
+    "minRh": 59,
+    "maxGust": 20,
+    "precip": 0,
     "issues": 0
    },
    {
@@ -1881,11 +1881,11 @@
     "id": "ASOS:NYL",
     "name": "YUMA MCAS (NYL)",
     "network": "ASOS/AWOS",
-    "hours": 21,
-    "maxTemp": 78,
-    "minRh": 40,
-    "maxGust": 56,
-    "precip": 0.4,
+    "hours": 17,
+    "maxTemp": 68,
+    "minRh": 55,
+    "maxGust": 10,
+    "precip": 0.02,
     "issues": 0
    },
    {
@@ -1894,10 +1894,10 @@
     "name": "HOPI",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 18,
-    "maxGust": 33,
-    "precip": 0,
+    "maxTemp": 51,
+    "minRh": 40,
+    "maxGust": 29,
+    "precip": 0.2,
     "issues": 0
    },
    {
@@ -1906,10 +1906,10 @@
     "name": "NAVAJO MONUMENT",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 57,
-    "minRh": 23,
-    "maxGust": 28,
-    "precip": 0,
+    "maxTemp": 47,
+    "minRh": 43,
+    "maxGust": 22,
+    "precip": 0.11,
     "issues": 0
    },
    {
@@ -1918,10 +1918,10 @@
     "name": "PINEY HILL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 55,
-    "minRh": 18,
-    "maxGust": 24,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 51,
+    "maxGust": 17,
+    "precip": 0.34,
     "issues": 0
    },
    {
@@ -1930,10 +1930,10 @@
     "name": "ALBINO CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 19,
-    "maxGust": 16,
-    "precip": 0,
+    "maxTemp": 43,
+    "minRh": 42,
+    "maxGust": 18,
+    "precip": 0.26,
     "issues": 0
    },
    {
@@ -1942,10 +1942,10 @@
     "name": "WASHINGTON PASS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 46,
-    "minRh": 22,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 40,
+    "minRh": 61,
+    "maxGust": 18,
+    "precip": 0.17,
     "issues": 0
    },
    {
@@ -1954,10 +1954,10 @@
     "name": "ZUNI BUTTES",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 12,
-    "maxGust": 22,
-    "precip": 0,
+    "maxTemp": 51,
+    "minRh": 45,
+    "maxGust": 34,
+    "precip": 0.53,
     "issues": 0
    },
    {
@@ -1966,10 +1966,10 @@
     "name": "WINDOW ROCK (WAS P34) (RQE)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 13,
-    "maxGust": 43,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 51,
+    "maxGust": 35,
+    "precip": 0.31,
     "issues": 0
    },
    {
@@ -1978,10 +1978,10 @@
     "name": "WINSLOW (AUT) (INW)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 13,
-    "maxGust": 41,
-    "precip": 0,
+    "maxTemp": 52,
+    "minRh": 56,
+    "maxGust": 35,
+    "precip": 0.31,
     "issues": 0
    },
    {
@@ -1990,10 +1990,10 @@
     "name": "FARMINGTON REGIONAL (FMN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 63,
-    "minRh": 14,
-    "maxGust": 24,
-    "precip": 0,
+    "maxTemp": 49,
+    "minRh": 35,
+    "maxGust": 22,
+    "precip": 0.22,
     "issues": 0
    },
    {
@@ -2002,10 +2002,10 @@
     "name": "GALLUP MUNI/CLARKE (GUP)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 14,
-    "maxGust": 35,
-    "precip": 0,
+    "maxTemp": 47,
+    "minRh": 45,
+    "maxGust": 32,
+    "precip": 0.53,
     "issues": 0
    },
    {
@@ -2013,11 +2013,11 @@
     "id": 20209,
     "name": "FLAGSTAFF",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 52,
-    "minRh": 34,
-    "maxGust": 36,
-    "precip": 0.12,
+    "hours": 22,
+    "maxTemp": 43,
+    "minRh": 87,
+    "maxGust": 24,
+    "precip": 1.5,
     "issues": 0
    },
    {
@@ -2025,11 +2025,11 @@
     "id": 20284,
     "name": "GREENBASE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 52,
-    "minRh": 41,
-    "maxGust": 40,
-    "precip": 0.08,
+    "hours": 22,
+    "maxTemp": 44,
+    "minRh": 87,
+    "maxGust": 38,
+    "precip": 1.1,
     "issues": 0
    },
    {
@@ -2038,10 +2038,10 @@
     "name": "HAPPY JACK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 31,
-    "maxGust": 37,
-    "precip": 0.08,
+    "maxTemp": 44,
+    "minRh": 86,
+    "maxGust": 38,
+    "precip": 1.31,
     "issues": 0
    },
    {
@@ -2049,11 +2049,11 @@
     "id": 20301,
     "name": "HEBER",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 58,
-    "minRh": 24,
-    "maxGust": 36,
-    "precip": 0.01,
+    "hours": 21,
+    "maxTemp": 45,
+    "minRh": 75,
+    "maxGust": 34,
+    "precip": 1.51,
     "issues": 0
    },
    {
@@ -2062,10 +2062,10 @@
     "name": "LIMESTONE CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 22,
-    "maxGust": 49,
-    "precip": 0.01,
+    "maxTemp": 45,
+    "minRh": 83,
+    "maxGust": 46,
+    "precip": 1.08,
     "issues": 0
    },
    {
@@ -2074,10 +2074,10 @@
     "name": "MORMON LAKE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 29,
-    "maxGust": 34,
-    "precip": 0.03,
+    "maxTemp": 44,
+    "minRh": 82,
+    "maxGust": 29,
+    "precip": 1.24,
     "issues": 0
    },
    {
@@ -2086,10 +2086,10 @@
     "name": "OAK CREEK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 30,
+    "maxTemp": 48,
+    "minRh": 86,
     "maxGust": 29,
-    "precip": 0.04,
+    "precip": 1.99,
     "issues": 0
    },
    {
@@ -2097,23 +2097,23 @@
     "id": 20221,
     "name": "PROMONTORY",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 52,
-    "minRh": 30,
-    "maxGust": 31,
-    "precip": 0.09,
-    "issues": 0
+    "hours": 20,
+    "maxTemp": 39,
+    "minRh": "",
+    "maxGust": 32,
+    "precip": 1.5,
+    "issues": 1
    },
    {
     "psa": "SW-05",
     "id": 20610,
     "name": "RED LAKE",
     "network": "RAWS",
-    "hours": 23,
-    "maxTemp": 58,
-    "minRh": 28,
-    "maxGust": 19,
-    "precip": 0.02,
+    "hours": 20,
+    "maxTemp": 43,
+    "minRh": 95,
+    "maxGust": 17,
+    "precip": 1.74,
     "issues": 0
    },
    {
@@ -2122,10 +2122,10 @@
     "name": "SHADOW RIM",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 29,
-    "maxGust": 18,
-    "precip": 0.18,
+    "maxTemp": 47,
+    "minRh": 87,
+    "maxGust": 16,
+    "precip": 2.19,
     "issues": 0
    },
    {
@@ -2134,10 +2134,10 @@
     "name": "Flagstaff - Pulliam (FLG)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 51,
-    "minRh": 35,
-    "maxGust": 51,
-    "precip": 0.15,
+    "maxTemp": 40,
+    "minRh": 89,
+    "maxGust": 46,
+    "precip": 1.53,
     "issues": 0
    },
    {
@@ -2146,10 +2146,10 @@
     "name": "Sedona (SEZ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 64.4,
-    "minRh": 29,
-    "maxGust": 41,
-    "precip": 0.07,
+    "maxTemp": 48.2,
+    "minRh": 81,
+    "maxGust": 43,
+    "precip": 1.65,
     "issues": 0
    },
    {
@@ -2158,10 +2158,10 @@
     "name": "SHOW LOW MUNICIPAL (SOW)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 60.8,
-    "minRh": 17,
-    "maxGust": 47,
-    "precip": 0,
+    "maxTemp": 50,
+    "minRh": 66,
+    "maxGust": 44,
+    "precip": 1.27,
     "issues": 0
    },
    {
@@ -2170,10 +2170,10 @@
     "name": "Taylor (TYL)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 62.6,
-    "minRh": 16,
-    "maxGust": 46,
-    "precip": 0,
+    "maxTemp": 50,
+    "minRh": 71,
+    "maxGust": 47,
+    "precip": 0.72,
     "issues": 0
    },
    {
@@ -2182,9 +2182,9 @@
     "name": "Williams (CMR)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 55.4,
-    "minRh": 33,
-    "maxGust": 54,
+    "maxTemp": 41,
+    "minRh": 87,
+    "maxGust": 43,
     "precip": 0,
     "issues": 0
    },
@@ -2194,10 +2194,10 @@
     "name": "CASA GRANDE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 82,
-    "minRh": 23,
-    "maxGust": 33,
-    "precip": 0.02,
+    "maxTemp": 65,
+    "minRh": 65,
+    "maxGust": 41,
+    "precip": 1.12,
     "issues": 0
    },
    {
@@ -2206,10 +2206,10 @@
     "name": "GLOBE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 66,
-    "minRh": 30,
-    "maxGust": 35,
-    "precip": 0.01,
+    "maxTemp": 62,
+    "minRh": 48,
+    "maxGust": 45,
+    "precip": 2.03,
     "issues": 0
    },
    {
@@ -2218,10 +2218,10 @@
     "name": "GOLDFIELD",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 82,
-    "minRh": 18,
-    "maxGust": 34,
-    "precip": 0.01,
+    "maxTemp": 66,
+    "minRh": 68,
+    "maxGust": 48,
+    "precip": 0.84,
     "issues": 0
    },
    {
@@ -2230,10 +2230,10 @@
     "name": "HILLTOP",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 63,
-    "minRh": 25,
-    "maxGust": 16,
-    "precip": 0.02,
+    "maxTemp": 54,
+    "minRh": 62,
+    "maxGust": 31,
+    "precip": 2.41,
     "issues": 0
    },
    {
@@ -2242,10 +2242,10 @@
     "name": "PAYSON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 28,
-    "maxGust": 19,
-    "precip": 0.08,
+    "maxTemp": 50,
+    "minRh": 86,
+    "maxGust": 24,
+    "precip": 1.82,
     "issues": 0
    },
    {
@@ -2254,10 +2254,10 @@
     "name": "PINE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 32,
-    "maxGust": 28,
-    "precip": 0.13,
+    "maxTemp": 47,
+    "minRh": 93,
+    "maxGust": 40,
+    "precip": 2.11,
     "issues": 0
    },
    {
@@ -2266,10 +2266,10 @@
     "name": "PLEASANT VALLEY",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 24,
-    "maxGust": 20,
-    "precip": 0.03,
+    "maxTemp": 51,
+    "minRh": 73,
+    "maxGust": 31,
+    "precip": 1.94,
     "issues": 0
    },
    {
@@ -2278,10 +2278,10 @@
     "name": "SAN CARLOS #1",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 29,
-    "maxGust": 8,
-    "precip": 0,
+    "maxTemp": 68,
+    "minRh": 41,
+    "maxGust": 43,
+    "precip": 1.13,
     "issues": 0
    },
    {
@@ -2290,10 +2290,10 @@
     "name": "TONTO BASIN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 76,
-    "minRh": 24,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 60,
+    "minRh": 71,
+    "maxGust": 61,
+    "precip": 1.95,
     "issues": 0
    },
    {
@@ -2302,10 +2302,10 @@
     "name": "VERDE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 22,
-    "maxGust": 38,
-    "precip": 0.2,
+    "maxTemp": 55,
+    "minRh": 82,
+    "maxGust": 35,
+    "precip": 1.64,
     "issues": 0
    },
    {
@@ -2314,9 +2314,9 @@
     "name": "CASA GRANDA (AWOS) (CGZ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 80,
-    "minRh": 28,
-    "maxGust": 64,
+    "maxTemp": 66,
+    "minRh": 65,
+    "maxGust": 35,
     "precip": 0,
     "issues": 0
    },
@@ -2326,10 +2326,10 @@
     "name": "CHANDLER MUNICIPAL AIRPORT (CHD)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 80.6,
-    "minRh": 21,
-    "maxGust": 55,
-    "precip": 0.46,
+    "maxTemp": 66.2,
+    "minRh": 68,
+    "maxGust": 35,
+    "precip": 0.29,
     "issues": 0
    },
    {
@@ -2337,10 +2337,10 @@
     "id": "ASOS:P08",
     "name": "Coolidge (P08)",
     "network": "ASOS/AWOS",
-    "hours": 24,
-    "maxTemp": 80.6,
-    "minRh": 22,
-    "maxGust": 44,
+    "hours": 17,
+    "maxTemp": 64.4,
+    "minRh": 68,
+    "maxGust": 35,
     "precip": 0,
     "issues": 0
    },
@@ -2350,10 +2350,10 @@
     "name": "DEER VALLEY/PHOENIX (DVT)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 77,
-    "minRh": 26,
-    "maxGust": 56,
-    "precip": 0.01,
+    "maxTemp": 60,
+    "minRh": 81,
+    "maxGust": 40,
+    "precip": 0.17,
     "issues": 0
    },
    {
@@ -2361,10 +2361,10 @@
     "id": "ASOS:GEU",
     "name": "GLENDALE (GEU)",
     "network": "ASOS/AWOS",
-    "hours": 14,
-    "maxTemp": 78.8,
-    "minRh": 28,
-    "maxGust": 28,
+    "hours": 15,
+    "maxTemp": 62.6,
+    "minRh": 77,
+    "maxGust": 15,
     "precip": 0,
     "issues": 0
    },
@@ -2374,9 +2374,9 @@
     "name": "GOODYEAR MUNICIPAL (GYR)",
     "network": "ASOS/AWOS",
     "hours": 16,
-    "maxTemp": 80.6,
-    "minRh": 30,
-    "maxGust": 28,
+    "maxTemp": 66.2,
+    "minRh": 64,
+    "maxGust": 31,
     "precip": 0,
     "issues": 0
    },
@@ -2386,10 +2386,10 @@
     "name": "Maricopa - Ak-chin (A39)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 78.8,
-    "minRh": 31,
-    "maxGust": 43,
-    "precip": 0.17,
+    "maxTemp": 64.4,
+    "minRh": 73,
+    "maxGust": 31,
+    "precip": 0.43,
     "issues": 0
    },
    {
@@ -2398,10 +2398,10 @@
     "name": "MESA/FALCON FIELD (FFZ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 79,
-    "minRh": 19,
-    "maxGust": 60,
-    "precip": 0.33,
+    "maxTemp": 64,
+    "minRh": 65,
+    "maxGust": 40,
+    "precip": 0.42,
     "issues": 0
    },
    {
@@ -2410,10 +2410,10 @@
     "name": "Payson (PAN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 60.8,
-    "minRh": 31,
-    "maxGust": 28,
-    "precip": 0.27,
+    "maxTemp": 46.4,
+    "minRh": 93,
+    "maxGust": 35,
+    "precip": 1.61,
     "issues": 0
    },
    {
@@ -2422,10 +2422,10 @@
     "name": "PHOENIX/SKY HARBOR (PHX)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 81,
-    "minRh": 23,
-    "maxGust": 51,
-    "precip": 0.15,
+    "maxTemp": 67,
+    "minRh": 65,
+    "maxGust": 44,
+    "precip": 0.26,
     "issues": 0
    },
    {
@@ -2434,10 +2434,10 @@
     "name": "SCOTTSDALE MUNI (SDL)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 78,
-    "minRh": 20,
-    "maxGust": 43,
-    "precip": 0.37,
+    "maxTemp": 62,
+    "minRh": 72,
+    "maxGust": 33,
+    "precip": 0.34,
     "issues": 0
    },
    {
@@ -2446,10 +2446,10 @@
     "name": "WILLIAMS AFB/CHANDL (IWA)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 80.6,
-    "minRh": 21,
-    "maxGust": 67,
-    "precip": 0,
+    "maxTemp": 66.2,
+    "minRh": 64,
+    "maxGust": 31,
+    "precip": 0.34,
     "issues": 0
    },
    {
@@ -2458,10 +2458,10 @@
     "name": "BLACK HILLS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 75,
-    "minRh": 19,
-    "maxGust": 40,
-    "precip": 0,
+    "maxTemp": 67,
+    "minRh": 41,
+    "maxGust": 43,
+    "precip": 1.26,
     "issues": 0
    },
    {
@@ -2470,10 +2470,10 @@
     "name": "CANELO",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 19,
-    "maxGust": 45,
-    "precip": 0,
+    "maxTemp": 55,
+    "minRh": 56,
+    "maxGust": 47,
+    "precip": 0.82,
     "issues": 0
    },
    {
@@ -2482,10 +2482,10 @@
     "name": "CARR",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 66,
-    "minRh": 11,
-    "maxGust": 23,
-    "precip": 0.02,
+    "maxTemp": 53,
+    "minRh": 54,
+    "maxGust": 35,
+    "precip": 1.37,
     "issues": 0
    },
    {
@@ -2494,11 +2494,11 @@
     "name": "COLUMBINE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 47,
-    "minRh": 22,
-    "maxGust": 37,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 38,
+    "minRh": "",
+    "maxGust": 47,
+    "precip": 1.12,
+    "issues": 2
    },
    {
     "psa": "SW-06S",
@@ -2506,10 +2506,10 @@
     "name": "DRY LAKE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 27,
-    "maxGust": 39,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 69,
+    "maxGust": 47,
+    "precip": 1.54,
     "issues": 0
    },
    {
@@ -2518,10 +2518,10 @@
     "name": "EMPIRE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 18,
-    "maxGust": 45,
-    "precip": 0,
+    "maxTemp": 56,
+    "minRh": 57,
+    "maxGust": 42,
+    "precip": 1.37,
     "issues": 0
    },
    {
@@ -2530,10 +2530,10 @@
     "name": "GUTHRIE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 28,
-    "maxGust": 40,
-    "precip": 0,
+    "maxTemp": 51,
+    "minRh": 53,
+    "maxGust": 55,
+    "precip": 1.17,
     "issues": 0
    },
    {
@@ -2542,10 +2542,10 @@
     "name": "HEADQUARTERS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 19,
-    "maxGust": 32,
-    "precip": 0,
+    "maxTemp": 59,
+    "minRh": 47,
+    "maxGust": 34,
+    "precip": 1.35,
     "issues": 0
    },
    {
@@ -2554,11 +2554,11 @@
     "name": "HOPKINS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 28,
-    "maxGust": 59,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 46,
+    "minRh": "",
+    "maxGust": 102,
+    "precip": 1.54,
+    "issues": 3
    },
    {
     "psa": "SW-06S",
@@ -2566,10 +2566,10 @@
     "name": "HORSE CAMP CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 74,
-    "minRh": 14,
-    "maxGust": 38,
-    "precip": 0,
+    "maxTemp": 65,
+    "minRh": 43,
+    "maxGust": 43,
+    "precip": 2.06,
     "issues": 0
    },
    {
@@ -2578,11 +2578,11 @@
     "name": "MULESHOE RANCH",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 73,
-    "minRh": 18,
-    "maxGust": 32,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 59,
+    "minRh": 58,
+    "maxGust": 47,
+    "precip": 1.61,
+    "issues": 1
    },
    {
     "psa": "SW-06S",
@@ -2590,10 +2590,10 @@
     "name": "NOON CREEK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 69,
-    "minRh": 15,
-    "maxGust": 36,
-    "precip": 0.01,
+    "maxTemp": 59,
+    "minRh": 41,
+    "maxGust": 35,
+    "precip": 1.69,
     "issues": 0
    },
    {
@@ -2602,11 +2602,11 @@
     "name": "RINCON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 23,
-    "maxGust": 21,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 41,
+    "minRh": "",
+    "maxGust": 30,
+    "precip": 2.6,
+    "issues": 1
    },
    {
     "psa": "SW-06S",
@@ -2614,10 +2614,10 @@
     "name": "RUCKER",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 29,
-    "maxGust": 28,
-    "precip": 0,
+    "maxTemp": 54,
+    "minRh": 47,
+    "maxGust": 45,
+    "precip": 1.14,
     "issues": 0
    },
    {
@@ -2626,10 +2626,10 @@
     "name": "SAGUARO",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 81,
-    "minRh": 15,
-    "maxGust": 23,
-    "precip": 0,
+    "maxTemp": 68,
+    "minRh": 49,
+    "maxGust": 39,
+    "precip": 1.33,
     "issues": 0
    },
    {
@@ -2638,10 +2638,10 @@
     "name": "SASABE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 73,
-    "minRh": 34,
+    "maxTemp": 63,
+    "minRh": 55,
     "maxGust": 45,
-    "precip": 0,
+    "precip": 0.89,
     "issues": 0
    },
    {
@@ -2650,11 +2650,11 @@
     "name": "SCOUT CAMP",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 59,
-    "minRh": 27,
+    "maxTemp": 43,
+    "minRh": "",
     "maxGust": 50,
-    "precip": 0,
-    "issues": 0
+    "precip": 2.8,
+    "issues": 1
    },
    {
     "psa": "SW-06S",
@@ -2662,10 +2662,10 @@
     "name": "DAVIS-MONTHAN AFB (DMA)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 79,
-    "minRh": 14,
-    "maxGust": 37,
-    "precip": 0,
+    "maxTemp": 66.7,
+    "minRh": 43,
+    "maxGust": 36,
+    "precip": 0.95,
     "issues": 0
    },
    {
@@ -2674,10 +2674,10 @@
     "name": "FORT HUACHUCA/LIBBY (FHU)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 15,
-    "maxGust": 49,
-    "precip": 0.02,
+    "maxTemp": 59.5,
+    "minRh": 45,
+    "maxGust": 60,
+    "precip": 1.1,
     "issues": 0
    },
    {
@@ -2686,10 +2686,10 @@
     "name": "NOGALES INTL AIRPORT (OLS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 72,
-    "minRh": 22,
-    "maxGust": 46,
-    "precip": 0.02,
+    "maxTemp": 58,
+    "minRh": 55,
+    "maxGust": 52,
+    "precip": 1.14,
     "issues": 0
    },
    {
@@ -2698,10 +2698,10 @@
     "name": "Pinal Airpark (MZJ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 78.8,
-    "minRh": 19,
-    "maxGust": 38,
-    "precip": 0.03,
+    "maxTemp": 64.4,
+    "minRh": 60,
+    "maxGust": 26,
+    "precip": 0.57,
     "issues": 0
    },
    {
@@ -2710,10 +2710,10 @@
     "name": "Pioneer Airfield (ALK)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 70,
-    "minRh": 17,
+    "maxTemp": 57,
+    "minRh": 53,
     "maxGust": 53,
-    "precip": 0.02,
+    "precip": 0.88,
     "issues": 0
    },
    {
@@ -2722,10 +2722,10 @@
     "name": "SAFFORD MUNICIPAL (SAD)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 75,
-    "minRh": 19,
-    "maxGust": 30,
-    "precip": 0,
+    "maxTemp": 66,
+    "minRh": 37,
+    "maxGust": 44,
+    "precip": 0.61,
     "issues": 0
    },
    {
@@ -2734,10 +2734,10 @@
     "name": "TUCSON INTL AIRPORT (TUS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 77,
-    "minRh": 19,
-    "maxGust": 47,
-    "precip": 0.01,
+    "maxTemp": 66,
+    "minRh": 45,
+    "maxGust": 46,
+    "precip": 0.72,
     "issues": 0
    },
    {
@@ -2746,10 +2746,10 @@
     "name": "Tucson - Marana (AVQ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 80.6,
-    "minRh": 21,
-    "maxGust": 47,
-    "precip": 0,
+    "maxTemp": 66.2,
+    "minRh": 52,
+    "maxGust": 30,
+    "precip": 1.2,
     "issues": 0
    },
    {
@@ -2757,10 +2757,10 @@
     "id": "ASOS:RYN",
     "name": "TUCSON/RYAN FLD (RYN)",
     "network": "ASOS/AWOS",
-    "hours": 14,
-    "maxTemp": 80.6,
-    "minRh": 18,
-    "maxGust": 32,
+    "hours": 15,
+    "maxTemp": 66.2,
+    "minRh": 46,
+    "maxGust": 31,
     "precip": 0,
     "issues": 0
    },
@@ -2770,10 +2770,10 @@
     "name": "Wilcox (P33)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 73.4,
-    "minRh": 19,
-    "maxGust": 30,
-    "precip": 0,
+    "maxTemp": 60.8,
+    "minRh": 48,
+    "maxGust": 38,
+    "precip": 0.91,
     "issues": 0
    },
    {
@@ -2782,10 +2782,10 @@
     "name": "BLACK MESA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 15,
-    "maxGust": 22,
-    "precip": 0,
+    "maxTemp": 42,
+    "minRh": 63,
+    "maxGust": 15,
+    "precip": 0.06,
     "issues": 0
    },
    {
@@ -2793,11 +2793,11 @@
     "id": 293303,
     "name": "BLUEWATER RIDGE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 56,
-    "minRh": 16,
-    "maxGust": 30,
-    "precip": 0,
+    "hours": 23,
+    "maxTemp": 42,
+    "minRh": 49,
+    "maxGust": 26,
+    "precip": 0.37,
     "issues": 0
    },
    {
@@ -2806,10 +2806,10 @@
     "name": "BRUSHY MOUNTAIN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 57,
-    "minRh": 14,
-    "maxGust": 21,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 59,
+    "maxGust": 19,
+    "precip": 0.39,
     "issues": 0
    },
    {
@@ -2817,11 +2817,11 @@
     "id": 290202,
     "name": "COYOTE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 52,
-    "minRh": 17,
+    "hours": 23,
+    "maxTemp": 40,
+    "minRh": 45,
     "maxGust": 20,
-    "precip": 0,
+    "precip": 0.15,
     "issues": 0
    },
    {
@@ -2830,10 +2830,10 @@
     "name": "CUBA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 57,
-    "minRh": 22,
-    "maxGust": 26,
-    "precip": 0,
+    "maxTemp": 50,
+    "minRh": 38,
+    "maxGust": 39,
+    "precip": 0.41,
     "issues": 0
    },
    {
@@ -2842,10 +2842,10 @@
     "name": "DEADMAN PEAK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 52,
-    "minRh": 18,
-    "maxGust": 14,
-    "precip": 0,
+    "maxTemp": 42,
+    "minRh": 38,
+    "maxGust": 22,
+    "precip": 0.15,
     "issues": 0
    },
    {
@@ -2854,10 +2854,10 @@
     "name": "DULCE #2",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 16,
-    "maxGust": 14,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 69,
+    "maxGust": 10,
+    "precip": 0.26,
     "issues": 0
    },
    {
@@ -2866,10 +2866,10 @@
     "name": "GRANTS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 52,
-    "minRh": 21,
-    "maxGust": 16,
-    "precip": 0,
+    "maxTemp": 43,
+    "minRh": 45,
+    "maxGust": 24,
+    "precip": 0.28,
     "issues": 0
    },
    {
@@ -2878,10 +2878,10 @@
     "name": "JARITA MESA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 49,
-    "minRh": 19,
-    "maxGust": 14,
-    "precip": 0,
+    "maxTemp": 41,
+    "minRh": 41,
+    "maxGust": 12,
+    "precip": 0.04,
     "issues": 0
    },
    {
@@ -2889,11 +2889,11 @@
     "id": 290702,
     "name": "JEMEZ",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 53,
-    "minRh": 22,
-    "maxGust": 9,
-    "precip": 0,
+    "hours": 23,
+    "maxTemp": 43,
+    "minRh": 42,
+    "maxGust": 11,
+    "precip": 0.25,
     "issues": 0
    },
    {
@@ -2902,10 +2902,10 @@
     "name": "LAGUNA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 23,
-    "maxGust": 14,
-    "precip": 0,
+    "maxTemp": 47,
+    "minRh": 43,
+    "maxGust": 21,
+    "precip": 0.22,
     "issues": 0
    },
    {
@@ -2913,11 +2913,11 @@
     "id": 293301,
     "name": "MALPAIS LAVA FLOW",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 60,
-    "minRh": 14,
-    "maxGust": 28,
-    "precip": 0,
+    "hours": 22,
+    "maxTemp": 45,
+    "minRh": 58,
+    "maxGust": 18,
+    "precip": 0.39,
     "issues": 0
    },
    {
@@ -2925,11 +2925,11 @@
     "id": 293305,
     "name": "RAMAH",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 59,
-    "minRh": 13,
+    "hours": 23,
+    "maxTemp": 46,
+    "minRh": 54,
     "maxGust": 23,
-    "precip": 0,
+    "precip": 0.58,
     "issues": 0
    },
    {
@@ -2938,10 +2938,10 @@
     "name": "STONE LAKE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 55,
-    "minRh": 19,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 39,
+    "minRh": 60,
+    "maxGust": 19,
+    "precip": 0.23,
     "issues": 0
    },
    {
@@ -2950,10 +2950,10 @@
     "name": "TOWER",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 24,
-    "maxGust": 19,
-    "precip": 0,
+    "maxTemp": 44,
+    "minRh": 45,
+    "maxGust": 23,
+    "precip": 0.05,
     "issues": 0
    },
    {
@@ -2962,10 +2962,10 @@
     "name": "WILD RIVERS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 15,
-    "maxGust": 24,
-    "precip": 0,
+    "maxTemp": 40,
+    "minRh": 49,
+    "maxGust": 21,
+    "precip": 0.06,
     "issues": 0
    },
    {
@@ -2974,10 +2974,10 @@
     "name": "GRANTS-MILAN MUNI (GNT)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 14,
-    "maxGust": 29,
-    "precip": 0,
+    "maxTemp": 45.3,
+    "minRh": 51,
+    "maxGust": 31,
+    "precip": 0.37,
     "issues": 0
    },
    {
@@ -2986,10 +2986,10 @@
     "name": "LOS ALAMOS (LAM)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 53.8,
-    "minRh": 25,
+    "maxTemp": 45.7,
+    "minRh": 38,
     "maxGust": 22,
-    "precip": 0,
+    "precip": 0.04,
     "issues": 0
    },
    {
@@ -2997,11 +2997,11 @@
     "id": "ASOS:XNI",
     "name": "Zuni (XNI)",
     "network": "ASOS/AWOS",
-    "hours": 22,
-    "maxTemp": 64.4,
-    "minRh": 12,
-    "maxGust": 24,
-    "precip": 0,
+    "hours": 24,
+    "maxTemp": 50,
+    "minRh": 49,
+    "maxGust": 30,
+    "precip": 0.4,
     "issues": 0
    },
    {
@@ -3009,11 +3009,11 @@
     "id": 20401,
     "name": "ALPINE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 53,
-    "minRh": 27,
-    "maxGust": 30,
-    "precip": 0.03,
+    "hours": 22,
+    "maxTemp": 41,
+    "minRh": 68,
+    "maxGust": 28,
+    "precip": 1.28,
     "issues": 0
    },
    {
@@ -3021,11 +3021,11 @@
     "id": 20404,
     "name": "GREER",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 56,
-    "minRh": 15,
-    "maxGust": 37,
-    "precip": 0.02,
+    "hours": 22,
+    "maxTemp": 41,
+    "minRh": 61,
+    "maxGust": 41,
+    "precip": 1.14,
     "issues": 0
    },
    {
@@ -3033,11 +3033,11 @@
     "id": 20303,
     "name": "LAKESIDE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 57,
-    "minRh": 18,
-    "maxGust": 24,
-    "precip": 0,
+    "hours": 15,
+    "maxTemp": 48,
+    "minRh": 61,
+    "maxGust": 25,
+    "precip": 1.59,
     "issues": 0
    },
    {
@@ -3046,10 +3046,10 @@
     "name": "MOUNTAIN LION",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 23,
-    "maxGust": 21,
-    "precip": 0,
+    "maxTemp": 46,
+    "minRh": 66,
+    "maxGust": 30,
+    "precip": 1.65,
     "issues": 0
    },
    {
@@ -3057,11 +3057,11 @@
     "id": 21106,
     "name": "STRAY HORSE",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 56,
-    "minRh": 25,
-    "maxGust": 16,
-    "precip": 0.01,
+    "hours": 23,
+    "maxTemp": 43,
+    "minRh": 71,
+    "maxGust": 41,
+    "precip": 1.05,
     "issues": 0
    },
    {
@@ -3070,10 +3070,10 @@
     "name": "TRAIL CABIN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 26,
-    "maxGust": 18,
-    "precip": 0.06,
+    "maxTemp": 51,
+    "minRh": 53,
+    "maxGust": 27,
+    "precip": 2.01,
     "issues": 0
    },
    {
@@ -3082,10 +3082,10 @@
     "name": "BEAVERHEAD",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 18,
+    "maxTemp": 47,
+    "minRh": 70,
     "maxGust": 21,
-    "precip": 0,
+    "precip": 1.03,
     "issues": 0
    },
    {
@@ -3094,10 +3094,10 @@
     "name": "BURRO MOUNTAIN",
     "network": "RAWS",
     "hours": 23,
-    "maxTemp": 62,
-    "minRh": 30,
-    "maxGust": 28,
-    "precip": 0,
+    "maxTemp": 51,
+    "minRh": 53,
+    "maxGust": 51,
+    "precip": 0.84,
     "issues": 0
    },
    {
@@ -3106,10 +3106,10 @@
     "name": "DATIL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 16,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 41,
+    "minRh": 55,
+    "maxGust": 32,
+    "precip": 0.42,
     "issues": 0
    },
    {
@@ -3118,10 +3118,10 @@
     "name": "GILA CENTER RAWS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 18,
+    "maxTemp": 53,
+    "minRh": 57,
     "maxGust": 20,
-    "precip": 0,
+    "precip": 0.97,
     "issues": 0
    },
    {
@@ -3130,10 +3130,10 @@
     "name": "LUNA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 59,
-    "minRh": 20,
-    "maxGust": 25,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 55,
+    "maxGust": 26,
+    "precip": 1.31,
     "issues": 0
    },
    {
@@ -3141,11 +3141,11 @@
     "id": 292104,
     "name": "MAGDALENA",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 57,
-    "minRh": 17,
-    "maxGust": 23,
-    "precip": 0,
+    "hours": 22,
+    "maxTemp": 44,
+    "minRh": 45,
+    "maxGust": 34,
+    "precip": 0.53,
     "issues": 0
    },
    {
@@ -3153,11 +3153,11 @@
     "id": 292013,
     "name": "MOGOLLON",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 57,
-    "minRh": 21,
-    "maxGust": 37,
-    "precip": 0,
+    "hours": 23,
+    "maxTemp": 49,
+    "minRh": 50,
+    "maxGust": 41,
+    "precip": 1.56,
     "issues": 0
    },
    {
@@ -3165,11 +3165,11 @@
     "id": 292009,
     "name": "PELONA MOUNTAIN",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 57,
-    "minRh": 19,
-    "maxGust": 30,
-    "precip": 0,
+    "hours": 22,
+    "maxTemp": 44,
+    "minRh": 54,
+    "maxGust": 38,
+    "precip": 0.99,
     "issues": 0
    },
    {
@@ -3178,10 +3178,10 @@
     "name": "RESERVE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 22,
-    "maxGust": 25,
-    "precip": 0,
+    "maxTemp": 56,
+    "minRh": 47,
+    "maxGust": 31,
+    "precip": 1.14,
     "issues": 0
    },
    {
@@ -3189,11 +3189,11 @@
     "id": 292008,
     "name": "SLAUGHTER",
     "network": "RAWS",
-    "hours": 24,
-    "maxTemp": 51,
-    "minRh": 21,
-    "maxGust": 20,
-    "precip": 0,
+    "hours": 22,
+    "maxTemp": 43,
+    "minRh": 54,
+    "maxGust": 28,
+    "precip": 0.6,
     "issues": 0
    },
    {
@@ -3201,11 +3201,11 @@
     "id": "ASOS:JTC",
     "name": "Springerville (JTC)",
     "network": "ASOS/AWOS",
-    "hours": 24,
-    "maxTemp": 62.6,
-    "minRh": 11,
-    "maxGust": 49,
-    "precip": 0,
+    "hours": 23,
+    "maxTemp": 48.2,
+    "minRh": 50,
+    "maxGust": 46,
+    "precip": 0.42,
     "issues": 0
    },
    {
@@ -3214,10 +3214,10 @@
     "name": "ST. JOHNS AIR PARK (SJN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 9,
-    "maxGust": 49,
-    "precip": 0,
+    "maxTemp": 53,
+    "minRh": 45,
+    "maxGust": 39,
+    "precip": 0.81,
     "issues": 0
    },
    {
@@ -3226,10 +3226,10 @@
     "name": "SILVER CITY/GRANT (SVC)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 64.8,
-    "minRh": 24,
-    "maxGust": 17,
-    "precip": 0,
+    "maxTemp": 51,
+    "minRh": 42,
+    "maxGust": 24,
+    "precip": 0.47,
     "issues": 0
    },
    {
@@ -3238,11 +3238,11 @@
     "name": "BOSQUE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 70,
-    "minRh": 22,
-    "maxGust": 16,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 50,
+    "minRh": "",
+    "maxGust": 12,
+    "precip": 0.2,
+    "issues": 1
    },
    {
     "psa": "SW-09",
@@ -3250,10 +3250,10 @@
     "name": "DRIPPING SPRINGS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 66,
-    "minRh": 17,
-    "maxGust": 38,
-    "precip": 0,
+    "maxTemp": 60,
+    "minRh": 28,
+    "maxGust": 42,
+    "precip": 0.54,
     "issues": 0
    },
    {
@@ -3262,10 +3262,10 @@
     "name": "HACHITA VALLEY",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 73,
-    "minRh": 20,
-    "maxGust": 29,
-    "precip": 0,
+    "maxTemp": 60,
+    "minRh": 44,
+    "maxGust": 32,
+    "precip": 1.01,
     "issues": 0
    },
    {
@@ -3274,10 +3274,10 @@
     "name": "SAN ANDRES",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 23,
-    "maxGust": 17,
-    "precip": 0,
+    "maxTemp": 54,
+    "minRh": 34,
+    "maxGust": 32,
+    "precip": 0.49,
     "issues": 0
    },
    {
@@ -3286,10 +3286,10 @@
     "name": "SANDIA LAKES",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 62,
-    "minRh": 24,
-    "maxGust": 10,
-    "precip": 0,
+    "maxTemp": 46,
+    "minRh": 58,
+    "maxGust": 8,
+    "precip": 0.14,
     "issues": 0
    },
    {
@@ -3298,10 +3298,10 @@
     "name": "SEVILLETA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 65,
-    "minRh": 22,
-    "maxGust": 24,
-    "precip": 0,
+    "maxTemp": 53,
+    "minRh": 34,
+    "maxGust": 26,
+    "precip": 0.12,
     "issues": 0
    },
    {
@@ -3310,10 +3310,10 @@
     "name": "ALAMOGORDO-WHITE (ALM)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 69.8,
-    "minRh": 21,
-    "maxGust": 13,
-    "precip": 0,
+    "maxTemp": 57.2,
+    "minRh": 42,
+    "maxGust": 23,
+    "precip": 0.31,
     "issues": 0
    },
    {
@@ -3322,9 +3322,9 @@
     "name": "ALBUQUERQUE/DOUBLE EAGLE II APT (AEG)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 55.4,
-    "minRh": 28,
-    "maxGust": 8,
+    "maxTemp": 42.8,
+    "minRh": 55,
+    "maxGust": 13,
     "precip": 0,
     "issues": 0
    },
@@ -3334,10 +3334,10 @@
     "name": "ALBUQUERQUE INTL (ABQ)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 25,
-    "maxGust": 15,
-    "precip": 0,
+    "maxTemp": 46,
+    "minRh": 49,
+    "maxGust": 12,
+    "precip": 0.15,
     "issues": 0
    },
    {
@@ -3346,10 +3346,10 @@
     "name": "Belen (BRG)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 59.5,
-    "minRh": 31,
-    "maxGust": 14,
-    "precip": 0.34,
+    "maxTemp": 46.4,
+    "minRh": 58,
+    "maxGust": 15,
+    "precip": 0.09,
     "issues": 0
    },
    {
@@ -3358,10 +3358,10 @@
     "name": "DEMING MUNICIPAL (DMN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 26,
-    "maxGust": 8,
-    "precip": 0,
+    "maxTemp": 52,
+    "minRh": 49,
+    "maxGust": 39,
+    "precip": 0.46,
     "issues": 0
    },
    {
@@ -3370,10 +3370,10 @@
     "name": "HOLLOMAN AFB (HMN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 70.5,
-    "minRh": 19,
-    "maxGust": 12,
-    "precip": 0,
+    "maxTemp": 58.5,
+    "minRh": 50,
+    "maxGust": 17,
+    "precip": 0.18,
     "issues": 0
    },
    {
@@ -3394,10 +3394,10 @@
     "name": "Lordsburg (LSB)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 71.6,
-    "minRh": 23,
+    "maxTemp": 53.6,
+    "minRh": 47,
     "maxGust": 24,
-    "precip": 0,
+    "precip": 0.65,
     "issues": 0
    },
    {
@@ -3406,10 +3406,10 @@
     "name": "Santa Teresa (DNA)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 66.2,
-    "minRh": 24,
-    "maxGust": 8,
-    "precip": 0,
+    "maxTemp": 59,
+    "minRh": 38,
+    "maxGust": 29,
+    "precip": 0.13,
     "issues": 0
    },
    {
@@ -3418,10 +3418,10 @@
     "name": "Socorro (ONM)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 66,
-    "minRh": 24,
-    "maxGust": 18,
-    "precip": 0.03,
+    "maxTemp": 48.6,
+    "minRh": 45,
+    "maxGust": 10,
+    "precip": 0.01,
     "issues": 0
    },
    {
@@ -3430,10 +3430,10 @@
     "name": "TRUTH OR CONSEQUENC (TCS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 24,
-    "maxGust": 17,
-    "precip": 0,
+    "maxTemp": 49,
+    "minRh": 49,
+    "maxGust": 15,
+    "precip": 0.27,
     "issues": 0
    },
    {
@@ -3442,10 +3442,10 @@
     "name": "BARTLEY",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 57,
-    "minRh": 8,
-    "maxGust": 30,
-    "precip": 0,
+    "maxTemp": 42,
+    "minRh": 36,
+    "maxGust": 26,
+    "precip": 0.04,
     "issues": 0
    },
    {
@@ -3454,9 +3454,9 @@
     "name": "CIMARRON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 11,
-    "maxGust": 17,
+    "maxTemp": 46,
+    "minRh": 25,
+    "maxGust": 22,
     "precip": 0,
     "issues": 0
    },
@@ -3466,10 +3466,10 @@
     "name": "PECOS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 53,
-    "minRh": 18,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 45,
+    "minRh": 33,
+    "maxGust": 30,
+    "precip": 0.03,
     "issues": 0
    },
    {
@@ -3478,10 +3478,10 @@
     "name": "SANTA FE WATERSHED",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 52,
-    "minRh": 19,
-    "maxGust": 14,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 37,
+    "maxGust": 28,
+    "precip": 0.18,
     "issues": 0
    },
    {
@@ -3490,10 +3490,10 @@
     "name": "TRUCHAS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 50,
-    "minRh": 15,
-    "maxGust": 15,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 36,
+    "maxGust": 22,
+    "precip": 0.07,
     "issues": 0
    },
    {
@@ -3502,9 +3502,9 @@
     "name": "Angel Fire (AXX)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 51,
-    "minRh": 15,
-    "maxGust": 35,
+    "maxTemp": 42,
+    "minRh": 52,
+    "maxGust": 30,
     "precip": 0,
     "issues": 0
    },
@@ -3514,10 +3514,10 @@
     "name": "LAS VEGAS MUNICIPAL (LVS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 13,
-    "maxGust": 36,
-    "precip": 0,
+    "maxTemp": 49,
+    "minRh": 38,
+    "maxGust": 43,
+    "precip": 0.03,
     "issues": 0
    },
    {
@@ -3526,9 +3526,9 @@
     "name": "Questa (N24)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 54.5,
-    "minRh": 16,
-    "maxGust": 29,
+    "maxTemp": 40.5,
+    "minRh": 37,
+    "maxGust": 21,
     "precip": 0,
     "issues": 0
    },
@@ -3538,9 +3538,9 @@
     "name": "RATON/CREWS FLD (RTN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 7,
-    "maxGust": 33,
+    "maxTemp": 59,
+    "minRh": 27,
+    "maxGust": 31,
     "precip": 0,
     "issues": 0
    },
@@ -3550,10 +3550,10 @@
     "name": "SANTA FE CO. MUNI (SAF)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 22,
+    "maxTemp": 42,
+    "minRh": 50,
     "maxGust": 20,
-    "precip": 0,
+    "precip": 0.03,
     "issues": 0
    },
    {
@@ -3562,10 +3562,10 @@
     "name": "CHUPADERA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 28,
-    "maxGust": 23,
-    "precip": 0,
+    "maxTemp": 55,
+    "minRh": 38,
+    "maxGust": 29,
+    "precip": 0.4,
     "issues": 0
    },
    {
@@ -3574,10 +3574,10 @@
     "name": "MOUNTAINAIR",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 54,
-    "minRh": 29,
-    "maxGust": 23,
-    "precip": 0,
+    "maxTemp": 44,
+    "minRh": 45,
+    "maxGust": 20,
+    "precip": 0.2,
     "issues": 0
    },
    {
@@ -3586,10 +3586,10 @@
     "name": "OAK FLATS",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 22,
+    "maxTemp": 43,
+    "minRh": 43,
     "maxGust": 17,
-    "precip": 0,
+    "precip": 0.1,
     "issues": 0
    },
    {
@@ -3598,11 +3598,11 @@
     "name": "SANDIA LAB",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 59,
-    "minRh": 15,
-    "maxGust": 19,
-    "precip": 0,
-    "issues": 1
+    "maxTemp": 50,
+    "minRh": 34,
+    "maxGust": 21,
+    "precip": 0.2,
+    "issues": 0
    },
    {
     "psa": "SW-11",
@@ -3610,10 +3610,10 @@
     "name": "CLINES CORNERS (CQC)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 58,
-    "minRh": 17,
-    "maxGust": 21,
-    "precip": 0,
+    "maxTemp": 48,
+    "minRh": 32,
+    "maxGust": 39,
+    "precip": 0.16,
     "issues": 0
    },
    {
@@ -3622,9 +3622,9 @@
     "name": "Moriarty (0E0)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 61,
-    "minRh": 16,
-    "maxGust": 18,
+    "maxTemp": 46,
+    "minRh": 47,
+    "maxGust": 25,
     "precip": 0,
     "issues": 0
    },
@@ -3634,10 +3634,10 @@
     "name": "COSMIC",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 53,
-    "minRh": 22,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 47,
+    "minRh": 32,
+    "maxGust": 37,
+    "precip": 0.31,
     "issues": 0
    },
    {
@@ -3646,10 +3646,10 @@
     "name": "DUNKEN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 70,
-    "minRh": 15,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 62,
+    "minRh": 35,
+    "maxGust": 29,
+    "precip": 0.1,
     "issues": 0
    },
    {
@@ -3658,10 +3658,10 @@
     "name": "MAYHILL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 66,
-    "minRh": 11,
-    "maxGust": 22,
-    "precip": 0,
+    "maxTemp": 57,
+    "minRh": 45,
+    "maxGust": 30,
+    "precip": 0.11,
     "issues": 0
    },
    {
@@ -3670,10 +3670,10 @@
     "name": "MCGREGGOR RANGE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 25,
-    "maxGust": 16,
-    "precip": 0,
+    "maxTemp": 56,
+    "minRh": 45,
+    "maxGust": 33,
+    "precip": 0.19,
     "issues": 0
    },
    {
@@ -3683,9 +3683,9 @@
     "network": "RAWS",
     "hours": 24,
     "maxTemp": 60,
-    "minRh": 22,
-    "maxGust": 25,
-    "precip": 0,
+    "minRh": 36,
+    "maxGust": 35,
+    "precip": 0.72,
     "issues": 0
    },
    {
@@ -3694,10 +3694,10 @@
     "name": "QUEEN",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 68,
-    "minRh": 15,
-    "maxGust": 22,
-    "precip": 0,
+    "maxTemp": 66,
+    "minRh": 26,
+    "maxGust": 32,
+    "precip": 0.2,
     "issues": 0
    },
    {
@@ -3706,10 +3706,10 @@
     "name": "SMOKEY BEAR",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 17,
-    "maxGust": 44,
-    "precip": 0,
+    "maxTemp": 55,
+    "minRh": 36,
+    "maxGust": 36,
+    "precip": 0.38,
     "issues": 0
    },
    {
@@ -3718,10 +3718,10 @@
     "name": "DOG CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 65,
-    "minRh": 15,
+    "maxTemp": 64,
+    "minRh": 22,
     "maxGust": "",
-    "precip": 0,
+    "precip": 0.72,
     "issues": 0
    },
    {
@@ -3731,9 +3731,9 @@
     "network": "RAWS",
     "hours": 24,
     "maxTemp": 68,
-    "minRh": 18,
-    "maxGust": 46,
-    "precip": 0,
+    "minRh": 34,
+    "maxGust": 59,
+    "precip": 0.38,
     "issues": 0
    },
    {
@@ -3742,9 +3742,9 @@
     "name": "PX WELL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 74,
-    "minRh": 20,
-    "maxGust": 9,
+    "maxTemp": 72,
+    "minRh": 31,
+    "maxGust": 22,
     "precip": 0,
     "issues": 0
    },
@@ -3754,11 +3754,11 @@
     "name": "THE BOWL",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 16,
-    "maxGust": 0,
-    "precip": 0,
-    "issues": 0
+    "maxTemp": 54,
+    "minRh": 42,
+    "maxGust": 66,
+    "precip": 0.28,
+    "issues": 2
    },
    {
     "psa": "SW-12",
@@ -3766,9 +3766,9 @@
     "name": "RUIDOSO REGIONAL (SRR)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 64,
-    "minRh": 15,
-    "maxGust": 14,
+    "maxTemp": 57.2,
+    "minRh": 28,
+    "maxGust": 31,
     "precip": 0,
     "issues": 0
    },
@@ -3778,10 +3778,10 @@
     "name": "MELROSE RANGE",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 70,
-    "minRh": 18,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 66,
+    "minRh": 35,
+    "maxGust": 30,
+    "precip": 0.04,
     "issues": 0
    },
    {
@@ -3790,9 +3790,9 @@
     "name": "MILLS CANYON",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 65,
-    "minRh": 14,
-    "maxGust": 22,
+    "maxTemp": 54,
+    "minRh": 32,
+    "maxGust": 23,
     "precip": 0,
     "issues": 0
    },
@@ -3802,10 +3802,10 @@
     "name": "CANNON AFB/CLOVIS (CVS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 67.6,
-    "minRh": 17,
-    "maxGust": 24,
-    "precip": 0,
+    "maxTemp": 70,
+    "minRh": 32,
+    "maxGust": 39,
+    "precip": 0.23,
     "issues": 0
    },
    {
@@ -3814,10 +3814,10 @@
     "name": "Clayton (CAO)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 65,
-    "minRh": 16,
-    "maxGust": 28,
-    "precip": 0,
+    "maxTemp": 66,
+    "minRh": 24,
+    "maxGust": 32,
+    "precip": 0.03,
     "issues": 0
    },
    {
@@ -3826,9 +3826,9 @@
     "name": "Clovis Muni (CVN)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 67,
-    "minRh": 23,
-    "maxGust": 18,
+    "maxTemp": 68,
+    "minRh": 39,
+    "maxGust": 35,
     "precip": 0,
     "issues": 0
    },
@@ -3837,11 +3837,11 @@
     "id": "ASOS:SXU",
     "name": "Santa Rosa (SXU)",
     "network": "ASOS/AWOS",
-    "hours": 22,
-    "maxTemp": 66.2,
-    "minRh": 19,
-    "maxGust": 23,
-    "precip": 0,
+    "hours": 24,
+    "maxTemp": 51.8,
+    "minRh": 50,
+    "maxGust": 26,
+    "precip": 0.03,
     "issues": 0
    },
    {
@@ -3850,10 +3850,10 @@
     "name": "BATDRAW",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 75,
-    "minRh": 15,
-    "maxGust": 27,
-    "precip": 0,
+    "maxTemp": 66,
+    "minRh": 41,
+    "maxGust": 41,
+    "precip": 0.17,
     "issues": 0
    },
    {
@@ -3862,10 +3862,10 @@
     "name": "CAPROCK",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 69,
-    "minRh": 24,
-    "maxGust": 21,
-    "precip": 0,
+    "maxTemp": 72,
+    "minRh": 30,
+    "maxGust": 34,
+    "precip": 0.35,
     "issues": 0
    },
    {
@@ -3874,10 +3874,10 @@
     "name": "EIGHT MILE DRAW",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 60,
-    "minRh": 44,
-    "maxGust": 12,
-    "precip": 0,
+    "maxTemp": 61,
+    "minRh": 53,
+    "maxGust": 24,
+    "precip": 0.23,
     "issues": 0
    },
    {
@@ -3886,10 +3886,10 @@
     "name": "PADUCA",
     "network": "RAWS",
     "hours": 24,
-    "maxTemp": 77,
-    "minRh": 17,
-    "maxGust": 20,
-    "precip": 0,
+    "maxTemp": 79,
+    "minRh": 27,
+    "maxGust": 35,
+    "precip": 0.34,
     "issues": 0
    },
    {
@@ -3898,10 +3898,10 @@
     "name": "ARTESIA (ATS)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 59,
+    "maxTemp": 66.2,
     "minRh": 49,
-    "maxGust": 8,
-    "precip": 0,
+    "maxGust": 38,
+    "precip": 0.2,
     "issues": 0
    },
    {
@@ -3909,11 +3909,11 @@
     "id": "ASOS:CNM",
     "name": "CARLSBAD/CAVERN CTY (CNM)",
     "network": "ASOS/AWOS",
-    "hours": 24,
-    "maxTemp": 69,
-    "minRh": 34,
-    "maxGust": 15,
-    "precip": 0,
+    "hours": 18,
+    "maxTemp": 70,
+    "minRh": 38,
+    "maxGust": 39,
+    "precip": 0.24,
     "issues": 0
    },
    {
@@ -3921,12 +3921,12 @@
     "id": "ASOS:HOB",
     "name": "HOBBS/LEA CO. (HOB)",
     "network": "ASOS/AWOS",
-    "hours": 23,
-    "maxTemp": 71.6,
-    "minRh": 17,
-    "maxGust": 23,
-    "precip": 0,
-    "issues": 0
+    "hours": 24,
+    "maxTemp": 75.2,
+    "minRh": 29,
+    "maxGust": 37,
+    "precip": 0.41,
+    "issues": 1
    },
    {
     "psa": "SW-14N",
@@ -3934,164 +3934,307 @@
     "name": "ROSWELL/INDUSTRIAL (ROW)",
     "network": "ASOS/AWOS",
     "hours": 24,
-    "maxTemp": 56,
-    "minRh": 52,
-    "maxGust": 7,
-    "precip": 0,
+    "maxTemp": 59,
+    "minRh": 53,
+    "maxGust": 16,
+    "precip": 0.26,
     "issues": 0
    }
   ],
   "checks": [
    {
     "psa": "SW-02",
-    "id": "ASOS:LUF",
-    "name": "LUKE AFB/PHOENIX (LUF)",
-    "network": "ASOS/AWOS",
+    "id": 20508,
+    "name": "HUMBUG CREEK",
+    "network": "RAWS",
+    "field": "RH",
+    "value": 100,
+    "reason": "stuck at the same value for 24 hours",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-02",
+    "id": 20508,
+    "name": "HUMBUG CREEK",
+    "network": "RAWS",
     "field": "gust",
-    "value": 45,
-    "reason": "far above the sustained wind (3 mph), but backed up: 62 mph gust the hour before",
-    "hour": "06:00",
+    "value": 80,
+    "reason": "over 75 mph, but backed up: also gusty nearby: 62 mph at MOSS BASIN",
+    "hour": "07:48",
     "action": "kept – wind event"
    },
    {
-    "psa": "SW-11",
-    "id": 291408,
-    "name": "SANDIA LAB",
+    "psa": "SW-05",
+    "id": 20221,
+    "name": "PROMONTORY",
     "network": "RAWS",
-    "field": "hourly rain",
-    "value": 8.81,
-    "reason": "outside 0–2",
-    "hour": "07:53",
+    "field": "RH",
+    "value": 100,
+    "reason": "stuck at the same value for 20 hours",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21005,
+    "name": "COLUMBINE",
+    "network": "RAWS",
+    "field": "RH",
+    "value": 100,
+    "reason": "stuck at the same value for 24 hours",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21005,
+    "name": "COLUMBINE",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 35,
+    "reason": "far above the sustained wind (0 mph), but backed up: rain at the same time",
+    "hour": "13:02",
+    "action": "kept – wind event"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21302,
+    "name": "HOPKINS",
+    "network": "RAWS",
+    "field": "RH",
+    "value": 100,
+    "reason": "stuck at the same value for 24 hours",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21302,
+    "name": "HOPKINS",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 83,
+    "reason": "over 75 mph, but backed up: also gusty nearby: 55 mph at GUTHRIE",
+    "hour": "09:19",
+    "action": "kept – wind event"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21302,
+    "name": "HOPKINS",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 102,
+    "reason": "over 75 mph, but backed up: also gusty nearby: 60 mph at FORT HUACHUCA/LIBBY (FHU)",
+    "hour": "12:19",
+    "action": "kept – wind event"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21007,
+    "name": "MULESHOE RANCH",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 47,
+    "reason": "far above the sustained wind (4 mph), but backed up: rain at the same time",
+    "hour": "13:03",
+    "action": "kept – wind event"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21207,
+    "name": "RINCON",
+    "network": "RAWS",
+    "field": "min RH",
+    "value": 94,
+    "reason": "45 away from the other stations' median (49)",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-06S",
+    "id": 21208,
+    "name": "SCOUT CAMP",
+    "network": "RAWS",
+    "field": "RH",
+    "value": 100,
+    "reason": "stuck at the same value for 24 hours",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-09",
+    "id": 292103,
+    "name": "BOSQUE",
+    "network": "RAWS",
+    "field": "min RH",
+    "value": 85,
+    "reason": "38 away from the other stations' median (47)",
+    "hour": "",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-12",
+    "id": 417103,
+    "name": "THE BOWL",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 133,
+    "reason": "outside 0–130",
+    "hour": "00:38",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-12",
+    "id": 417103,
+    "name": "THE BOWL",
+    "network": "RAWS",
+    "field": "gust",
+    "value": 104,
+    "reason": "over 75 mph; no station nearby gusted 52+ mph",
+    "hour": "17:38",
+    "action": "dropped"
+   },
+   {
+    "psa": "SW-14N",
+    "id": "ASOS:HOB",
+    "name": "HOBBS/LEA CO. (HOB)",
+    "network": "ASOS/AWOS",
+    "field": "wind",
+    "value": 75,
+    "reason": "spike: 18 the hour before, 15 the hour after",
+    "hour": "00:00",
     "action": "dropped"
    }
   ],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-02T21:52"
+  "fetchedAt": "2026-12-03T09:28"
  },
  "femsNfdr": {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
   "fuelModel": "Y",
   "byPsa": {
    "SW-01": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 27.1,
-    "bi": 22.2,
-    "ercMax": 27.9,
-    "biMax": 23.3
+    "erc": 14.7,
+    "bi": 2.7,
+    "ercMax": 17.9,
+    "biMax": 7.6
    },
    "SW-02": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 34,
-    "bi": 32.2,
-    "ercMax": 34.5,
-    "biMax": 34
+    "erc": 14.6,
+    "bi": 0,
+    "ercMax": 18.5,
+    "biMax": 2.6
    },
    "SW-03": {
     "stations": 1,
     "stationsListed": 1,
-    "erc": 36.6,
-    "bi": 35.9,
-    "ercMax": 37.1,
-    "biMax": 39.1
+    "erc": 22.1,
+    "bi": 13.3,
+    "ercMax": 28.2,
+    "biMax": 20.6
    },
    "SW-04": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 28.3,
-    "bi": 18.5,
-    "ercMax": 29.7,
-    "biMax": 20.1
+    "erc": 15.2,
+    "bi": 0,
+    "ercMax": 27.8,
+    "biMax": 17.7
    },
    "SW-05": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 29.2,
-    "bi": 26.4,
-    "ercMax": 30.4,
-    "biMax": 26.9
+    "erc": 11,
+    "bi": 0,
+    "ercMax": 20.1,
+    "biMax": 5.8
    },
    "SW-06N": {
     "stations": 2,
     "stationsListed": 2,
-    "erc": 30.1,
-    "bi": 21.2,
-    "ercMax": 33,
-    "biMax": 25.4
+    "erc": 12.8,
+    "bi": 0,
+    "ercMax": 26.9,
+    "biMax": 19.9
    },
    "SW-06S": {
     "stations": 4,
     "stationsListed": 4,
-    "erc": 36.1,
-    "bi": 25.6,
-    "ercMax": 36.9,
-    "biMax": 31.3
+    "erc": 22.7,
+    "bi": 14.9,
+    "ercMax": 30.6,
+    "biMax": 22.6
    },
    "SW-07": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 30.2,
-    "bi": 18.8,
-    "ercMax": 31.2,
-    "biMax": 20.6
+    "erc": 18.6,
+    "bi": 2.7,
+    "ercMax": 29.2,
+    "biMax": 17.9
    },
    "SW-08": {
     "stations": 4,
     "stationsListed": 4,
-    "erc": 32.3,
-    "bi": 25.1,
-    "ercMax": 33.5,
-    "biMax": 26.9
+    "erc": 15,
+    "bi": 0,
+    "ercMax": 26.9,
+    "biMax": 17.3
    },
    "SW-09": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 33.8,
-    "bi": 17.4,
-    "ercMax": 35.9,
-    "biMax": 29.5
+    "erc": 15.4,
+    "bi": 0,
+    "ercMax": 32.6,
+    "biMax": 24.4
    },
    "SW-10": {
     "stations": 2,
     "stationsListed": 2,
-    "erc": 24.8,
-    "bi": 20.6,
-    "ercMax": 25.7,
-    "biMax": 20.8
+    "erc": 15.4,
+    "bi": 0,
+    "ercMax": 23.8,
+    "biMax": 16.5
    },
    "SW-11": {
     "stations": 2,
     "stationsListed": 2,
-    "erc": 31.1,
-    "bi": 25.3,
-    "ercMax": 31.8,
-    "biMax": 25.7
+    "erc": 15.5,
+    "bi": 0,
+    "ercMax": 29.2,
+    "biMax": 21.4
    },
    "SW-12": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 35.5,
-    "bi": 28.9,
-    "ercMax": 36.3,
-    "biMax": 32.3
+    "erc": 19.5,
+    "bi": 0,
+    "ercMax": 32.9,
+    "biMax": 24.2
    },
    "SW-13": {
     "stations": 2,
     "stationsListed": 2,
-    "erc": 25.5,
-    "bi": 16,
-    "ercMax": 27.1,
-    "biMax": 18.4
+    "erc": 25.2,
+    "bi": 20.5,
+    "ercMax": 26,
+    "biMax": 21.7
    },
    "SW-14N": {
     "stations": 3,
     "stationsListed": 3,
-    "erc": 30.7,
-    "bi": 22.7,
-    "ercMax": 32,
-    "biMax": 25.6
+    "erc": 28.6,
+    "bi": 26.3,
+    "ercMax": 30.5,
+    "biMax": 26.8
    }
   },
   "stations": [
@@ -4100,508 +4243,508 @@
     "id": 20207,
     "name": "Tusayan",
     "hour": "13:00",
-    "erc": 27.7,
-    "bi": 18.9,
-    "ercMax": 28.8,
-    "biMax": 19.7
+    "erc": 12.9,
+    "bi": 0,
+    "ercMax": 18.3,
+    "biMax": 7.7
    },
    {
     "psa": "SW-01",
     "id": 20212,
     "name": "Drypark",
     "hour": "13:00",
-    "erc": 23.1,
-    "bi": 19.1,
-    "ercMax": 23.5,
-    "biMax": 19.1
+    "erc": 16.3,
+    "bi": 8,
+    "ercMax": 16.3,
+    "biMax": 8.2
    },
    {
     "psa": "SW-01",
     "id": 20213,
     "name": "Frazier Well",
     "hour": "13:00",
-    "erc": 30.5,
-    "bi": 28.6,
-    "ercMax": 31.3,
-    "biMax": 31
+    "erc": 14.8,
+    "bi": 0,
+    "ercMax": 19.2,
+    "biMax": 7
    },
    {
     "psa": "SW-02",
     "id": 20115,
     "name": "Moss Basin",
     "hour": "13:00",
-    "erc": 30.8,
-    "bi": 24.9,
-    "ercMax": 31,
-    "biMax": 30.2
+    "erc": 12.5,
+    "bi": 0,
+    "ercMax": 16.1,
+    "biMax": 0
    },
    {
     "psa": "SW-02",
     "id": 20501,
     "name": "Iron Springs",
     "hour": "13:00",
-    "erc": 31.8,
-    "bi": 35.8,
-    "ercMax": 31.8,
-    "biMax": 35.8
+    "erc": 15.1,
+    "bi": 0,
+    "ercMax": 17.2,
+    "biMax": 7.8
    },
    {
     "psa": "SW-02",
     "id": 20509,
     "name": "Stanton",
     "hour": "13:00",
-    "erc": 39.3,
-    "bi": 36,
-    "ercMax": 40.7,
-    "biMax": 36
+    "erc": 16.1,
+    "bi": 0,
+    "ercMax": 22.1,
+    "biMax": 0
    },
    {
     "psa": "SW-03",
     "id": 45801,
     "name": "Senator Wash",
     "hour": "13:00",
-    "erc": 36.6,
-    "bi": 35.9,
-    "ercMax": 37.1,
-    "biMax": 39.1
+    "erc": 22.1,
+    "bi": 13.3,
+    "ercMax": 28.2,
+    "biMax": 20.6
    },
    {
     "psa": "SW-04",
     "id": 20402,
     "name": "Piney Hill",
     "hour": "13:00",
-    "erc": 33.2,
-    "bi": 20,
-    "ercMax": 34.6,
-    "biMax": 22.3
+    "erc": 19.2,
+    "bi": 0,
+    "ercMax": 32.4,
+    "biMax": 18.8
    },
    {
     "psa": "SW-04",
     "id": 290101,
     "name": "Washington Pass",
     "hour": "13:00",
-    "erc": 27,
-    "bi": 17.5,
-    "ercMax": 28.3,
-    "biMax": 18.2
+    "erc": 15.1,
+    "bi": 0,
+    "ercMax": 26.1,
+    "biMax": 14.9
    },
    {
     "psa": "SW-04",
     "id": 290102,
     "name": "Albino Canyon",
     "hour": "13:00",
-    "erc": 24.7,
-    "bi": 18.1,
-    "ercMax": 26.1,
-    "biMax": 19.9
+    "erc": 11.4,
+    "bi": 0,
+    "ercMax": 24.8,
+    "biMax": 19.5
    },
    {
     "psa": "SW-05",
     "id": 20209,
     "name": "Flagstaff",
-    "hour": "13:00",
-    "erc": 27.1,
-    "bi": 28.4,
-    "ercMax": 28,
-    "biMax": 28.4
+    "hour": "14:00",
+    "erc": 10.8,
+    "bi": 0,
+    "ercMax": 13.1,
+    "biMax": 0
    },
    {
     "psa": "SW-05",
     "id": 20301,
     "name": "Heber",
     "hour": "13:00",
-    "erc": 30.1,
-    "bi": 29.7,
-    "ercMax": 31.3,
-    "biMax": 29.7
+    "erc": 10.3,
+    "bi": 0,
+    "ercMax": 18.3,
+    "biMax": 0
    },
    {
     "psa": "SW-05",
     "id": 20303,
     "name": "Lakeside",
     "hour": "13:00",
-    "erc": 30.5,
-    "bi": 21.2,
-    "ercMax": 31.8,
-    "biMax": 22.5
+    "erc": 11.9,
+    "bi": 0,
+    "ercMax": 28.9,
+    "biMax": 17.4
    },
    {
     "psa": "SW-06N",
     "id": 20601,
     "name": "Globe",
     "hour": "13:00",
-    "erc": 35.6,
-    "bi": 23,
-    "ercMax": 37.3,
-    "biMax": 26.9
+    "erc": 14.3,
+    "bi": 0,
+    "ercMax": 30.8,
+    "biMax": 25.6
    },
    {
     "psa": "SW-06N",
     "id": 20606,
     "name": "Tonto Basin",
     "hour": "13:00",
-    "erc": 24.5,
-    "bi": 19.5,
-    "ercMax": 28.6,
-    "biMax": 23.8
+    "erc": 11.3,
+    "bi": 0,
+    "ercMax": 22.9,
+    "biMax": 14.2
    },
    {
     "psa": "SW-06S",
     "id": 21005,
     "name": "Columbine",
     "hour": "13:00",
-    "erc": 30,
-    "bi": 20.1,
-    "ercMax": 30.1,
-    "biMax": 27
+    "erc": 14.3,
+    "bi": 0,
+    "ercMax": 19.3,
+    "biMax": 0
    },
    {
     "psa": "SW-06S",
     "id": 21007,
     "name": "Mule Shoe",
     "hour": "13:00",
-    "erc": 38.7,
-    "bi": 22.5,
-    "ercMax": 40.5,
-    "biMax": 30.7
+    "erc": 23.6,
+    "bi": 15.3,
+    "ercMax": 34.8,
+    "biMax": 31.4
    },
    {
     "psa": "SW-06S",
     "id": 21202,
     "name": "Saguaro",
     "hour": "13:00",
-    "erc": 41.5,
-    "bi": 23.6,
-    "ercMax": 42.5,
-    "biMax": 29.9
+    "erc": 28.1,
+    "bi": 19.7,
+    "ercMax": 38.4,
+    "biMax": 27.6
    },
    {
     "psa": "SW-06S",
     "id": 21206,
     "name": "Sasabe",
     "hour": "13:00",
-    "erc": 34.1,
-    "bi": 36.2,
-    "ercMax": 34.3,
-    "biMax": 37.5
+    "erc": 24.7,
+    "bi": 24.7,
+    "ercMax": 29.8,
+    "biMax": 31.6
    },
    {
     "psa": "SW-07",
     "id": 290702,
     "name": "Jemez",
     "hour": "13:00",
-    "erc": 28.2,
-    "bi": 16.6,
-    "ercMax": 28.9,
-    "biMax": 17.1
+    "erc": 15.8,
+    "bi": 0,
+    "ercMax": 26.3,
+    "biMax": 14.8
    },
    {
     "psa": "SW-07",
     "id": 290801,
     "name": "Tower",
     "hour": "13:00",
-    "erc": 31.5,
-    "bi": 21.9,
-    "ercMax": 32.8,
-    "biMax": 23.5
+    "erc": 18.2,
+    "bi": 0,
+    "ercMax": 31.5,
+    "biMax": 19.3
    },
    {
     "psa": "SW-07",
     "id": 291302,
     "name": "Grants",
     "hour": "13:00",
-    "erc": 30.9,
-    "bi": 17.9,
-    "ercMax": 31.8,
-    "biMax": 21.1
+    "erc": 22,
+    "bi": 8,
+    "ercMax": 30,
+    "biMax": 19.6
    },
    {
     "psa": "SW-08",
     "id": 20401,
     "name": "Alpine",
     "hour": "13:00",
-    "erc": 31.9,
-    "bi": 23.1,
-    "ercMax": 32.8,
-    "biMax": 24.5
+    "erc": 12.4,
+    "bi": 0,
+    "ercMax": 19.6,
+    "biMax": 9.4
    },
    {
     "psa": "SW-08",
     "id": 292001,
     "name": "Beaverhead",
     "hour": "13:00",
-    "erc": 30.9,
-    "bi": 22.5,
-    "ercMax": 33.1,
-    "biMax": 25
+    "erc": 16.2,
+    "bi": 0,
+    "ercMax": 26.2,
+    "biMax": 12.9
    },
    {
     "psa": "SW-08",
     "id": 292008,
     "name": "Slaughter Mesa",
     "hour": "13:00",
-    "erc": 32.2,
-    "bi": 23.3,
-    "ercMax": 33.1,
-    "biMax": 25.2
+    "erc": 15.9,
+    "bi": 0,
+    "ercMax": 30.6,
+    "biMax": 24.2
    },
    {
     "psa": "SW-08",
     "id": 292009,
     "name": "Pelona Mtn",
     "hour": "13:00",
-    "erc": 34.2,
-    "bi": 31.6,
-    "ercMax": 35.2,
-    "biMax": 32.9
+    "erc": 15.6,
+    "bi": 0,
+    "ercMax": 31.3,
+    "biMax": 22.7
    },
    {
     "psa": "SW-09",
     "id": 292103,
     "name": "Bosque",
     "hour": "13:00",
-    "erc": 27,
-    "bi": 15.2,
-    "ercMax": 30.2,
-    "biMax": 22.6
+    "erc": 12.5,
+    "bi": 0,
+    "ercMax": 22.5,
+    "biMax": 8.7
    },
    {
     "psa": "SW-09",
     "id": 292702,
     "name": "Hatchett",
     "hour": "13:00",
-    "erc": 34.3,
-    "bi": 17.5,
-    "ercMax": 36.1,
-    "biMax": 29.3
+    "erc": 14.1,
+    "bi": 0,
+    "ercMax": 34.2,
+    "biMax": 24.6
    },
    {
     "psa": "SW-09",
     "id": 292903,
     "name": "Dripping Springs",
     "hour": "13:00",
-    "erc": 40.1,
-    "bi": 19.5,
-    "ercMax": 41.5,
-    "biMax": 36.7
+    "erc": 19.5,
+    "bi": 0,
+    "ercMax": 41.2,
+    "biMax": 39.8
    },
    {
     "psa": "SW-10",
     "id": 290210,
     "name": "Truchas",
     "hour": "13:00",
-    "erc": 21.1,
-    "bi": 15.9,
-    "ercMax": 22.6,
-    "biMax": 16.4
+    "erc": 11.8,
+    "bi": 0,
+    "ercMax": 20.4,
+    "biMax": 15.5
    },
    {
     "psa": "SW-10",
     "id": 291202,
     "name": "Pecos",
     "hour": "13:00",
-    "erc": 28.4,
-    "bi": 25.2,
-    "ercMax": 28.8,
-    "biMax": 25.2
+    "erc": 19,
+    "bi": 0,
+    "ercMax": 27.1,
+    "biMax": 17.6
    },
    {
     "psa": "SW-11",
     "id": 292102,
     "name": "Chupadera",
     "hour": "13:00",
-    "erc": 31.4,
-    "bi": 27.2,
-    "ercMax": 32,
-    "biMax": 27.5
+    "erc": 15.4,
+    "bi": 0,
+    "ercMax": 28.5,
+    "biMax": 23.9
    },
    {
     "psa": "SW-11",
     "id": 291501,
     "name": "Mountainair",
     "hour": "13:00",
-    "erc": 30.8,
-    "bi": 23.4,
-    "ercMax": 31.6,
-    "biMax": 23.9
+    "erc": 15.6,
+    "bi": 0,
+    "ercMax": 29.8,
+    "biMax": 18.9
    },
    {
     "psa": "SW-12",
     "id": 292203,
     "name": "Smokey Bear",
     "hour": "13:00",
-    "erc": 35.6,
-    "bi": 30.4,
-    "ercMax": 36.1,
-    "biMax": 39.4
+    "erc": 19.8,
+    "bi": 0,
+    "ercMax": 33.4,
+    "biMax": 26
    },
    {
     "psa": "SW-12",
     "id": 293002,
     "name": "Mayhill",
     "hour": "13:00",
-    "erc": 36.5,
-    "bi": 24.2,
-    "ercMax": 37.9,
-    "biMax": 25.2
+    "erc": 21.3,
+    "bi": 0,
+    "ercMax": 33.6,
+    "biMax": 22.7
    },
    {
     "psa": "SW-12",
     "id": 293003,
     "name": "Mescal",
     "hour": "13:00",
-    "erc": 34.3,
-    "bi": 32.3,
-    "ercMax": 34.7,
-    "biMax": 32.3
+    "erc": 17.4,
+    "bi": 0,
+    "ercMax": 31.6,
+    "biMax": 23.8
    },
    {
     "psa": "SW-13",
     "id": 292301,
     "name": "Eight Mile Draw",
     "hour": "13:00",
-    "erc": 24.7,
-    "bi": 15.4,
-    "ercMax": 26.5,
-    "biMax": 16.8
+    "erc": 25.3,
+    "bi": 20.8,
+    "ercMax": 25.3,
+    "biMax": 21.1
    },
    {
     "psa": "SW-13",
     "id": 418701,
     "name": "Cedar",
     "hour": "13:00",
-    "erc": 26.2,
-    "bi": 16.5,
-    "ercMax": 27.7,
-    "biMax": 20.1
+    "erc": 25,
+    "bi": 20.2,
+    "ercMax": 26.7,
+    "biMax": 22.2
    },
    {
     "psa": "SW-14N",
     "id": 292301,
     "name": "Eight Mile Draw",
     "hour": "13:00",
-    "erc": 24.7,
-    "bi": 15.4,
-    "ercMax": 26.5,
-    "biMax": 16.8
+    "erc": 25.3,
+    "bi": 20.8,
+    "ercMax": 25.3,
+    "biMax": 21.1
    },
    {
     "psa": "SW-14N",
     "id": 293101,
     "name": "Batdraw",
     "hour": "13:00",
-    "erc": 36.2,
-    "bi": 31.9,
-    "ercMax": 37.3,
-    "biMax": 32.3
+    "erc": 33.5,
+    "bi": 27.2,
+    "ercMax": 35.9,
+    "biMax": 27.2
    },
    {
     "psa": "SW-14N",
     "id": 293104,
     "name": "Caprock",
     "hour": "13:00",
-    "erc": 31.1,
-    "bi": 20.7,
-    "ercMax": 32.1,
-    "biMax": 27.8
+    "erc": 27.1,
+    "bi": 30.9,
+    "ercMax": 30.3,
+    "biMax": 32.1
    },
    {
     "psa": "Other",
     "id": 20211,
     "name": "Bright Angel",
     "hour": "13:00",
-    "erc": 30.6,
-    "bi": 23.8,
-    "ercMax": 31.7,
-    "biMax": 24.8
+    "erc": 14.8,
+    "bi": 0,
+    "ercMax": 21.3,
+    "biMax": 2.6
    },
    {
     "psa": "Other",
     "id": 20603,
     "name": "Pleasant Valley",
     "hour": "13:00",
-    "erc": 31,
-    "bi": 22,
-    "ercMax": 32.8,
-    "biMax": 22.7
+    "erc": 10.6,
+    "bi": 0,
+    "ercMax": 17.2,
+    "biMax": 0
    },
    {
     "psa": "Other",
     "id": 20116,
     "name": "Union Pass",
     "hour": "13:00",
-    "erc": 35.6,
-    "bi": 28.7,
-    "ercMax": 36.5,
-    "biMax": 30.3
+    "erc": 23.8,
+    "bi": 14.3,
+    "ercMax": 24.4,
+    "biMax": 14.3
    },
    {
     "psa": "Other",
     "id": 21207,
     "name": "Rincon",
     "hour": "13:00",
-    "erc": 32.4,
-    "bi": 17.9,
-    "ercMax": 33.1,
-    "biMax": 19.9
+    "erc": 13.5,
+    "bi": 0,
+    "ercMax": 23.4,
+    "biMax": 12.2
    }
   ],
   "source": "FEMS NFDRS observations (auto)",
-  "fetchedAt": "2026-12-02T21:52"
+  "fetchedAt": "2026-12-03T09:28"
  },
  "health": {
-  "run": "2026-12-02T21:52",
+  "run": "2026-12-03T09:27",
   "trigger": "schedule",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:27",
     "secs": 1
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
-    "secs": 1
+    "at": "2026-12-03T09:27",
+    "secs": 0
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:27",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:27",
     "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:27",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-02T21:52",
-    "secs": 22
+    "at": "2026-12-03T09:28",
+    "secs": 23
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
-    "secs": 0
+    "at": "2026-12-03T09:28",
+    "secs": 1
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:28",
     "secs": 0
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
+    "at": "2026-12-03T09:28",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-02T21:52",
-    "secs": 1
+    "at": "2026-12-03T09:28",
+    "secs": 0
    },
    "Filling in ERC/BI since 2026-01-01": {
     "ok": true,
@@ -4618,7 +4761,7 @@
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-02T21:53"
+   "checked": "2026-12-03T09:28"
   },
   "backfillGaveUp": {
    "ercy": [],
@@ -4631,7 +4774,7 @@
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-02T21:53",
+  "issued": "2026-12-03T09:28",
   "criteria": {
    "label": "2026-11-19c",
    "fingerprint": "89e2f9fe"
@@ -4639,28 +4782,28 @@
   "days": [
    {
     "lead": 0,
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "outlookDay": 1,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
-    "score": 0.0625,
+    "score": 0,
     "held": false,
     "ratings": {
      "fire": "Minimum",
      "imt": "Low",
      "crews": "Minimum",
      "outlook": "Minimum",
-     "danger": "Low"
+     "danger": "Minimum"
     },
     "outlookAvg": 15,
-    "dangerSource": "observed 2026-12-01",
+    "dangerSource": "observed 2026-12-02",
     "dayLevel": "Minimum"
    },
    {
     "lead": 1,
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "outlookDay": 2,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4677,9 +4820,9 @@
    },
    {
     "lead": 2,
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "outlookDay": 3,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4696,9 +4839,9 @@
    },
    {
     "lead": 3,
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "outlookDay": 4,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4715,9 +4858,9 @@
    },
    {
     "lead": 4,
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "outlookDay": 5,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4734,9 +4877,9 @@
    },
    {
     "lead": 5,
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "outlookDay": 6,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4753,9 +4896,9 @@
    },
    {
     "lead": 6,
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "outlookDay": 7,
-    "outlookIssued": "2026-12-02",
+    "outlookIssued": "2026-12-03",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4777,7 +4920,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-02T21:53"
+  "checked": "2026-12-03T09:28"
  },
  "criteriaChanges": [
   {
@@ -4961,11 +5104,11 @@
   }
  ],
  "forecastDanger": {
-  "2026-12-03": {
+  "2026-12-04": {
    "rows": {
     "SW-01": {
-     "ercVal": 16.7,
-     "biVal": 9.7,
+     "ercVal": 17.7,
+     "biVal": 12.2,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -4974,6 +5117,24 @@
     },
     "SW-02": {
      "ercVal": 20.3,
+     "biVal": 16.2,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-03": {
+     "ercVal": 25,
+     "biVal": 18.5,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 1,
+     "stationsListed": 1,
+     "missing": []
+    },
+    "SW-04": {
+     "ercVal": 20,
      "biVal": 14.6,
      "ercPct": 45,
      "biPct": 45,
@@ -4981,27 +5142,9 @@
      "stationsListed": 3,
      "missing": []
     },
-    "SW-03": {
-     "ercVal": 31,
-     "biVal": 18.2,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 1,
-     "stationsListed": 1,
-     "missing": []
-    },
-    "SW-04": {
-     "ercVal": 19.3,
-     "biVal": 13.5,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
     "SW-05": {
-     "ercVal": 14.7,
-     "biVal": 8.2,
+     "ercVal": 14,
+     "biVal": 10,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5009,8 +5152,8 @@
      "missing": []
     },
     "SW-06N": {
-     "ercVal": 17,
-     "biVal": 11.5,
+     "ercVal": 16,
+     "biVal": 12,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5018,8 +5161,8 @@
      "missing": []
     },
     "SW-06S": {
-     "ercVal": 18.3,
-     "biVal": 10.3,
+     "ercVal": 20.8,
+     "biVal": 12.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5027,35 +5170,35 @@
      "missing": []
     },
     "SW-07": {
+     "ercVal": 24,
+     "biVal": 17.1,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-08": {
+     "ercVal": 23.5,
+     "biVal": 18.4,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 4,
+     "stationsListed": 4,
+     "missing": []
+    },
+    "SW-09": {
+     "ercVal": 26,
+     "biVal": 17.8,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-10": {
      "ercVal": 17,
-     "biVal": 9.2,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-08": {
-     "ercVal": 17.3,
-     "biVal": 8.3,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 4,
-     "stationsListed": 4,
-     "missing": []
-    },
-    "SW-09": {
-     "ercVal": 23.3,
-     "biVal": 19.1,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-10": {
-     "ercVal": 13.5,
-     "biVal": 7.8,
+     "biVal": 11.1,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5063,8 +5206,8 @@
      "missing": []
     },
     "SW-11": {
-     "ercVal": 21,
-     "biVal": 17.6,
+     "ercVal": 24,
+     "biVal": 19.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5072,8 +5215,8 @@
      "missing": []
     },
     "SW-12": {
-     "ercVal": 24.7,
-     "biVal": 19.7,
+     "ercVal": 28.7,
+     "biVal": 22.5,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5081,8 +5224,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 20.5,
-     "biVal": 22.8,
+     "ercVal": 23,
+     "biVal": 16.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5090,149 +5233,8 @@
      "missing": []
     },
     "SW-14N": {
-     "ercVal": 24.3,
-     "biVal": 26.7,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    }
-   },
-   "source": "FEMS forecast ERC/BI",
-   "stations": 40
-  },
-  "2026-12-04": {
-   "rows": {
-    "SW-01": {
-     "ercVal": 13,
-     "biVal": 8.8,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-02": {
-     "ercVal": 16,
-     "biVal": 13.6,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-03": {
-     "ercVal": 27,
-     "biVal": 19.7,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 1,
-     "stationsListed": 1,
-     "missing": []
-    },
-    "SW-04": {
-     "ercVal": 17.7,
-     "biVal": 7.9,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-05": {
-     "ercVal": 12.7,
-     "biVal": 6.3,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-06N": {
-     "ercVal": 13.5,
-     "biVal": 11.8,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 2,
-     "stationsListed": 2,
-     "missing": []
-    },
-    "SW-06S": {
-     "ercVal": 16.5,
-     "biVal": 11.9,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 4,
-     "stationsListed": 4,
-     "missing": []
-    },
-    "SW-07": {
-     "ercVal": 16,
-     "biVal": 4.7,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-08": {
-     "ercVal": 17.3,
-     "biVal": 8.9,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 4,
-     "stationsListed": 4,
-     "missing": []
-    },
-    "SW-09": {
-     "ercVal": 22.3,
-     "biVal": 15.1,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-10": {
-     "ercVal": 14.5,
-     "biVal": 8,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 2,
-     "stationsListed": 2,
-     "missing": []
-    },
-    "SW-11": {
-     "ercVal": 20.5,
-     "biVal": 16,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 2,
-     "stationsListed": 2,
-     "missing": []
-    },
-    "SW-12": {
-     "ercVal": 27,
-     "biVal": 18.7,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-13": {
-     "ercVal": 20.5,
-     "biVal": 14.4,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 2,
-     "stationsListed": 2,
-     "missing": []
-    },
-    "SW-14N": {
-     "ercVal": 24.3,
-     "biVal": 17.4,
+     "ercVal": 25,
+     "biVal": 19.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5246,8 +5248,8 @@
   "2026-12-05": {
    "rows": {
     "SW-01": {
-     "ercVal": 10.7,
-     "biVal": 0,
+     "ercVal": 18.7,
+     "biVal": 11.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5255,8 +5257,8 @@
      "missing": []
     },
     "SW-02": {
-     "ercVal": 20,
-     "biVal": 15.7,
+     "ercVal": 23.7,
+     "biVal": 19.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5265,7 +5267,7 @@
     },
     "SW-03": {
      "ercVal": 27,
-     "biVal": 17.5,
+     "biVal": 21.2,
      "ercPct": 45,
      "biPct": 45,
      "stations": 1,
@@ -5273,16 +5275,7 @@
      "missing": []
     },
     "SW-04": {
-     "ercVal": 13,
-     "biVal": 2,
-     "ercPct": 45,
-     "biPct": 45,
-     "stations": 3,
-     "stationsListed": 3,
-     "missing": []
-    },
-    "SW-05": {
-     "ercVal": 10,
+     "ercVal": 14.3,
      "biVal": 0,
      "ercPct": 45,
      "biPct": 45,
@@ -5290,9 +5283,18 @@
      "stationsListed": 3,
      "missing": []
     },
+    "SW-05": {
+     "ercVal": 13.3,
+     "biVal": 6.2,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
     "SW-06N": {
-     "ercVal": 15,
-     "biVal": 13.1,
+     "ercVal": 17.5,
+     "biVal": 15,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5300,8 +5302,8 @@
      "missing": []
     },
     "SW-06S": {
-     "ercVal": 16,
-     "biVal": 11.6,
+     "ercVal": 19.5,
+     "biVal": 13.2,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5309,8 +5311,8 @@
      "missing": []
     },
     "SW-07": {
-     "ercVal": 13.3,
-     "biVal": 3.4,
+     "ercVal": 18.3,
+     "biVal": 3.7,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5318,8 +5320,8 @@
      "missing": []
     },
     "SW-08": {
-     "ercVal": 16.5,
-     "biVal": 10.6,
+     "ercVal": 21.3,
+     "biVal": 13.2,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5327,8 +5329,8 @@
      "missing": []
     },
     "SW-09": {
-     "ercVal": 22.7,
-     "biVal": 21.5,
+     "ercVal": 25,
+     "biVal": 22.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5336,8 +5338,8 @@
      "missing": []
     },
     "SW-10": {
-     "ercVal": 13.5,
-     "biVal": 7.3,
+     "ercVal": 16,
+     "biVal": 10.1,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5345,8 +5347,8 @@
      "missing": []
     },
     "SW-11": {
-     "ercVal": 18.5,
-     "biVal": 18.3,
+     "ercVal": 20.5,
+     "biVal": 18,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5354,8 +5356,8 @@
      "missing": []
     },
     "SW-12": {
-     "ercVal": 24.3,
-     "biVal": 20.8,
+     "ercVal": 26.3,
+     "biVal": 23.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5363,8 +5365,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 19,
-     "biVal": 17.6,
+     "ercVal": 22,
+     "biVal": 18.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5372,8 +5374,8 @@
      "missing": []
     },
     "SW-14N": {
-     "ercVal": 23.7,
-     "biVal": 22.4,
+     "ercVal": 25.3,
+     "biVal": 23.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5387,8 +5389,8 @@
   "2026-12-06": {
    "rows": {
     "SW-01": {
-     "ercVal": 13,
-     "biVal": 7.5,
+     "ercVal": 19.3,
+     "biVal": 10.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5396,8 +5398,8 @@
      "missing": []
     },
     "SW-02": {
-     "ercVal": 21.7,
-     "biVal": 15.4,
+     "ercVal": 25,
+     "biVal": 17.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5406,7 +5408,7 @@
     },
     "SW-03": {
      "ercVal": 28,
-     "biVal": 18.9,
+     "biVal": 20.7,
      "ercPct": 45,
      "biPct": 45,
      "stations": 1,
@@ -5414,7 +5416,7 @@
      "missing": []
     },
     "SW-04": {
-     "ercVal": 10.3,
+     "ercVal": 12,
      "biVal": 0,
      "ercPct": 45,
      "biPct": 45,
@@ -5423,8 +5425,8 @@
      "missing": []
     },
     "SW-05": {
-     "ercVal": 10.7,
-     "biVal": 3.3,
+     "ercVal": 12.7,
+     "biVal": 4.5,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5432,8 +5434,8 @@
      "missing": []
     },
     "SW-06N": {
-     "ercVal": 17,
-     "biVal": 13.5,
+     "ercVal": 18.5,
+     "biVal": 13.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5441,8 +5443,8 @@
      "missing": []
     },
     "SW-06S": {
-     "ercVal": 17.8,
-     "biVal": 10.9,
+     "ercVal": 20.5,
+     "biVal": 12.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5450,7 +5452,7 @@
      "missing": []
     },
     "SW-07": {
-     "ercVal": 10.7,
+     "ercVal": 13,
      "biVal": 0,
      "ercPct": 45,
      "biPct": 45,
@@ -5459,8 +5461,8 @@
      "missing": []
     },
     "SW-08": {
-     "ercVal": 17.5,
-     "biVal": 8.2,
+     "ercVal": 20,
+     "biVal": 9.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5468,8 +5470,8 @@
      "missing": []
     },
     "SW-09": {
-     "ercVal": 24.7,
-     "biVal": 17,
+     "ercVal": 27,
+     "biVal": 17.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5477,8 +5479,8 @@
      "missing": []
     },
     "SW-10": {
-     "ercVal": 12,
-     "biVal": 5.8,
+     "ercVal": 17,
+     "biVal": 10.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5486,8 +5488,8 @@
      "missing": []
     },
     "SW-11": {
-     "ercVal": 21.5,
-     "biVal": 15.1,
+     "ercVal": 24,
+     "biVal": 16.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5495,8 +5497,8 @@
      "missing": []
     },
     "SW-12": {
-     "ercVal": 26.7,
-     "biVal": 17.8,
+     "ercVal": 24,
+     "biVal": 13.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5504,8 +5506,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 19,
-     "biVal": 22.3,
+     "ercVal": 21,
+     "biVal": 24.7,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5513,8 +5515,8 @@
      "missing": []
     },
     "SW-14N": {
-     "ercVal": 25.7,
-     "biVal": 24.4,
+     "ercVal": 26.7,
+     "biVal": 25.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5528,8 +5530,8 @@
   "2026-12-07": {
    "rows": {
     "SW-01": {
-     "ercVal": 15.7,
-     "biVal": 10.2,
+     "ercVal": 20,
+     "biVal": 12.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5537,8 +5539,8 @@
      "missing": []
     },
     "SW-02": {
-     "ercVal": 23.7,
-     "biVal": 16.9,
+     "ercVal": 26.7,
+     "biVal": 19,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5547,7 +5549,7 @@
     },
     "SW-03": {
      "ercVal": 29,
-     "biVal": 21.8,
+     "biVal": 21.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 1,
@@ -5555,8 +5557,8 @@
      "missing": []
     },
     "SW-04": {
-     "ercVal": 9.7,
-     "biVal": 0,
+     "ercVal": 13.7,
+     "biVal": 3.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5564,8 +5566,8 @@
      "missing": []
     },
     "SW-05": {
-     "ercVal": 11.7,
-     "biVal": 4.6,
+     "ercVal": 15.3,
+     "biVal": 8.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5573,8 +5575,8 @@
      "missing": []
     },
     "SW-06N": {
-     "ercVal": 19,
-     "biVal": 15.6,
+     "ercVal": 20.5,
+     "biVal": 17.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5582,8 +5584,8 @@
      "missing": []
     },
     "SW-06S": {
-     "ercVal": 21,
-     "biVal": 18.9,
+     "ercVal": 21.8,
+     "biVal": 15.1,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5591,8 +5593,8 @@
      "missing": []
     },
     "SW-07": {
-     "ercVal": 10,
-     "biVal": 0,
+     "ercVal": 15,
+     "biVal": 4.7,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5600,8 +5602,8 @@
      "missing": []
     },
     "SW-08": {
-     "ercVal": 19.8,
-     "biVal": 13.7,
+     "ercVal": 22,
+     "biVal": 13.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5609,8 +5611,8 @@
      "missing": []
     },
     "SW-09": {
-     "ercVal": 25.3,
-     "biVal": 17.9,
+     "ercVal": 28,
+     "biVal": 19.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5618,8 +5620,8 @@
      "missing": []
     },
     "SW-10": {
-     "ercVal": 14,
-     "biVal": 7.3,
+     "ercVal": 17.5,
+     "biVal": 8.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5627,8 +5629,8 @@
      "missing": []
     },
     "SW-11": {
-     "ercVal": 23,
-     "biVal": 15,
+     "ercVal": 25.5,
+     "biVal": 15.5,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5636,8 +5638,8 @@
      "missing": []
     },
     "SW-12": {
-     "ercVal": 27.7,
-     "biVal": 15.8,
+     "ercVal": 27,
+     "biVal": 15.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5645,8 +5647,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 20.5,
-     "biVal": 14,
+     "ercVal": 22.5,
+     "biVal": 14.5,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5654,7 +5656,7 @@
      "missing": []
     },
     "SW-14N": {
-     "ercVal": 25.3,
+     "ercVal": 26.3,
      "biVal": 16.7,
      "ercPct": 45,
      "biPct": 45,
@@ -5669,8 +5671,8 @@
   "2026-12-08": {
    "rows": {
     "SW-01": {
-     "ercVal": 16.3,
-     "biVal": 11.4,
+     "ercVal": 20.3,
+     "biVal": 13.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5678,8 +5680,8 @@
      "missing": []
     },
     "SW-02": {
-     "ercVal": 24.3,
-     "biVal": 20.4,
+     "ercVal": 27.3,
+     "biVal": 22.5,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5687,8 +5689,8 @@
      "missing": []
     },
     "SW-03": {
-     "ercVal": 30,
-     "biVal": 26.4,
+     "ercVal": 31,
+     "biVal": 26.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 1,
@@ -5696,8 +5698,8 @@
      "missing": []
     },
     "SW-04": {
-     "ercVal": 9,
-     "biVal": 0,
+     "ercVal": 17,
+     "biVal": 9.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5705,8 +5707,8 @@
      "missing": []
     },
     "SW-05": {
-     "ercVal": 11.3,
-     "biVal": 4.6,
+     "ercVal": 15.7,
+     "biVal": 10.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5714,8 +5716,8 @@
      "missing": []
     },
     "SW-06N": {
-     "ercVal": 19,
-     "biVal": 15,
+     "ercVal": 21,
+     "biVal": 16.6,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5723,8 +5725,8 @@
      "missing": []
     },
     "SW-06S": {
-     "ercVal": 21.8,
-     "biVal": 17,
+     "ercVal": 23.8,
+     "biVal": 19,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5732,7 +5734,148 @@
      "missing": []
     },
     "SW-07": {
-     "ercVal": 9,
+     "ercVal": 15.3,
+     "biVal": 5.1,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-08": {
+     "ercVal": 22.3,
+     "biVal": 13.7,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 4,
+     "stationsListed": 4,
+     "missing": []
+    },
+    "SW-09": {
+     "ercVal": 27.7,
+     "biVal": 18.9,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-10": {
+     "ercVal": 17,
+     "biVal": 8.3,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 2,
+     "stationsListed": 2,
+     "missing": []
+    },
+    "SW-11": {
+     "ercVal": 25,
+     "biVal": 15.4,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 2,
+     "stationsListed": 2,
+     "missing": []
+    },
+    "SW-12": {
+     "ercVal": 27.3,
+     "biVal": 15.5,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-13": {
+     "ercVal": 21.5,
+     "biVal": 14.6,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 2,
+     "stationsListed": 2,
+     "missing": []
+    },
+    "SW-14N": {
+     "ercVal": 24.7,
+     "biVal": 16.2,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    }
+   },
+   "source": "FEMS forecast ERC/BI",
+   "stations": 40
+  },
+  "2026-12-09": {
+   "rows": {
+    "SW-01": {
+     "ercVal": 21.3,
+     "biVal": 11.5,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-02": {
+     "ercVal": 29,
+     "biVal": 21.9,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-03": {
+     "ercVal": 33,
+     "biVal": 25.5,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 1,
+     "stationsListed": 1,
+     "missing": []
+    },
+    "SW-04": {
+     "ercVal": 18.7,
+     "biVal": 12.3,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-05": {
+     "ercVal": 12,
+     "biVal": 4.1,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 3,
+     "stationsListed": 3,
+     "missing": []
+    },
+    "SW-06N": {
+     "ercVal": 22,
+     "biVal": 15.1,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 2,
+     "stationsListed": 2,
+     "missing": []
+    },
+    "SW-06S": {
+     "ercVal": 24.8,
+     "biVal": 18.1,
+     "ercPct": 45,
+     "biPct": 45,
+     "stations": 4,
+     "stationsListed": 4,
+     "missing": []
+    },
+    "SW-07": {
+     "ercVal": 12,
      "biVal": 0,
      "ercPct": 45,
      "biPct": 45,
@@ -5742,7 +5885,7 @@
     },
     "SW-08": {
      "ercVal": 19.8,
-     "biVal": 12.8,
+     "biVal": 9.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 4,
@@ -5750,7 +5893,7 @@
      "missing": []
     },
     "SW-09": {
-     "ercVal": 25.3,
+     "ercVal": 27.7,
      "biVal": 17.1,
      "ercPct": 45,
      "biPct": 45,
@@ -5759,8 +5902,8 @@
      "missing": []
     },
     "SW-10": {
-     "ercVal": 14,
-     "biVal": 7.4,
+     "ercVal": 12,
+     "biVal": 0,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5768,8 +5911,8 @@
      "missing": []
     },
     "SW-11": {
-     "ercVal": 23,
-     "biVal": 15.2,
+     "ercVal": 25.5,
+     "biVal": 16.3,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5777,8 +5920,8 @@
      "missing": []
     },
     "SW-12": {
-     "ercVal": 26.7,
-     "biVal": 15.4,
+     "ercVal": 27.3,
+     "biVal": 17.8,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5786,8 +5929,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 19.5,
-     "biVal": 14,
+     "ercVal": 22,
+     "biVal": 16.2,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5795,8 +5938,8 @@
      "missing": []
     },
     "SW-14N": {
-     "ercVal": 24.3,
-     "biVal": 15.8,
+     "ercVal": 25.3,
+     "biVal": 18.1,
      "ercPct": 45,
      "biPct": 45,
      "stations": 3,
@@ -5810,10 +5953,10 @@
  },
  "actualPl": {
   "pl": 1,
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-02T21:52",
+  "checkedAt": "2026-12-03T09:28",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"

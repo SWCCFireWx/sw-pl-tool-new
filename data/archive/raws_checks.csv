@@ -2104,3 +2104,18 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-11-30,SW-12,RAWS,417103,THE BOWL,gust,02:38,136,outside 0–130,dropped
 2026-12-01,SW-02,ASOS/AWOS,ASOS:LUF,LUKE AFB/PHOENIX (LUF),gust,06:00,45,"far above the sustained wind (3 mph), but backed up: 62 mph gust the hour before",kept – wind event
 2026-12-01,SW-11,RAWS,291408,SANDIA LAB,hourly rain,07:53,8.81,outside 0–2,dropped
+2026-12-02,SW-02,RAWS,20508,HUMBUG CREEK,RH,,100,stuck at the same value for 24 hours,dropped
+2026-12-02,SW-02,RAWS,20508,HUMBUG CREEK,gust,07:48,80,"over 75 mph, but backed up: also gusty nearby: 62 mph at MOSS BASIN",kept – wind event
+2026-12-02,SW-05,RAWS,20221,PROMONTORY,RH,,100,stuck at the same value for 20 hours,dropped
+2026-12-02,SW-06S,RAWS,21005,COLUMBINE,RH,,100,stuck at the same value for 24 hours,dropped
+2026-12-02,SW-06S,RAWS,21005,COLUMBINE,gust,13:02,35,"far above the sustained wind (0 mph), but backed up: rain at the same time",kept – wind event
+2026-12-02,SW-06S,RAWS,21302,HOPKINS,RH,,100,stuck at the same value for 24 hours,dropped
+2026-12-02,SW-06S,RAWS,21302,HOPKINS,gust,09:19,83,"over 75 mph, but backed up: also gusty nearby: 55 mph at GUTHRIE",kept – wind event
+2026-12-02,SW-06S,RAWS,21302,HOPKINS,gust,12:19,102,"over 75 mph, but backed up: also gusty nearby: 60 mph at FORT HUACHUCA/LIBBY (FHU)",kept – wind event
+2026-12-02,SW-06S,RAWS,21007,MULESHOE RANCH,gust,13:03,47,"far above the sustained wind (4 mph), but backed up: rain at the same time",kept – wind event
+2026-12-02,SW-06S,RAWS,21207,RINCON,min RH,,94,45 away from the other stations' median (49),dropped
+2026-12-02,SW-06S,RAWS,21208,SCOUT CAMP,RH,,100,stuck at the same value for 24 hours,dropped
+2026-12-02,SW-09,RAWS,292103,BOSQUE,min RH,,85,38 away from the other stations' median (47),dropped
+2026-12-02,SW-12,RAWS,417103,THE BOWL,gust,00:38,133,outside 0–130,dropped
+2026-12-02,SW-12,RAWS,417103,THE BOWL,gust,17:38,104,over 75 mph; no station nearby gusted 52+ mph,dropped
+2026-12-02,SW-14N,ASOS/AWOS,ASOS:HOB,HOBBS/LEA CO. (HOB),wind,00:00,75,"spike: 18 the hour before, 15 the hour after",dropped
