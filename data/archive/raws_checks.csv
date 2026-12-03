@@ -2101,3 +2101,6 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,0,lower than the sustained wind (3 mph),dropped
 2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (3 mph),dropped
 2026-11-29,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (4 mph),dropped
+2026-11-30,SW-12,RAWS,417103,THE BOWL,gust,02:38,136,outside 0–130,dropped
+2026-12-01,SW-02,ASOS/AWOS,ASOS:LUF,LUKE AFB/PHOENIX (LUF),gust,06:00,45,"far above the sustained wind (3 mph), but backed up: 62 mph gust the hour before",kept – wind event
+2026-12-01,SW-11,RAWS,291408,SANDIA LAB,hourly rain,07:53,8.81,outside 0–2,dropped
