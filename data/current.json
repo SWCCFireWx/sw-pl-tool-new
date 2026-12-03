@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-03T14:00",
+  "asOf": "2026-12-03T15:43",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-03T14:00"
+  "source": "automated pull 2026-12-03T15:43"
  },
  "preset": "standard",
  "weights": {
@@ -18,10 +18,10 @@
   "rating": "Minimum",
   "complex": 0,
   "t3": 0,
-  "updated": "2026-12-03T14:00",
+  "updated": "2026-12-03T15:37",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:37",
   "source": "WFIGS active incidents (auto)",
   "incidents": [],
   "activeTotal": 1,
@@ -188,7 +188,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-03T14:00",
+ "imtsUpdated": "2026-12-03T15:37",
  "crews": [
   {
    "name": "Aravaipa",
@@ -452,7 +452,7 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-03T14:00",
+ "crewsUpdated": "2026-12-03T15:37",
  "outlook": {
   "startDate": "2026-12-03",
   "values": {
@@ -594,7 +594,7 @@
   },
   "updated": "2026-12-03",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:37",
   "missing": []
  },
  "danger": {
@@ -1067,17 +1067,17 @@
    }
   ],
   "source": "FEMS NFDR daily summary (auto)",
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:38",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:37",
   "lastUpdate": "0700 11/30/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:37",
   "lastUpdate": "11/12/2026 07:00",
   "ooaLastUpdate": "11/12/2026 07:00",
   "t2iaLastUpdate": "11/12/2026 07:00",
@@ -1211,7 +1211,7 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-03T14:00",
+  "fetchedAt": "2026-12-03T15:37",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
@@ -1240,10 +1240,10 @@
     "avgMaxTemp": 51.3,
     "avgMinRh": 78.1,
     "lowestRh": 56,
-    "maxGust": 80,
+    "maxGust": 62,
     "avgPrecip": 0.9,
     "wettingRain": 16,
-    "readingsDropped": 1,
+    "readingsDropped": 2,
     "windEvent": true,
     "windyStations": 10
    },
@@ -1315,10 +1315,10 @@
     "avgMaxTemp": 57.6,
     "avgMinRh": 50.2,
     "lowestRh": 37,
-    "maxGust": 102,
+    "maxGust": 60,
     "avgPrecip": 1.25,
     "wettingRain": 26,
-    "readingsDropped": 4,
+    "readingsDropped": 6,
     "windEvent": true,
     "windyStations": 17
    },
@@ -1584,7 +1584,7 @@
     "hours": 24,
     "maxTemp": 45,
     "minRh": "",
-    "maxGust": 80,
+    "maxGust": 45,
     "precip": 2.35,
     "issues": 2
    },
@@ -2556,7 +2556,7 @@
     "hours": 24,
     "maxTemp": 46,
     "minRh": "",
-    "maxGust": 102,
+    "maxGust": 53,
     "precip": 1.54,
     "issues": 3
    },
@@ -3960,9 +3960,9 @@
     "network": "RAWS",
     "field": "gust",
     "value": 80,
-    "reason": "over 75 mph, but backed up: also gusty nearby: 62 mph at MOSS BASIN",
+    "reason": "over 75 mph; no station nearby gusted 64+ mph",
     "hour": "07:48",
-    "action": "kept – wind event"
+    "action": "dropped"
    },
    {
     "psa": "SW-05",
@@ -4015,9 +4015,9 @@
     "network": "RAWS",
     "field": "gust",
     "value": 83,
-    "reason": "over 75 mph, but backed up: also gusty nearby: 55 mph at GUTHRIE",
+    "reason": "over 75 mph; no station nearby gusted 66+ mph",
     "hour": "09:19",
-    "action": "kept – wind event"
+    "action": "dropped"
    },
    {
     "psa": "SW-06S",
@@ -4026,9 +4026,9 @@
     "network": "RAWS",
     "field": "gust",
     "value": 102,
-    "reason": "over 75 mph, but backed up: also gusty nearby: 60 mph at FORT HUACHUCA/LIBBY (FHU)",
+    "reason": "over 75 mph; no station nearby gusted 77+ mph",
     "hour": "12:19",
-    "action": "kept – wind event"
+    "action": "dropped"
    },
    {
     "psa": "SW-06S",
@@ -4092,7 +4092,7 @@
     "network": "RAWS",
     "field": "gust",
     "value": 104,
-    "reason": "over 75 mph; no station nearby gusted 52+ mph",
+    "reason": "over 75 mph; no station nearby gusted 78+ mph",
     "hour": "17:38",
     "action": "dropped"
    },
@@ -4110,7 +4110,7 @@
   ],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-03T14:00"
+  "fetchedAt": "2026-12-03T15:38"
  },
  "femsNfdr": {
   "date": "2026-12-02",
@@ -4690,61 +4690,61 @@
    }
   ],
   "source": "FEMS NFDRS observations (auto)",
-  "fetchedAt": "2026-12-03T14:00"
+  "fetchedAt": "2026-12-03T15:38"
  },
  "health": {
-  "run": "2026-12-03T14:00",
+  "run": "2026-12-03T15:37",
   "trigger": "workflow_dispatch",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:37",
     "secs": 1
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
-    "secs": 1
+    "at": "2026-12-03T15:37",
+    "secs": 0
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:37",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:37",
     "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:37",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-03T14:00",
-    "secs": 23
+    "at": "2026-12-03T15:38",
+    "secs": 24
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
-    "secs": 0
+    "at": "2026-12-03T15:38",
+    "secs": 1
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:38",
     "secs": 0
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
+    "at": "2026-12-03T15:38",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-03T14:00",
-    "secs": 0
+    "at": "2026-12-03T15:38",
+    "secs": 1
    },
    "Filling in ERC/BI since 2026-01-01": {
     "ok": true,
@@ -4760,13 +4760,22 @@
     "ok": true,
     "at": "2026-12-03T14:00",
     "secs": 0
+   },
+   "Re-checking archived weather (checks 2026-12-03)": {
+    "ok": true,
+    "at": "2026-12-03T15:43",
+    "secs": 308
    }
   },
   "backfill": {
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-03T14:00"
+   "checked": "2026-12-03T15:43"
+  },
+  "wxRecheck": {
+   "version": "2026-12-03",
+   "left": 306
   },
   "backfillGaveUp": {
    "ercy": [],
@@ -4774,15 +4783,15 @@
   }
  },
  "criteria": {
-  "label": "2026-12-03",
-  "fingerprint": "ccf56c6b",
+  "label": "2026-12-03b",
+  "fingerprint": "b65d696d",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-03T14:00",
+  "issued": "2026-12-03T15:43",
   "criteria": {
-   "label": "2026-12-03",
-   "fingerprint": "ccf56c6b"
+   "label": "2026-12-03b",
+   "fingerprint": "b65d696d"
   },
   "days": [
    {
@@ -4925,7 +4934,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-03T14:00"
+  "checked": "2026-12-03T15:43"
  },
  "criteriaChanges": [
   {
@@ -4942,6 +4951,14 @@
    "to": "2026-12-03",
    "fromFingerprint": "89e2f9fe",
    "toFingerprint": "ccf56c6b",
+   "labelChanged": true
+  },
+  {
+   "at": "2026-12-03T15:43",
+   "from": "2026-12-03",
+   "to": "2026-12-03b",
+   "fromFingerprint": "ccf56c6b",
+   "toFingerprint": "b65d696d",
    "labelChanged": true
   }
  ],
@@ -5969,7 +5986,7 @@
   "date": "2026-12-03",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-03T14:00",
+  "checkedAt": "2026-12-03T15:38",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"
