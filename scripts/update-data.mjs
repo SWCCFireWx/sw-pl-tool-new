@@ -139,6 +139,19 @@ if (want("activity") && (C.autoData.fireActivity || {}).auto) await step("Fire A
     `${a.incidents.length ? ` (${a.incidents.slice(0, 8).map((i) => `${i.name} T${i.type}`).join(", ")})` : ""}; ${a.activeTotal} active incidents in all${a.unknownType ? `, ${a.unknownType} with no type` : ""}`);
 });
 
+// PSA boundaries for the reference map on the 7-Day page: the NPSG outlines (the current boundaries), refreshed weekly.
+{
+  const bf = join(root, "data/psa_boundaries.json");
+  let age = Infinity;
+  try { age = (Date.now() - Date.parse(JSON.parse(readFileSync(bf, "utf8")).fetchedAt)) / 864e5; } catch (e) { /* not there yet */ }
+  if (!(age < 7)) await step("PSA boundaries (NPSG)", async () => {
+    const polys = await FS.fetchPsaPolygons();
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    const psas = Object.fromEntries(Object.entries(polys).map(([k, rings]) => [k, rings.map((ring) => ring.map(([x, y]) => [r3(x), r3(y)]))]));
+    writeFileSync(bf, JSON.stringify({ fetchedAt: new Date().toISOString(), source: `${C.autoData.npsg.outlookService}/0 (${C.autoData.npsg.psaWhere})`, psas }));
+    console.log(`✓ PSA boundaries saved for ${Object.keys(psas).length} PSAs (data/psa_boundaries.json)`);
+  });
+}
 if (want("starts")) await step("Fire starts (WFIGS)", async () => {
   // First run (no fire-start archive yet): fill in the whole year so the history chart has context.
   const firstRun = !existsSync(join(root, "data/archive/fire_starts_daily.csv"));

@@ -107,8 +107,46 @@
   // View-only (js/config.js viewOnly): everyone sees the published data and nothing can be typed in.
   // Adding ?edit to the address unlocks editing in that browser only; it never changes the published data.
   const EDIT = !C.viewOnly || /[?&]edit(?:=|&|$)/.test(location.search);
+  // Tabs anyone can change in view-only mode (C.editableTabs). Those changes are kept in this browser only
+  // ("mine"), on top of the published data: Fire Activity counts and rating until the next scheduled run,
+  // They never change the published PL.
+  const EDIT_TABS = new Set(C.viewOnly && !EDIT ? C.editableTabs || [] : []);
+  const MINE_KEY = `${STORE_KEY}-mine`;
+  const MINE_FIRE = ["complex", "t3", "startsAvg3", "escapes", "override"];
+  let mine = null;
+  const mineActive = () => Boolean(mine && mine.fire);
+  function storeMine() { try { if (mineActive()) localStorage.setItem(MINE_KEY, JSON.stringify(mine)); else localStorage.removeItem(MINE_KEY); } catch (e) { /* storage unavailable */ } }
+  function loadMine() { if (!EDIT_TABS.size) return; try { mine = JSON.parse(localStorage.getItem(MINE_KEY) || "null"); } catch (e) { mine = null; } }
+  function applyMine() {
+    if (!mine) return;
+    if (mine.fire && mine.fireBase !== (state.meta || {}).asOf) { delete mine.fire; delete mine.fireBase; storeMine(); } // a new run came in
+    if (mine.fire) for (const k of MINE_FIRE) if (k in mine.fire) state.fire[k] = mine.fire[k];
+    if (mineActive()) state.meta.editedAt = mine.savedAt; else mine = null;
+  }
+  function saveMine() {
+    const pub = published ? normalize(clone(published)) : defaults();
+    mine = mine || {};
+    const pf = pub.fire || {}, f = {};
+    for (const k of MINE_FIRE) if (state.fire[k] !== undefined && state.fire[k] !== "" && state.fire[k] !== pf[k]) f[k] = state.fire[k];
+    if (Object.keys(f).length) { mine.fire = f; mine.fireBase = state.meta.asOf; } else { delete mine.fire; delete mine.fireBase; }
+    mine.savedAt = nowLocal();
+    storeMine();
+    if (mineActive()) state.meta.editedAt = mine.savedAt; else { delete state.meta.editedAt; mine = null; }
+  }
+  function clearMine() {
+    mine = null; storeMine();
+    state = published ? normalize(clone(published)) : defaults();
+    renderView(); toast("Your changes cleared: showing the published PL");
+  }
+  function mineBar() {
+    if (!mineActive()) return `<div id="mine-bar" hidden></div>`;
+    const pubPl = published ? ((published.plConfirm || {}).pl || calc.compute(normalize(clone(published))).pl) : "–";
+    const what = [];
+    if (mine.fire) what.push(mine.fire.override ? `Fire Activity set to ${esc(mine.fire.override)}` : "Fire Activity counts changed");
+    return `<div id="mine-bar" class="mine-bar no-print"><span><b>Your changes, in this browser only:</b> ${what.join("; ")} → PL${result ? result.pl : ""}. The published PL is <b>PL${pubPl}</b>.${mine.fire ? " Fire Activity changes end at the next scheduled run." : ""}</span><button class="btn" data-act="mine-clear">Clear my changes</button></div>`;
+  }
   function save(auto) {
-    if (!EDIT) { renderFooter(); return; }
+    if (!EDIT) { if (!auto && EDIT_TABS.has(view)) saveMine(); renderFooter(); return; }
     if (!auto) state.meta.editedAt = nowLocal(); // a person changed something
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); source = "local"; } catch (e) { /* storage unavailable */ }
     renderFooter();
@@ -177,7 +215,7 @@
     published = await loadPublished();
     let local = null;
     if (EDIT) { try { local = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { local = null; } }
-    if (!EDIT) { state = published ? normalize(clone(published)) : defaults(); source = "view"; document.body.classList.add("view-only"); }
+    if (!EDIT) { state = published ? normalize(clone(published)) : defaults(); source = "view"; document.body.classList.add("view-only"); loadMine(); applyMine(); }
     else if (local) {
       state = normalize(local); source = "local";
       const took = mergeNewer(published);
@@ -201,7 +239,7 @@
       const pub = await loadPublished();
       if (!pub) return;
       published = pub;
-      const took = !EDIT || (source === "published" && !(state.meta && state.meta.editedAt)) ? (state = normalize(clone(pub)), ["data"]) : mergeNewer(pub);
+      const took = !EDIT || (source === "published" && !(state.meta && state.meta.editedAt)) ? (state = normalize(clone(pub)), applyMine(), ["data"]) : mergeNewer(pub);
       if (took.length) { save(true); renderView(); toast(`Updated to the ${fmtDate(state.meta.asOf, true)} run`); }
     }, 30 * 60 * 1000);
   }
@@ -256,6 +294,7 @@
   }
   function refresh() {
     result = calc.compute(state);
+    const mb = $("#mine-bar"); if (mb) mb.outerHTML = mineBar();
     const plate = $("#hdr-plate");
     plate.dataset.pl = shownPl();
     $("#hdr-pl").textContent = shownPl();
@@ -280,10 +319,48 @@
   }
   function renderView() {
     result = calc.compute(state);
-    $("#main").innerHTML = VIEW[view]();
+    $("#main").innerHTML = mineBar() + VIEW[view]();
     refresh();
     renderFooter();
     lockForViewing();
+    if (view === "outlook") loadPsaMap();
+  }
+  /* PSA reference map, drawn from the current NPSG PSA boundaries the scheduled job saves (data/psa_boundaries.json) */
+  let psaBounds = null;
+  async function loadPsaMap() {
+    const box = document.getElementById("psa-map"); if (!box) return;
+    if (!psaBounds) {
+      try { const r = await fetch(`data/psa_boundaries.json?t=${Date.now()}`, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); psaBounds = await r.json(); }
+      catch (e) { box.innerHTML = `<p class="muted small">The PSA map appears after the next scheduled update saves the current boundaries (data/psa_boundaries.json).</p>`; return; }
+    }
+    const el = document.getElementById("psa-map"); if (el) el.innerHTML = psaMapSvg(psaBounds);
+  }
+  function psaMapSvg(data) {
+    const P = data.psas || {}, keys = C.psas.map((p) => p.ercId).filter((k) => P[k]);
+    const pts = keys.flatMap((k) => P[k].flat());
+    if (!pts.length) return `<p class="muted small">No PSA boundaries saved yet.</p>`;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const kx = Math.cos(((y0 + y1) / 2) * Math.PI / 180), W = 900, pad = 12;
+    const sc = (W - 2 * pad) / ((x1 - x0) * kx), H = Math.round((y1 - y0) * sc + 2 * pad);
+    const X = (lon) => pad + (lon - x0) * kx * sc, Y = (lat) => pad + (y1 - lat) * sc;
+    const ringArea = (r) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+    const centroid = (r) => { const A = ringArea(r) || 1e-9; let cx = 0, cy = 0;
+      r.forEach((p, i) => { const q = r[(i + 1) % r.length], f = p[0] * q[1] - q[0] * p[1]; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f; });
+      return [cx / (6 * A), cy / (6 * A)]; };
+    const name = Object.fromEntries(C.psas.map((p) => [p.ercId, p.name]));
+    const shapes = keys.map((k, n) => {
+      const d = P[k].map((r) => `M${r.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("L")}Z`).join("");
+      const big = P[k].slice().sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))[0];
+      const [cx, cy] = centroid(big);
+      return { k, d, cx: X(cx), cy: Y(cy), n };
+    });
+    const border = x0 < -109.045 && x1 > -109.045 ? `<line x1="${X(-109.045)}" x2="${X(-109.045)}" y1="${Y(Math.min(37, y1))}" y2="${Y(Math.max(31.33, y0))}" class="psa-state"/>` : "";
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the Southwest Area PSAs, current boundaries">
+      ${shapes.map((s) => `<path d="${s.d}" class="psa-shape${s.n % 2 ? " alt" : ""}" fill-rule="evenodd"><title>${esc(s.k)} · ${esc(name[s.k])}</title></path>`).join("")}
+      ${border}
+      ${shapes.map((s) => `<text x="${s.cx.toFixed(1)}" y="${s.cy.toFixed(1)}" class="psa-lbl" text-anchor="middle">${esc(s.k)}</text><text x="${s.cx.toFixed(1)}" y="${(s.cy + 14).toFixed(1)}" class="psa-sub" text-anchor="middle">${esc(name[s.k] || "")}</text>`).join("")}
+    </svg><p class="muted small">Current NPSG PSA boundaries${data.fetchedAt ? `, checked ${esc(fmtDate(data.fetchedAt.slice(0, 10)))}` : ""}. The dashed line is the Arizona / New Mexico border.</p>`;
   }
   // In view-only mode: everything that would change data is hidden or switched off. Viewing controls
   // (Season Review range and trial, History calendar and grouping, the Type 2IA comparison) stay usable.
@@ -291,6 +368,7 @@
   const EDIT_ACTS = new Set(["add-crew", "add-imt", "bulk-ask", "bulk-do", "del-row", "fire-auto", "paste-7day", "paste-nfdrs", "pull-outlook", "reset-ask", "reset-do", "copy-json"]);
   function lockForViewing(root = document.getElementById("main")) {
     if (EDIT || !root) return;
+    if (EDIT_TABS.has(view)) return; // changeable here, in this browser only
     for (const el of root.querySelectorAll("input, select, textarea")) {
       if (VIEW_OK.test(el.id || "") || el.closest("[data-viewable]")) continue;
       el.disabled = true;
@@ -561,7 +639,7 @@
   }
   const bandText = (bands) => bands.map((x) => `${x.rating} ${x.atLeast}+`).join(" · ");
   VIEW.fire = () => `
-    ${head("Fire Activity / Complexity", "How much fire the Southwest has and how complex it is: large fires (by incident complexity), initial-attack load and escapes set the demand, then it goes up when IMTs are busy on Southwest incidents, and a little when most crews are committed here. Everything is pulled automatically.", `<div class="row">${updatedField("fire.updated", state.fire.updated)}</div>`)}
+    ${head("Fire Activity / Complexity", "How much fire the Southwest has and how complex it is: large fires (by incident complexity), initial-attack load and escapes set the demand, then it goes up when IMTs are busy on Southwest incidents, and a little when most crews are committed here. Everything is pulled automatically. <b>You can change the counts or pick a rating below:</b> that changes the PL in your browser only (no account needed), not for anyone else, and ends at the next scheduled update.", `<div class="row">${updatedField("fire.updated", state.fire.updated)}</div>`)}
     <section class="panel" id="summary"></section>
     ${fireDataNote()}
     <section class="panel">
@@ -633,8 +711,8 @@
           <td class="small">${statusGroup(C.imtStatuses, t.status) === "committed" ? (() => { const w = calc.inSouthwest(t); const where = [t.incState, t.incDisp].filter(Boolean).join(" · "); return `${esc(where || "not given")}<br>${w.sw ? `<span class="tag">Southwest${w.known ? "" : " (assumed)"}</span>` : `<span class="tag muted">out of area · not counted</span>`}`; })() : ""}</td>
           <td>${esc(fmtShort(t.dateComm))}</td><td class="small">${esc(t.remarks)}</td>
         </tr>`).join("") || `<tr><td colspan="10" class="muted">No teams listed.</td></tr>`}</tbody></table></div>
-      <p class="muted small">Available = ${C.imtStatuses.filter((s) => s.group === "available").map((s) => s.code).join(", ")}. Committed = C.</p>
-    </section>`;
+    </section>
+    ${statusLegend("imt")}`;
   SUMMARY.imt = () => {
     const m = result.imt, K = C.fireActivityModel.capacity;
     const lv = calc.imtLevels(m.commCimtSw, m.commT3Sw, K), f = result.fire;
@@ -650,6 +728,30 @@
       <div class="metric" data-r="${added ? "High" : "Minimum"}"><span class="label">Fire Activity: ${added ? `+${added} level${added > 1 ? "s" : ""}` : "no level added"}</span>
         <span class="why">${imtRuleText(K)}. Only teams on Southwest incidents count; out of area, off rotation and unavailable teams never do.${lv && !added ? " (Teams are busy, but with no fire on the ground nothing is added.)" : ""} IMTs are counted once, here: there's no separate IMT availability score.</span></div>`;
   };
+  /* What each status code means, and how the tool counts it */
+  function statusLegend(kind) {
+    const imt = kind === "imt", list = imt ? C.imtStatuses : C.crewStatuses;
+    const how = imt ? {
+      available: "Available. Shown in the teams-available numbers; doesn't change the PL.",
+      committed: "On an incident. Counts toward Fire Activity / Complexity only when the incident is in the Southwest (see Assigned in).",
+      unavailable: "Not available. Never counts toward the PL.",
+    } : {
+      available: "Available: counts as available in crew availability.",
+      local: "Available to its local unit only: not counted as available for the Southwest.",
+      prepo: `Prepositioned: counts as available only when the location is ${C.prepoAvailableLocation}.`,
+      committed: "On a Southwest incident: not available, and counts toward the crews-committed share in Fire Activity / Complexity.",
+      committedOut: "On an incident out of area: left out of the crew count entirely (never raises the PL).",
+      travel: "Traveling to or reassigned between incidents: not available.",
+      unavailable: "Not available.",
+      released: "Released or returned from an assignment: not counted as available until the status changes.",
+      other: "Not counted.",
+    };
+    const extra = (s) => (!imt && s.code === "UE" ? " Left out of the crew count (the off season doesn't raise the PL)." : "");
+    return `<section class="panel"><details class="help"><summary><b>What the ${imt ? "IMT" : "crew"} statuses mean</b></summary>
+      <div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th><th>How the tool counts it</th></tr></thead><tbody>
+        ${list.map((s) => `<tr><td class="status-cell">${statusTag(s.code, list)}</td><td>${esc(s.label)}</td><td class="small">${esc((how[s.group] || "") + extra(s))}</td></tr>`).join("")}
+      </tbody></table></div></details></section>`;
+  }
   function statusTag(value, statuses) {
     const s = statuses.find((x) => x.code === value);
     return `<span class="status-tag" data-g="${statusGroup(statuses, value)}" title="${esc(s ? s.label : value || "")}">${esc(value || "–")}</span>`;
@@ -689,7 +791,8 @@
       <div class="panel-head"><h3>SWA Type 2IA crews</h3></div>
       <p class="muted small">From the "SWA Type 2IA" tab of the same SharePoint workbook${state.crewsSource && state.crewsSource.t2iaLastUpdate ? ` (sheet last update ${esc(state.crewsSource.t2iaLastUpdate)})` : ""}. Use the switch above to count them in crew availability or not.</p>
       ${(state.t2iaCrews || []).length ? crewTable("t2iaCrews") : `<p class="muted">No Type 2IA crews pulled yet; they come in with the next scheduled update.</p>`}
-    </section>`;
+    </section>
+    ${statusLegend("crews")}`;
   SUMMARY.crews = () => {
     const c = result.crews;
     const on = c.includeT2IA, other = calc.compute(state, { includeT2IA: !on });
@@ -766,12 +869,7 @@
             return `<td class="sf"><button class="sf-cell" data-psa="${p.id}" data-day="${d}" data-v="${v}" aria-label="${p.id} day ${d + 1}: level ${v}">${v}</button></td>`; }).join("")}</tr>`).join("")}
         </tbody></table></div>
       ${(state.outlook.missing || []).length ? `<p class="warn small">NPSG had no value for ${state.outlook.missing.length} PSA-day${state.outlook.missing.length > 1 ? "s" : ""} (${esc(state.outlook.missing.slice(0, 6).join(", "))}${state.outlook.missing.length > 6 ? "…" : ""}); those cells were set to 1.</p>` : ""}
-      <details class="help"><summary>Paste from the 7-Day product</summary>
-        <p class="muted small">Paste rows like the <em>SW_7-Day_ingest</em> sheet: PSA, date, D0–D7 (tab, comma or space separated). With 8 day values, D1–D7 are used, matching the spreadsheet. The date sets the product date.</p>
-        <textarea id="paste-7day" placeholder="SW01	11/3/2026	1	1	1	2	2	1	1	1"></textarea>
-        <div class="btn-row"><button class="btn primary" data-act="paste-7day">Import rows</button></div>
-      </details>
-      <details class="help"><summary>PSA reference map</summary><img src="assets/psa-map.png" alt="Map of Southwest Area Predictive Service Areas SW01 through SW14S" loading="lazy"></details>
+      <details class="help" open><summary>PSA reference map</summary><div id="psa-map" class="psa-map"><p class="muted small">Loading the PSA boundaries…</p></div></details>
     </section>`;
   };
   SUMMARY.outlook = () => {
@@ -820,20 +918,11 @@
   VIEW.danger = () => `
     ${head("PSA ERCy Values (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. You can still upload a file, paste rows or type values in. The PL uses the ERCy percentiles; BIy is recorded for reference.",
       `<div class="row"><label class="field"><span>Updated</span><input type="date" id="f-erc-date" data-path="danger.date" value="${esc(state.danger.date)}"></label></div>`)}
-    <section class="panel upload-panel">
-      <div class="upload-row">
-        <label class="dropzone" id="erc-drop" for="erc-file">
-          <input type="file" id="erc-file" accept=".xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
-          <span class="dz-title">Upload ERC/BI file</span>
-          <span class="muted small">Drop an .xlsx or .csv here, or click to choose one</span>
-        </label>
-        <div class="src-text">
+    <section class="panel">
+      <div class="src-text">
           <p><span class="k">Data source</span> <b>${esc(state.danger.source || "Manual entry")}</b>${state.danger.fetchedAt ? `<span class="muted"> · loaded ${fmtDate(state.danger.fetchedAt, true)}</span>` : ""}</p>
-          <p class="muted small">Accepts the FEMS daily-summary CSV (the NFDRSy workbook's data-pull link) or the NFDRSy workbook itself, which are worked out station by station like the workbook; or a file with a PSA column (SW01 … SW14N) and ERC/BI columns such as <em>PSA Avg, ERCy Avg, BI Avg, ERCy Percentile, BI Percentile, ObsDate</em>.</p>
+          <p class="muted small">Worked out automatically every update from FEMS (no upload needed).</p>
           <p class="muted small"><a href="${esc(window.PL_NFDRS ? window.PL_NFDRS.downloadUrl(Review.addDays(todayIso(), -1)) : "#")}" target="_blank" rel="noopener">Yesterday's FEMS daily summary for the 40 stations</a> (CSV).</p>
-          <p class="muted small">Uploading here changes this browser only. To update the site for everyone, upload the file to the repository's <b>uploads</b> folder.</p>
-          <div id="erc-import-result">${lastImport || ""}</div>
-        </div>
       </div>
     </section>
     <div class="grid-2 erc-layout">
@@ -848,11 +937,6 @@
             <td class="pct"><input type="number" min="0" max="100" id="erc-${k}-bipct" data-erc="${k}" data-field="biPct" data-bin="${binOf(r.biPct)}" value="${esc(showVal(r.biPct))}" aria-label="${k} BIy percentile"></td>
             <td class="num"><input type="number" step="0.1" id="erc-${k}-bival" data-erc="${k}" data-field="biVal" value="${esc(showVal(r.biVal))}" aria-label="${k} BIy value"></td></tr>`; }).join("")}
           </tbody></table></div>
-        <details class="help"><summary>Paste rows instead</summary>
-          <p class="muted small">Paste rows like the <em>NFDRSy_Ingest</em> sheet, with or without the header row: PSA, ERCy avg, BI avg, ERCy percentile, BI percentile, ObsDate.</p>
-          <textarea id="paste-nfdrs" placeholder="SW-01	9	8	45	45	11/3/2026"></textarea>
-          <div class="btn-row"><button class="btn primary" data-act="paste-nfdrs">Import rows</button></div>
-        </details>
       </section>
       <section class="panel" id="summary"></section>
     </div>
@@ -1109,8 +1193,9 @@
       <div class="chart-empty"><p><b>No archived runs on this site yet.</b></p><p class="muted small">The chart appears after the update job runs once (8 AM or 9 PM Mountain, or <b>Actions → Update PL data → Run workflow</b> on GitHub). If runs have happened but nothing shows here, the repository's <code>.github/workflows/update-data.yml</code> is an older copy that doesn't save the archive; replace it with the current one. The first run also fills in this year's fire starts from WFIGS; the PL line then grows by one point a day.</p></div>${downloads()}`;
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real archive fills in from the scheduled runs.</p>` : ""}
       <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}</span></div>
-      <figure class="chart">${historyChart(days.filter((d) => d.date >= Review.addDays(days[days.length - 1].date, -119)))}</figure>
-      <p class="muted small">The last 120 days. Every day ever archived, any date range or season, and whether the criteria are working are on <a href="#review">Season Review</a>.</p>
+      ${histRangeBar(days)}
+      <figure class="chart" id="hist-chart">${histChartFor(days)}</figure>
+      <p class="muted small">Pick any start and end date (the last 4 months to start). Whether the criteria are working, over any range or season, is on <a href="#review">Season Review</a>.</p>
       ${archive.history.length < 2 ? `<p class="muted small">${archive.history.length ? "One run archived so far" : "No runs archived yet"}: the PL line builds up one point a day from the first scheduled run. Fire starts before that come from WFIGS.</p>` : ""}
       ${calibration(days)}
       ${recentRuns()}
@@ -1134,6 +1219,27 @@
     };
     return one(3, "--ma3", 1.75) + one(7, "--ma7", 2.5);
   }
+  /* History chart date range: the last 4 months unless a start/end date is picked (kept until the page reloads) */
+  const hist = { from: "", to: "" };
+  function histDefault(days) {
+    const last = days.length ? days[days.length - 1].date : new Date().toISOString().slice(0, 10);
+    const d = new Date(`${last}T12:00:00`); d.setMonth(d.getMonth() - 4);
+    return [d.toISOString().slice(0, 10), last];
+  }
+  function histRange(days) { const [f0, t0] = histDefault(days); return [hist.from || f0, hist.to || t0]; }
+  function histRangeBar(days) {
+    const [f, t] = histRange(days), first = days.length ? days[0].date : "", last = days.length ? days[days.length - 1].date : "";
+    return `<div class="row rv-row no-print">
+      <label class="field"><span>Start date</span><input type="date" id="hist-from" value="${esc(f)}" min="${esc(first)}" max="${esc(last)}"></label>
+      <label class="field"><span>End date</span><input type="date" id="hist-to" value="${esc(t)}" min="${esc(first)}" max="${esc(last)}"></label>
+      <div class="btn-row"><button class="btn" data-act="hist-4mo">Last 4 months</button><button class="btn" data-act="hist-all">Everything</button></div></div>`;
+  }
+  function histChartFor(days) {
+    const [f, t] = histRange(days);
+    const pick = days.filter((d) => d.date >= f && d.date <= t);
+    return pick.length > 1 ? historyChart(pick) : `<p class="muted">No archived days between ${esc(f)} and ${esc(t)}.</p>`;
+  }
+  function redrawHistChart() { const days = joinedDays(); const fig = $("#hist-chart"); if (fig) fig.innerHTML = histChartFor(days); const a = $("#hist-from"), b = $("#hist-to"); const [f, t] = histRange(days); if (a) a.value = f; if (b) b.value = t; }
   function historyChart(days) {
     if (!days.length) return "";
     const W = 760, H = 280, L = 44, R = 44, T = 30, B = 34;
@@ -1200,6 +1306,54 @@
     const more = archive.history.length > 14 ? `<button class="btn" data-act="all-runs">${archive.allRuns ? "Show the last 14 only" : `Show all ${archive.history.length} runs`}</button>` : "";
     return `<div class="panel-head"><h3>${archive.allRuns ? `All ${archive.history.length} runs` : "Recent runs"}</h3>${more}</div><div class="table-wrap${archive.allRuns ? " tall" : ""}"><table><thead><tr><th>Run</th><th>PL</th><th class="num">Score</th><th>Fire / Complexity</th><th>Crews</th><th>7-Day</th><th>ERCy</th><th class="num">Starts (prev. day)</th><th>Snapshot</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
+  /* Workbooks with one tab per crew, team or station, each tab listed by day (the last run of each day). */
+  const BOOKS = {
+    "crews-swa": { label: "SWA Type 1 IHC", file: "crews_daily.csv", out: "SWA_Type1_IHC_by_crew", filter: (r) => r.list === "SWA Type 1 IHC", key: (r) => r.crew,
+      cols: [["date", "Date"], ["status", "Status"], ["location", "Location"], ["incident", "Incident"], ["date_committed", "Date committed"], ["remarks", "Remarks"], ["type", "Type"], ["home_state", "Home state"], ["home_dispatch", "Home dispatch"], ["home_unit", "Home unit"], ["day_off", "Day off"], ["sheet_update", "Sheet updated"]] },
+    "crews-ooa": { label: "OOA Type 1 IHC in SWA", file: "crews_daily.csv", out: "OOA_Type1_IHC_by_crew", filter: (r) => r.list === "OOA Type 1 IHC", key: (r) => r.crew },
+    "crews-t2ia": { label: "SWA Type 2IA", file: "crews_daily.csv", out: "SWA_Type2IA_by_crew", filter: (r) => r.list === "SWA Type 2IA", key: (r) => r.crew },
+    "imts-cimt": { label: "CIMTs", file: "imts_daily.csv", out: "CIMTs_by_team", filter: (r) => r.type === "CIMT", key: (r) => `CIMT ${r.team} ${r.incident_commander || ""}`.trim(),
+      cols: [["date", "Date"], ["status", "Status"], ["incident", "Incident"], ["date_committed", "Date committed"], ["remarks", "Remarks"], ["incident_commander", "Incident Commander"], ["zone", "Zone"], ["home", "Home"], ["sheet_update", "Sheet updated"]] },
+    "imts-t3": { label: "Type 3 IMTs", file: "imts_daily.csv", out: "Type3_IMTs_by_team", filter: (r) => r.type === "3", key: (r) => `${r.team}${r.incident_commander ? ` (${r.incident_commander})` : ""}` },
+    "imts-other": { label: "Other IMTs", file: "imts_daily.csv", out: "Other_IMTs_by_team", filter: (r) => r.type !== "CIMT" && r.type !== "3", key: (r) => `${r.type} ${r.team}${r.incident_commander ? ` (${r.incident_commander})` : ""}` },
+    "ercy-stations": { label: "FEMS ERC/BI stations", file: "ercy_stations_daily.csv", out: "ERC_BI_by_station", key: (r) => `${r.station} ${r.station_id}`, perDay: "first",
+      cols: [["date", "Date"], ["psa", "PSA"], ["erc", "ERC (daily max)"], ["bi", "BI (daily max)"], ["reported", "Reported"], ["source", "Source"]] },
+    "wx-raws": { label: "RAWS weather stations", file: "raws_stations_daily.csv", out: "RAWS_by_station", filter: (r) => r.network === "RAWS", key: (r) => `${r.station} ${r.station_id}`,
+      cols: [["date", "Date"], ["psa", "PSA"], ["hours", "Hours reported"], ["max_temp_f", "Max temp °F"], ["min_rh", "Min RH %"], ["max_gust_mph", "Max gust mph"], ["precip_in", "Precip in"], ["checks", "Readings removed"]] },
+    "wx-asos": { label: "ASOS/AWOS weather stations", file: "raws_stations_daily.csv", out: "ASOS_AWOS_by_station", filter: (r) => r.network !== "RAWS", key: (r) => { const c = String(r.station_id).replace(/^ASOS:/, ""); return String(r.station).includes(`(${c})`) ? r.station : `${r.station} (${c})`; } },
+  };
+  BOOKS["crews-ooa"].cols = BOOKS["crews-t2ia"].cols = BOOKS["crews-swa"].cols;
+  BOOKS["imts-t3"].cols = BOOKS["imts-other"].cols = BOOKS["imts-cimt"].cols;
+  BOOKS["wx-asos"].cols = BOOKS["wx-raws"].cols;
+  async function downloadBook(id, btn) {
+    const B = BOOKS[id]; if (!B) return;
+    const was = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "Building…"; }
+    try {
+      const rows = (await archive.getFile(B.file)).filter((r) => r.date && (!B.filter || B.filter(r)));
+      if (!rows.length) { toast(`Nothing archived yet for ${B.label}`); return; }
+      const by = new Map();
+      for (const r of rows) {
+        const k = String(B.key(r) || "").trim() || "(no name)";
+        const days = by.get(k) || by.set(k, new Map()).get(k);
+        const prev = days.get(r.date); // one row per day: the last run that day
+        if (!prev || (B.perDay !== "first" && String(r.run_time || "") >= String(prev.run_time || ""))) days.set(r.date, r);
+      }
+      const used = new Set(), safe = (n) => { let b = n.replace(/[\[\]:*?/\\]/g, "-").slice(0, 31) || "Sheet", out = b, i = 2; while (used.has(out.toLowerCase())) out = `${b.slice(0, 27)} (${i++})`; used.add(out.toLowerCase()); return out; };
+      const names = [...by.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const numCol = (k) => /^(erc|bi|hours|max_temp_f|min_rh|max_gust_mph|precip_in|checks)$/.test(k);
+      const sheets = [{ name: "About", cols: [30, 60], rows: [[{ v: `${B.label}: one tab per ${/crews/.test(id) ? "crew" : /imts/.test(id) ? "team" : "station"}`, s: "title" }],
+        ["Tabs", names.length], ["Days", `${rows.reduce((a, r) => (a < r.date ? a : r.date), "9999")} to ${rows.reduce((a, r) => (a > r.date ? a : r.date), "")}`],
+        ["Each tab", "One row per day, newest first (the last scheduled run of the day)"], ["From", `data/archive/${B.file}`], ["Made", nowLocal().replace("T", " ")]] }];
+      for (const n of names) {
+        const days = [...by.get(n).values()].sort((a, b) => (a.date < b.date ? 1 : -1));
+        sheets.push({ name: safe(n), cols: B.cols.map(([k]) => (k === "remarks" || k === "source" ? 34 : k === "incident" ? 24 : 13)),
+          rows: [B.cols.map(([, h]) => ({ v: h, s: "head" })), ...days.map((r) => B.cols.map(([k]) => (numCol(k) && r[k] !== "" && Number.isFinite(+r[k]) ? +r[k] : r[k] ?? "")))] });
+      }
+      downloadBytes(window.PL_XLSX(sheets), `${B.out}_${todayIso()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    } finally { if (btn) { btn.disabled = false; btn.textContent = was; } }
+  }
+  const bookButtons = (ids) => `<div class="btn-row">${ids.map((id) => `<button class="btn" data-act="book" data-book="${id}">${esc(BOOKS[id].label)}</button>`).join("")}</div>`;
   const RESOURCE_FILES = [["crews_daily.csv", "Every crew (SWA Type 1 IHC, OOA Type 1 IHC, SWA Type 2IA) with its status, location and incident, every run"],
     ["imts_daily.csv", "Every IMT with its status and incident, every run"]];
   function downloads() {
@@ -1217,7 +1371,10 @@
       ["fems_erc_bi_daily.csv", "FEMS fuel model Y ERC and BI per day and PSA (13:00 reading and daily max)"],
       ["fems_erc_bi_stations.csv", "The same per station, for the SWCC ERC station list"],
       ...RESOURCE_FILES];
-    return `<h3>Download the database</h3><ul class="dl-list">${files.map(([f, d]) => `<li><a href="data/archive/${f}" download>${f}</a> <span class="muted small">${d}</span></li>`).join("")}</ul>
+    return `<h3>Download the database</h3>
+      <p class="small"><b>One tab per station</b> (Excel, each tab listed by day):</p>${bookButtons(["ercy-stations", "wx-raws", "wx-asos"])}
+      <p class="small"><b>One tab per crew or team:</b> on <a href="#model">Model &amp; Data</a>.</p>
+      <p class="small"><b>Everything as CSV:</b></p><ul class="dl-list">${files.map(([f, d]) => `<li><a href="data/archive/${f}" download>${f}</a> <span class="muted small">${d}</span></li>`).join("")}</ul>
       <p class="muted small">Nothing is ever deleted: every run's full data is kept in <code>data/archive/snapshots/</code> and every CSV keeps all its rows. The CSVs open in Excel. <code>history.csv</code> has, for every run, the PL published at the time and <code>model_pl</code>: what the current criteria in js/config.js give for that run (re-scored on every update).</p>`;
   }
 
@@ -1229,6 +1386,9 @@
     ${head("Model &amp; Data", "Choose element weights, move data in and out, and see how the PL is calculated.")}
     <section class="panel"><h3>Crew and IMT archive</h3>
       <p class="small">Every scheduled run saves every crew's and IMT's status, so availability over a season can be looked back on and compared with fire activity.</p>
+      <p class="small"><b>Excel, one tab per crew</b> (each tab listed by day, newest first):</p>${bookButtons(["crews-swa", "crews-ooa", "crews-t2ia"])}
+      <p class="small"><b>Excel, one tab per team:</b></p>${bookButtons(["imts-cimt", "imts-t3", "imts-other"])}
+      <p class="small"><b>Everything as one CSV:</b></p>
       <ul class="dl-list">${RESOURCE_FILES.map(([f, d]) => `<li><a href="data/archive/${f}" download>${f}</a> <span class="muted small">${d}</span></li>`).join("")}</ul>
       <p class="muted small">The whole database (weather, fire starts, ERC/BI, forecasts) is under <a href="#history">History &amp; Data</a>.</p></section>
     <div class="grid-2">
@@ -1852,13 +2012,14 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <ul class="small calc-list">
         <li><b>Update the data now:</b> on GitHub, Actions → Update PL data → Run workflow. (It also runs by itself at 8 AM and 9 PM Mountain.)</li>
         <li><b>Re-pull past days</b> (ERC/BI and weather): Run workflow with a date in <i>backfill_from</i>. The archive also fills itself in back to Jan 1, 2026, a month of weather per update.</li>
-        <li><b>Use an ERC/BI file instead of FEMS:</b> upload it (or the NFDRSy workbook) to the repository's <code>uploads</code> folder.</li>
         <li><b>Change the ERC/BI breakpoints:</b> edit <a href="https://github.com/${repo}/edit/main/data/erc_bi_breakpoints.csv" target="_blank" rel="noopener">data/erc_bi_breakpoints.csv</a>, or upload the NFDRSy workbook with its updated BREAK POINTS tabs to <code>uploads</code>.</li>
         <li><b>Record why the official PL differed:</b> add a line to <a href="https://github.com/${repo}/edit/main/decisions/pl_reasons.csv" target="_blank" rel="noopener">decisions/pl_reasons.csv</a> (date, official PL, tool PL, reason, initials).</li>
         <li><b>Change weights or thresholds:</b> try them first in Season Review → Try different criteria, then edit <code>js/config.js</code> and change <code>criteriaVersion.label</code>.</li>
         <li><b>Count SWA Type 2IA crews in the PL:</b> set <code>crewAvailability.includeT2IA</code> to true in <code>js/config.js</code>; the Crews page switch only changes your own view.</li>
+        <li><b>Download a crew's, team's or station's history:</b> Model &amp; Data (crews: SWA Type 1 IHC, OOA Type 1 IHC, SWA Type 2IA; teams: CIMTs, Type 3) and History &amp; Data (ERC/BI, RAWS and ASOS/AWOS stations) build Excel workbooks with one tab per crew, team or station, listed by day.</li>
+        <li><b>Change the chart dates:</b> History &amp; Data → Start date / End date above the chart (the last 4 months to start).</li>
         <li><b>Look up any past day</b> (weather, ERC/BI, fires, PL, crews, IMTs): History &amp; Data → Look up a day.</li>
-        <li><b>Try edits on the site</b> without changing anything for others: add <code>?edit</code> to the address.</li>
+        <li><b>Try a different Fire Activity:</b> anyone can change the counts or pick a rating on the Fire Activity / Complexity tab, with no account. It changes the PL in that browser only; a bar at the top shows the published PL next to theirs, with <i>Clear my changes</i>, and it ends at the next scheduled update. Add <code>?edit</code> to the address to unlock every tab, also in that browser only.</li>
         <li><b>Who can change the data:</b> GitHub → Settings → Collaborators; only people with Write access can upload or edit.</li>
         <li><b>Something looks wrong:</b> check the Data Health tab, then the update's log on GitHub (Actions → Update PL data → the run).</li>
       </ul>`);
@@ -1877,6 +2038,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (el.id === "erc-file" && e.type === "change") { const f = el.files && el.files[0]; el.value = ""; return importErcFile(f); }
     if (el.id && /^rv-(range|from|to|method)$/.test(el.id)) { if (e.type === "change") onReviewInput(el); return; }
     if (el.id && el.id.startsWith("rv-")) return; // trial inputs: applied with the button
+    if (el.id === "hist-from" || el.id === "hist-to") { if (e.type !== "change" || !el.value) return; hist[el.id === "hist-from" ? "from" : "to"] = el.value; if (hist.from && hist.to && hist.from > hist.to) [hist.from, hist.to] = [hist.to, hist.from]; redrawHistChart(); return; }
     if (el.id === "cal-date") { if (e.type !== "change" || !el.value) return; cal.date = el.value; const b = $('[data-act="cal-dl"]'); if (b) b.disabled = false; showDay(cal.date); return; }
     if (el.id === "t2ia-toggle") { if (e.type !== "change") return; state.includeT2IA = el.checked; if (EDIT) save(); renderView(); return; }
     if (el.id === "hist-group") { archive.groupBy = el.value; const s = $("#summary"); if (s) s.innerHTML = SUMMARY.history(); return; }
@@ -1944,6 +2106,10 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const A = {
       "weights-reset": () => { state.preset = C.defaultPreset; delete state.weights; save(); renderView(); },
       "fire-auto": () => { delete state.fire.override; stamp("fire"); save(); renderView(); },
+      "mine-clear": () => clearMine(),
+      "book": () => downloadBook(b.dataset.book, b),
+      "hist-4mo": () => { hist.from = ""; hist.to = ""; redrawHistChart(); },
+      "hist-all": () => { const days = joinedDays(); hist.from = days.length ? days[0].date : ""; hist.to = days.length ? days[days.length - 1].date : ""; redrawHistChart(); },
       "copy-brief": () => copyText(briefText(), $("#f-brief")),
       "cal-dl": () => cal.date && downloadDay(cal.date),
       "all-runs": () => { archive.allRuns = !archive.allRuns; const sm = $("#summary"); if (sm) sm.innerHTML = SUMMARY.history(); },

@@ -74,11 +74,13 @@
       ],
     },
 
-    /* View-only: everyone sees the published data and nothing can be typed in or uploaded on the site.
-       Add ?edit to the address (…/sw-pl-tool-new/?edit) to try changes in your own browser; those edits are
+    /* View-only: everyone sees the published data. Only the tabs in editableTabs can be changed on the site, by
+       anyone and without an account; those changes stay in that person's browser and never change what others
+       see or the published PL. Add ?edit to the address (…/sw-pl-tool-new/?edit) to try changes in your own browser; those edits are
        never published. The shared data only changes through the repository (scheduled job, uploads/ folder,
        data/erc_bi_breakpoints.csv), which only people with write access to the repository can change. */
     viewOnly: true,
+    editableTabs: ["fire"],
 
     /* Season Review: the months offered as "fire season" in the range picker (MM-DD). */
     review: { fireSeason: ["04-01", "07-31"] },

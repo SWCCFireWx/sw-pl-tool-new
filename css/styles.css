@@ -501,3 +501,13 @@ td.status-cell { white-space: nowrap; }
 .status-tag[data-g="committed"], .status-tag[data-g="committedOut"], .status-tag[data-g="travel"] { border-left-color: var(--r-high); }
 .ro-table td { vertical-align: top; }
 .center-cols th.num, .center-cols td.num { text-align: center; }
+/* this browser's own Fire Activity changes (view-only mode) */
+.mine-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; background: var(--surface-2); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 0 0 16px; overflow-wrap: anywhere; }
+/* PSA reference map (drawn from data/psa_boundaries.json) */
+.psa-map svg { width: 100%; height: auto; display: block; max-width: 900px; }
+.psa-shape { fill: var(--surface-2); stroke: var(--accent); stroke-width: 1.2; }
+.psa-shape.alt { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.psa-shape:hover { fill-opacity: .7; }
+.psa-state { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.psa-lbl { font: 700 13px var(--font-body); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.psa-sub { font: 500 10px var(--font-body); fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }

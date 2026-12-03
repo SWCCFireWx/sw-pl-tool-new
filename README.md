@@ -27,6 +27,21 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 | Calculations | — | How everything is calculated, with today's numbers, and a **How to** list of common tasks. |
 | Data Health | — | Anything that isn't working right: failed or late updates, stations not reporting, crews/IMTs not pulled, criteria changes. |
 
+## Recent additions (Dec 3)
+
+- **History & Data chart:** Start date / End date above the chart (the last 4 months to start; *Everything* shows
+  the whole archive), with 3-day and 7-day moving averages of new starts.
+- **Status definitions:** the IMTs and Crews tabs each have *What the statuses mean*: every code (AN, AG, AL, C,
+  O-R, U, UE; A, AL, AD, P, C, C-O, TI, R, MD, U, UD, UE, RE, RA, TP), its meaning, and how the tool counts it.
+- **PSA reference map:** drawn from the current NPSG PSA boundaries, which the scheduled job saves weekly to
+  `data/psa_boundaries.json` (the old map picture is no longer used).
+- **Removed from the site** (all automated now): the 7-Day paste box, the ERC/BI upload and the ERC/BI paste box.
+  An ERC/BI file in the repository's `uploads` folder still works as a backup.
+- **Excel workbooks, one tab per crew / team / station**, each tab listed by day (the last run of each day, newest
+  first): SWA Type 1 IHC, OOA Type 1 IHC and SWA Type 2IA (Model & Data); CIMTs, Type 3 IMTs (Model & Data);
+  FEMS ERC/BI stations, RAWS stations and ASOS/AWOS stations (History & Data). They're built in the browser from
+  the archive CSVs, which are still there for download too.
+
 ## How to (common tasks)
 
 The same list is on the site: **Calculations → 7 · How to**.
@@ -45,7 +60,7 @@ remembered in that browser.
 | Change weights or thresholds | Try them in **Season Review → Try different criteria**, then edit `js/config.js` and give `criteriaVersion.label` a new name (Data Health flags a change without one). |
 | Count SWA Type 2IA crews in the PL | Set `crewAvailability.includeT2IA: true` in `js/config.js`. The switch on the Crews page only changes your own view. |
 | Look up a past day | **History & Data → Look up a day**. |
-| Try changes on the site | Add `?edit` to the address; changes stay in your browser only. |
+| Try a different Fire Activity | Anyone can change the counts or pick a rating on the **Fire Activity / Complexity** tab, no account needed. It changes the PL in that browser only (a bar shows the published PL next to theirs, with **Clear my changes**) and ends at the next scheduled update. Everything else is view-only; `?edit` unlocks every tab, also in that browser only. |
 | Control who can change the data | GitHub → **Settings → Collaborators and teams** (Write access or higher can upload, edit and run the workflow). |
 | Install a new zip from Claude | Unzip, then on GitHub **Add file → Upload files** and drag in the contents (keep the folders), commit to `main`. The zip never contains the data files (`data/current.json`, `data/archive/`, `reports/`, `data/erc_bi_breakpoints.csv`, `decisions/pl_reasons.csv`), so uploading it doesn't overwrite them. |
 | Something looks wrong | Check **Data Health**, then the run's log under **Actions → Update PL data**. |
