@@ -201,9 +201,8 @@
         swaAvail, ooaAvail, totalAvail, ratio,
         swaRating: crewRatio(pool ? swaAvail / denom : 0),
         // No crews in the Southwest pool (all out of area or done for the season, e.g. every crew UE in winter):
-        // availability really is Minimum, but crews aren't counted in the PL score then (notCounted), so the off
-        // season doesn't raise the PL.
-        rating: pool ? crewRatio(ratio) : "Minimum", notCounted: !pool,
+        // rated Maximum (green on the inverted scale) so crews add nothing and the off season doesn't raise the PL.
+        rating: pool ? crewRatio(ratio) : "Maximum", notCounted: !pool,
         commitRatio: pool ? (swa.byStatus.C || 0) / denom : 0,
         commitment: crewRatio(pool ? (swa.byStatus.C || 0) / denom : 0),
       };
@@ -286,7 +285,7 @@
         const off = e.key === "crews" && crews && crews.notCounted; // off season: shown, not counted
         const mult = off ? 0 : table[ratings[e.key]] ?? 0;
         const weight = num(weights[e.key]) || 0;
-        return { ...e, rating: ratings[e.key], weight, multiplier: mult, contribution: round(weight * mult), ...(off ? { notCounted: "No crews in the Southwest pool (off season): not counted" } : {}) };
+        return { ...e, rating: ratings[e.key], weight, multiplier: mult, contribution: round(weight * mult), ...(off ? { notCounted: "No crews in the Southwest pool (off season): rated Maximum, adds nothing" } : {}) };
       });
       const score = round(elements.reduce((a, e) => a + e.contribution, 0));
       const weightTotal = round(elements.reduce((a, e) => a + e.weight, 0));

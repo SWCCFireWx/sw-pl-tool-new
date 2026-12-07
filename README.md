@@ -21,8 +21,8 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 - **MIA ERC stations:** stations that didn't report are flagged on the **ERC/BI** tab (a box at the top and "MIA"
   in the station table, with how many days in a row) and on Data Health.
 - The **PSA ERCy** tab is now called **ERC/BI**.
-- **Crews in the off season:** with every crew UE there are no crews in the Southwest pool, so availability shows
-  **Minimum** (not Maximum) but crews aren't counted in the score until some come back (`crews_counted` = no).
+- **Crews in the off season:** with every crew UE there are no crews in the Southwest pool, so crew availability is
+  rated **Maximum** (green) and adds nothing to the score (`crews_counted` = no in history.csv).
 
 ## What's on the site
 
@@ -185,8 +185,8 @@ criteria** as the archive grows.
 The 7-Day Outlook doesn't move Fire Activity: it's its own element. Crew availability = (available
 + prepositioned at SWCC) ÷ crews in the Southwest, where crews committed out of area come out of the count: with
 20 SWA crews and 5 out of area the Southwest has 15. Crews unavailable for the end of the season (UE) are
-left out the same way. In the off season (every crew UE) availability shows **Minimum**, but crews aren't counted in
-the score until some come back (`crews_counted` = no in history.csv), so the off season doesn't raise the PL. (To bring a 7-Day step back into Fire Activity,
+left out the same way. In the off season (every crew UE) crew availability is rated **Maximum** (green) and adds
+nothing to the score (`crews_counted` = no in history.csv), so the off season doesn't raise the PL. (To bring a 7-Day step back into Fire Activity,
 see the comments in `fireActivityModel` in `js/config.js`.)
 
 These thresholds are starting values in `fireActivityModel` in `js/config.js`. Tune them against the archive.

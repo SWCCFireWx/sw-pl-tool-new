@@ -13,8 +13,8 @@ t("seed data, shoulder season = PL1 score 0 (PL_Outcome sheet)", () => {
   assert.strictEqual(r.score, 0);
   assert.strictEqual(r.pl, 1);
   // crews: all 20 are UE (end of season), left out of the pool → nothing to rate (Maximum, adds nothing)
-  assert.deepStrictEqual(r.elements.map((e) => e.rating), ["Minimum", "Low", "Minimum", "Minimum", "Minimum"]);
-  assert.strictEqual(r.elements.find((e) => e.key === "crews").contribution, 0); // all crews UE: shown Minimum, not counted
+  assert.deepStrictEqual(r.elements.map((e) => e.rating), ["Minimum", "Low", "Maximum", "Minimum", "Minimum"]);
+  assert.strictEqual(r.elements.find((e) => e.key === "crews").contribution, 0); // all crews UE: rated Maximum, adds nothing
 });
 
 t("seed data, fire season weights = PL2 score 0.25 (PL_Outcome (2) sheet) when end-of-season crews count, 0.15 when left out", () => {
@@ -30,7 +30,7 @@ t("crews done for the season (UE) come out of the crew pool, like crews out of a
   const list = [...Array(10).fill({ status: "UE" }), ...Array(4).fill({ status: "A" }), ...Array(6).fill({ status: "C" })];
   const c = calc.crewSummary(list, []);
   assert.deepStrictEqual([c.total, c.offSeason, c.pool, c.totalAvail, Math.round(c.ratio * 100), c.rating], [20, 10, 10, 4, 40, "Moderate"]);
-  const off = calc.crewSummary(Array(20).fill({ status: "UE" }), []); assert.deepStrictEqual([off.rating, off.notCounted], ["Minimum", true]); // off season: Minimum, not counted
+  const off = calc.crewSummary(Array(20).fill({ status: "UE" }), []); assert.deepStrictEqual([off.rating, off.notCounted], ["Maximum", true]); // off season: Maximum (green), adds nothing
 });
 
 t("PL score boundaries follow MISC!E2:G6", () => {
