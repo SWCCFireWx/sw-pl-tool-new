@@ -1209,7 +1209,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-11,SW-05,RAWS,20611,SHADOW RIM,RH,22:09,66,"spike: 19 the hour before, 15 the hour after",dropped
 2026-07-11,SW-06N,RAWS,20601,GLOBE,RH,00:06,72,"spike: 20 the hour before, 31 the hour after",dropped
 2026-07-11,SW-06N,ASOS/AWOS,ASOS:PAN,Payson (PAN),gust,01:00,47,"far above the sustained wind (3 mph), but backed up: 47 mph gust the hour before",kept – wind event
-2026-07-11,SW-06S,ASOS/AWOS,ASOS:DMA,DAVIS-MONTHAN AFB (DMA),gust,01:00,81,"over 75 mph, but backed up: also gusty nearby: 56 mph at TUCSON INTL AIRPORT (TUS)",kept – wind event
+2026-07-11,SW-06S,ASOS/AWOS,ASOS:DMA,DAVIS-MONTHAN AFB (DMA),gust,01:00,81,over 75 mph; no station nearby gusted 65+ mph,dropped
 2026-07-11,SW-06S,ASOS/AWOS,ASOS:DUG,DOUGLAS BISBEE INTL (DUG),gust,01:00,33,"far above the sustained wind (0 mph), but backed up: RH jumped 15 points (outflow)",kept – wind event
 2026-07-11,SW-09,ASOS/AWOS,ASOS:HMN,HOLLOMAN AFB (HMN),gust,06:00,67,"far above the sustained wind (12 mph), but backed up: temperature fell 10 °F (outflow)",kept – wind event
 2026-07-11,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (16 mph),dropped
@@ -1220,7 +1220,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-12,SW-06S,RAWS,21302,HOPKINS,RH,08:19,95,"spike: 50 the hour before, 47 the hour after",dropped
 2026-07-12,SW-06S,RAWS,21202,SAGUARO,gust,00:08,67,"far above the sustained wind (3 mph), but backed up: temperature fell 22 °F (outflow)",kept – wind event
 2026-07-12,SW-11,RAWS,291408,SANDIA LAB,gust,06:53,0,lower than the sustained wind (8 mph),dropped
-2026-07-13,SW-02,ASOS/AWOS,ASOS:IGM,Kingman (IGM),gust,21:00,78,over 75 mph; no station nearby gusted 47+ mph,dropped
+2026-07-13,SW-02,ASOS/AWOS,ASOS:IGM,Kingman (IGM),gust,21:00,78,over 75 mph; no station nearby gusted 62+ mph,dropped
 2026-07-14,SW-02,ASOS/AWOS,ASOS:IGM,Kingman (IGM),min RH,,66,41 away from the other stations' median (26),dropped
 2026-07-14,SW-11,RAWS,291408,SANDIA LAB,hourly rain,16:53,29.77,outside 0–2,dropped
 2026-07-15,SW-06S,RAWS,21303,CANELO,gust,06:08,45,far above the sustained wind (3 mph); no station nearby gusted 40+ mph,dropped
@@ -1240,12 +1240,12 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-16,SW-06S,ASOS/AWOS,ASOS:OLS,NOGALES INTL AIRPORT (OLS),gust,21:00,53,"far above the sustained wind (5 mph), but backed up: temperature fell 14 °F (outflow)",kept – wind event
 2026-07-16,SW-11,RAWS,291408,SANDIA LAB,gust,06:53,0,lower than the sustained wind (4 mph),dropped
 2026-07-17,SW-06S,ASOS/AWOS,ASOS:DMA,DAVIS-MONTHAN AFB (DMA),gust,22:00,56,"far above the sustained wind (7 mph), but backed up: temperature fell 11 °F (outflow)",kept – wind event
-2026-07-17,SW-08,RAWS,20404,GREER,gust,20:35,98,over 75 mph; no station nearby gusted 49+ mph,dropped
+2026-07-17,SW-08,RAWS,20404,GREER,gust,20:35,98,over 75 mph; no station nearby gusted 74+ mph,dropped
 2026-07-17,SW-09,ASOS/AWOS,ASOS:ONM,Socorro (ONM),gust,01:00,31,far above the sustained wind (0 mph); no station nearby gusted 40+ mph,dropped
 2026-07-17,SW-12,RAWS,417103,THE BOWL,RH,02:38,9,"spike: 62 the hour before, 73 the hour after",dropped
 2026-07-17,SW-14N,RAWS,293104,CAPROCK,gust,00:40,53,"far above the sustained wind (2 mph), but backed up: RH jumped 15 points (outflow)",kept – wind event
 2026-07-18,SW-06N,RAWS,20609,HILLTOP,min RH,,72,36 away from the other stations' median (36),dropped
-2026-07-18,SW-06N,RAWS,20606,TONTO BASIN,gust,18:11,94,over 75 mph; no station nearby gusted 47+ mph,dropped
+2026-07-18,SW-06N,RAWS,20606,TONTO BASIN,gust,18:11,94,over 75 mph; no station nearby gusted 71+ mph,dropped
 2026-07-18,SW-06S,RAWS,21005,COLUMBINE,min RH,,77,33 away from the other stations' median (45),dropped
 2026-07-18,SW-09,RAWS,292103,BOSQUE,gust,02:50,138,outside 0–130,dropped
 2026-07-18,SW-13,ASOS/AWOS,ASOS:SXU,Santa Rosa (SXU),gust,00:00,17,lower than the sustained wind (20 mph),dropped
@@ -1272,6 +1272,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-23,SW-02,ASOS/AWOS,ASOS:IGM,Kingman (IGM),max gust,01:00,68,"43 mph above the other stations, but backed up: temperature fell 16 °F (outflow)",kept – wind event
 2026-07-23,SW-06S,ASOS/AWOS,ASOS:SAD,SAFFORD MUNICIPAL (SAD),gust,04:00,31,"far above the sustained wind (0 mph), but backed up: 44 mph gust the hour before",kept – wind event
 2026-07-24,SW-09,ASOS/AWOS,ASOS:ABQ,ALBUQUERQUE INTL (ABQ),gust,00:00,78,"over 75 mph, but backed up: 63 mph gust the hour before",kept – wind event
+2026-07-24,SW-09,ASOS/AWOS,ASOS:ABQ,ALBUQUERQUE INTL (ABQ),max gust,00:00,78,"46 mph above the other stations, but backed up: 63 mph gust the hour before",kept – wind event
 2026-07-24,SW-09,ASOS/AWOS,ASOS:ONM,Socorro (ONM),RH,20:00,65,"spike: 17 the hour before, 24 the hour after",dropped
 2026-07-24,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,173,outside 0–130,dropped
 2026-07-24,SW-11,RAWS,291408,SANDIA LAB,hourly rain,16:53,10.84,outside 0–2,dropped
@@ -1303,8 +1304,8 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,07:53,0,lower than the sustained wind (4 mph),dropped
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,10:53,0,lower than the sustained wind (7 mph),dropped
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,11:53,0,lower than the sustained wind (6 mph),dropped
-2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,125,over 75 mph; no station nearby gusted 63+ mph,dropped
-2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,20:53,80,over 75 mph; no station nearby gusted 48+ mph,dropped
+2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,125,over 75 mph; no station nearby gusted 94+ mph,dropped
+2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,20:53,80,over 75 mph; no station nearby gusted 64+ mph,dropped
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,22:53,56,"far above the sustained wind (6 mph), but backed up: rain at the same time",kept – wind event
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,0,lower than the sustained wind (5 mph),dropped
 2026-07-28,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,0,lower than the sustained wind (7 mph),dropped
@@ -1319,7 +1320,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-07-30,SW-12,RAWS,293003,MESCAL,RH,23:41,82,"spike: 41 the hour before, 38 the hour after",dropped
 2026-07-31,SW-08,RAWS,20401,ALPINE,RH,22:16,82,"spike: 36 the hour before, 40 the hour after",dropped
 2026-08-01,SW-06S,ASOS/AWOS,ASOS:SAD,SAFFORD MUNICIPAL (SAD),gust,01:00,56,"far above the sustained wind (8 mph), but backed up: temperature fell 11 °F (outflow)",kept – wind event
-2026-08-01,SW-09,RAWS,292903,DRIPPING SPRINGS,gust,00:26,78,"over 75 mph, but backed up: also gusty nearby: 53 mph at Lordsburg (LSB)",kept – wind event
+2026-08-01,SW-09,RAWS,292903,DRIPPING SPRINGS,gust,00:26,78,over 75 mph; no station nearby gusted 62+ mph,dropped
 2026-08-01,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,3,lower than the sustained wind (12 mph),dropped
 2026-08-01,SW-12,RAWS,417103,THE BOWL,RH,21:38,44,"spike: 86 the hour before, 85 the hour after",dropped
 2026-08-01,SW-13,ASOS/AWOS,ASOS:SXU,Santa Rosa (SXU),gust,23:00,36,"far above the sustained wind (1 mph), but backed up: temperature fell 18 °F (outflow)",kept – wind event
@@ -1355,7 +1356,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,08:53,0,lower than the sustained wind (6 mph),dropped
 2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,09:53,0,lower than the sustained wind (9 mph),dropped
 2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,11:53,0,lower than the sustained wind (8 mph),dropped
-2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,113,over 75 mph; no station nearby gusted 57+ mph,dropped
+2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,113,over 75 mph; no station nearby gusted 85+ mph,dropped
 2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (5 mph),dropped
 2026-08-06,SW-11,RAWS,291408,SANDIA LAB,gust,05:53,0,lower than the sustained wind (3 mph),dropped
 2026-08-07,SW-03,RAWS,21502,OATMAN,gust,14:52,0,lower than the sustained wind (8 mph),dropped
