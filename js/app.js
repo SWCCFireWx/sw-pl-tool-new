@@ -22,7 +22,7 @@
     { id: "imt", label: "IMTs", el: "imt" },
     { id: "crews", label: "Crews", el: "crews" },
     { id: "outlook", label: "7-Day Outlook", el: "outlook" },
-    { id: "danger", label: "PSA ERCy", el: "danger" },
+    { id: "danger", label: "ERC/BI", el: "danger" },
     { id: "briefing", label: "Briefing & Export" },
     { id: "history", label: "History & Data" },
     { id: "review", label: "Season Review" },
@@ -472,7 +472,7 @@
     const rows = groups.map(([g, label]) => `<tr class="group-row"><td colspan="5">${label}</td></tr>` +
       r.elements.filter((e) => e.group === g && (e.inPl !== false || e.weight)).map((e) => `
         <tr data-r="${sev(e.rating, e.inverted)}">
-          <td class="el-name"><a href="#${viewFor[e.key]}">${esc(e.name)}</a>${e.inverted ? `<div class="muted small">${e.weight ? "Inverted scale: less available, higher PL" : "Counted inside Fire Activity (resources busy in the Southwest)"}</div>` : ""}</td>
+          <td class="el-name"><a href="#${viewFor[e.key]}">${esc(e.name)}</a>${e.notCounted ? `<div class="muted small">${esc(e.notCounted)}</div>` : e.inverted ? `<div class="muted small">${e.weight ? "Inverted scale: less available, higher PL" : "Counted inside Fire Activity (resources busy in the Southwest)"}</div>` : ""}</td>
           <td>${chip(e.rating, false, e.inverted)}</td>
           <td class="num">${fmt2(e.weight)}</td>
           <td><div class="contrib"><div class="track" title="${fmt3(e.contribution)} of ${fmt2(e.weight)}">
@@ -575,6 +575,7 @@
       <footer class="rep-foot"><span>SWA PL tool (new model) · criteria ${esc((state.criteria || {}).label || "")}</span><span>PL1 &lt; 0.151 ≤ PL2 &lt; 0.386 ≤ PL3 &lt; 0.62 ≤ PL4 &lt; 0.851 ≤ PL5 · PL3+ needs fire on the ground</span><span>Generated ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span></footer>
     </article>`;
   };
+  AFTER.danger = [() => { if (!health.ercStations) loadHealthExtras(); }];
   AFTER.briefing = [() => { const b = $("#f-brief"); if (b) b.value = briefText(); }, checkLatestFiles];
   async function checkLatestFiles() {
     const box = $("#latest-files");
@@ -810,6 +811,7 @@
       <div class="metric" data-r="${sev(c.rating, true)}"><span class="label">Total availability ${chip(c.rating, false, true)}</span>
         <span class="muted small">SWA only: ${chip(c.swaRating, false, true)}</span>
         <span class="why">Available = A, AG, AD, plus P at SWCC${C.crewAvailability.includeOOAAvailable ? ", for SWA and OOA crews" : "; OOA crews count only when prepositioned at SWCC"}, divided by the crews in the Southwest (SWA crews minus those committed out of area, C-O). Ratio ≥ 100% → Maximum · &gt;60% High · &gt;39% Moderate · &gt;11% Low · otherwise Minimum.</span></div>
+      ${c.notCounted ? `<p class="warn small">No crews in the Southwest pool${c.offSeason ? ` (${c.offSeason} unavailable for the end of the season, UE)` : ""}: availability is Minimum, but crews <b>aren't counted in the PL score</b> until some come back, so the off season doesn't raise the PL.</p>` : ""}
       <div class="legend">${counts || `<span class="muted">No crews listed.</span>`}</div>`;
   };
 
@@ -908,8 +910,9 @@
   const showVal = (v) => (v === "" || v === undefined || v === null ? "" : Math.round(parseFloat(v) * 10) / 10);
   let lastImport = null;
   VIEW.danger = () => `
-    ${head("PSA ERCy Values (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. You can still upload a file, paste rows or type values in. The PL uses the ERCy percentiles; BIy is recorded for reference.",
+    ${head("ERC/BI: PSA ERCy and BIy (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. You can still upload a file, paste rows or type values in. The PL uses the ERCy percentiles; BIy is recorded for reference.",
       `<div class="row"><label class="field"><span>Updated</span><input type="date" id="f-erc-date" data-path="danger.date" value="${esc(state.danger.date)}"></label></div>`)}
+    <section class="panel" id="mia-box">${miaBox()}</section>
     <section class="panel">
       <div class="src-text">
           <p><span class="k">Data source</span> <b>${esc(state.danger.source || "Manual entry")}</b>${state.danger.fetchedAt ? `<span class="muted"> · loaded ${fmtDate(state.danger.fetchedAt, true)}</span>` : ""}</p>
@@ -943,13 +946,13 @@
     const rows = Object.entries(byPsa).map(([psa, list]) => {
       const r = state.danger.rows[psa] || {}, bp = N && N.BREAKPOINTS[psa];
       return list.map((x, i) => `<tr${i === 0 ? ' class="grp"' : ""}>${i === 0 ? `<td class="psa-id" rowspan="${list.length}">${psa}</td>` : ""}<td>${esc(x.name)} <span class="muted small">${x.id}</span></td>
-        <td class="num">${x.reported ? x.erc : `<span class="warn-t">not reported</span>`}</td><td class="num">${x.reported ? dash1(x.bi) : ""}</td>
+        <td class="num">${x.reported ? x.erc : `<span class="mia-tag" title="Didn't report for this day; left out of the PSA average">MIA${miaStreak(x.id) > 1 ? ` · ${miaStreak(x.id)} days` : ""}</span>`}</td><td class="num">${x.reported ? dash1(x.bi) : ""}</td>
         ${i === 0 ? `<td class="num" rowspan="${list.length}"><b>${showVal(r.ercVal)}</b> → ${pctLabel(r.ercPct) === "<50" ? "&lt;50th" : `${showVal(r.ercPct)}th`}</td><td class="num" rowspan="${list.length}">${showVal(r.biVal)} → ${pctLabel(r.biPct) === "<50" ? "&lt;50th" : `${showVal(r.biPct)}th`}</td>
         <td class="small muted" rowspan="${list.length}">${bp ? `${bp.erc.p50} / ${bp.erc.p75} / ${bp.erc.p85} / ${bp.erc.p90} / ${bp.erc.p97}` : ""}</td>` : ""}</tr>`).join("");
     }).join("");
     return `<section class="panel"><div class="panel-head"><h3>Stations behind the PSA values · ${fmtDate(state.danger.date)}</h3><span class="muted small">${esc(state.danger.source || "")}</span></div>
       <div class="table-wrap"><table class="erc-stations"><thead><tr><th>PSA</th><th>Station</th><th class="num">ERC (daily max)</th><th class="num">BI (daily max)</th><th class="num">PSA ERCy → percentile</th><th class="num">PSA BI → percentile</th><th>ERC breakpoints 50 / 75 / 85 / 90 / 97th</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="muted small">ERCy = the stations' ERC added up, rounded up to a whole number, then divided by the number of stations that reported; BI = the plain average. A station that didn't report is left out of its PSA's average. Percentiles: ERCy 97 / 90 / 85 / 75 / 50, otherwise 45; BI 97 / 90 / 75 / 50, otherwise 45, at the breakpoints below.</p></section>
+      <p class="muted small">ERCy = the stations' ERC added up, rounded up to a whole number, then divided by the number of stations that reported; BI = the plain average. A station that didn't report is left out of its PSA's average. Percentiles: ERCy 97 / 90 / 85 / 75 / 50, otherwise &lt;50; BI 97 / 90 / 75 / 50, otherwise &lt;50, at the breakpoints below.</p></section>
       ${breakpointTable()}`;
   }
   function breakpointTable() {
@@ -1787,11 +1790,34 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
   async function loadHealthExtras1() {
     const W = window.PL_ARCHIVE || {};
     const get = async (url) => { try { const r = await fetch(url, { cache: "no-store" }); return r.ok ? csvObjects(await r.text()) : []; } catch (e) { return []; } };
-    [health.reasons, health.compare] = await Promise.all([W.reasons || get("decisions/pl_reasons.csv"), W.plCompare || get("data/archive/pl_compare.csv")]);
+    [health.reasons, health.compare, health.ercStations] = await Promise.all([W.reasons || get("decisions/pl_reasons.csv"), W.plCompare || get("data/archive/pl_compare.csv"), get("data/archive/ercy_stations_daily.csv")]);
     refreshHealthBadge();
     if (view === "health") { const s = $("#summary"); if (s) s.innerHTML = SUMMARY.health(); }
+    const mb = $("#mia-box"); if (mb) mb.innerHTML = miaBox();
   }
   /* Every check: { area, level: "bad" | "warn" | "info" | "ok", title, detail } */
+  /* How many days in a row (ending with the current ERC/BI day) an ERC station hasn't reported */
+  function miaStreak(id) {
+    const rows = health.ercStations; if (!rows || !rows.length) return 1;
+    const seen = new Map(); // date → reported?
+    for (const r of rows) if (String(r.station_id) === String(id)) seen.set(r.date, r.reported === "yes" || r.reported === "true");
+    let n = 0, d = state.danger.date;
+    while (d && seen.has(d) && !seen.get(d)) { n++; d = Review.addDays(d, -1); }
+    return Math.max(1, n);
+  }
+  /* MIA (not reporting) ERC stations for the current ERC/BI day, for the ERC/BI tab and Data Health */
+  function miaStations() {
+    const st = (state.danger && state.danger.stations) || [];
+    return [...new Map(st.filter((x) => !x.reported).map((x) => [x.id, x])).values()].map((x) => ({ ...x, psas: st.filter((y) => y.id === x.id).map((y) => y.psa), days: miaStreak(x.id) }));
+  }
+  function miaBox() {
+    const m = miaStations();
+    if (!(state.danger && state.danger.stations && state.danger.stations.length)) return "";
+    if (!m.length) return `<p class="import-ok small">All ${new Set(state.danger.stations.map((x) => x.id)).size} ERC stations reported for ${fmtDate(state.danger.date)}.</p>`;
+    return `<div class="mia-box"><p><b>MIA: ${m.length} ERC station${m.length > 1 ? "s" : ""} didn't report for ${fmtDate(state.danger.date)}</b> and ${m.length > 1 ? "are" : "is"} left out of ${m.length > 1 ? "their PSAs'" : "its PSA's"} ERCy/BIy.</p>
+      <ul class="small">${m.map((x) => `<li><b>${esc(x.name)}</b> ${x.id} · ${esc(x.psas.join(", "))}${x.days > 1 ? ` · <b>${x.days} days in a row</b>` : ""}</li>`).join("")}</ul>
+      <p class="muted small">If a station stays MIA for days, check it in FEMS or with the station owner. Each day's list is archived (ercy_stations_daily.csv, "reported").</p></div>`;
+  }
   function healthChecks() {
     const out = [], add = (area, level, title, detail = "") => out.push({ area, level, title, detail });
     const H = state.health || {}, steps = H.steps || {}, now = mtNow(), today = now.slice(0, 10), yday = Review.addDays(today, -1);
@@ -1799,7 +1825,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     // the scheduled updates themselves
     const last = H.run || state.meta.asOf;
     const lh = hoursSince(last);
-    if (lh > 26) add("Updates", "bad", `No update for ${ago(last)}`, "The job runs at 8 AM and 9 PM Mountain. Check the repository's Actions tab: a run may have failed, or GitHub may have skipped it.");
+    if (lh > 26) add("Updates", "bad", `No update since ${fmtDate(last, true)} (${ago(last)})`, "The job runs at 8 AM and 9 PM Mountain. Everything on the site is from that update, so the other dates below are old for the same reason. On GitHub, open Actions → Update PL data: a red or cancelled run shows what stopped it; Run workflow starts one now.");
     else if (lh > 14) add("Updates", "warn", `Last update ${ago(last)}`, "One scheduled update seems to have been skipped or delayed; the next one should catch up.");
     else add("Updates", "ok", `Last update ${ago(last)}`, `${fmtDate(last, true)}${H.trigger ? ` (${H.trigger === "schedule" ? "scheduled" : H.trigger === "push" ? "started by an upload" : "started by hand"})` : ""}`);
     for (const [label, st] of Object.entries(steps)) if (!st.ok) add(label.replace(/ \(.*\)$/, ""), "bad", `Failed on the ${fmtDate(st.at, true)} update`, `${st.msg || ""}${st.lastOk ? ` Last worked ${fmtDate(st.lastOk, true)}.` : ""} The site keeps the last good data.`);
@@ -1818,7 +1844,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (Array.isArray(d.stations) && d.stations.length) {
       const N = window.PL_NFDRS, reported = new Set(d.stations.filter((x) => x.reported).map((x) => x.id)), total = N ? N.ALL_IDS.length : 40;
       const missing = d.stations.filter((x) => !x.reported);
-      if (reported.size < total) add("ERC / BI", reported.size < total - 4 ? "bad" : "warn", `${total - reported.size} of ${total} ERC stations didn't report`, `Left out of their PSA's average: ${[...new Map(missing.map((x) => [x.id, `${x.name} (${x.psa})`])).values()].join(", ")}`);
+      if (reported.size < total) add("ERC / BI", reported.size < total - 4 ? "bad" : "warn", `MIA: ${total - reported.size} of ${total} ERC stations didn't report for ${fmtDate(d.date)}`, `${[...new Map(missing.map((x) => [x.id, `${x.name} ${x.id} (${x.psa})${miaStreak(x.id) > 1 ? `, ${miaStreak(x.id)} days in a row` : ""}`])).values()].join("; ")}. Each is left out of its PSA's average (the ERC/BI tab shows which). If one stays MIA for days, check the station in FEMS or with the station owner.`);
       const empty = Object.entries(d.rows || {}).filter(([, x]) => x.stations === 0).map(([k]) => k);
       if (empty.length) add("ERC / BI", "bad", `No ERC station reported in ${empty.join(", ")}`, "Those PSAs have no ERCy today.");
     }
@@ -1883,6 +1909,16 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (bf && (bf.ercy || bf.weather)) add("Archive", "info", `Still filling in the archive back to ${fmtDate(bf.from)}`, `${bf.ercy ? `${bf.ercy} days of ERC/BI` : ""}${bf.ercy && bf.weather ? " and " : ""}${bf.weather ? `${bf.weather} days of weather (about ${Math.ceil(bf.weather / ((C.autoData.backfill || {}).weatherDaysPerRun || 30))} more runs)` : ""} to go.`);
     const gu = H.backfillGaveUp || {};
     if ((gu.ercy || []).length || (gu.weather || []).length) add("Archive", "warn", "Some past days couldn't be filled in", `FEMS had nothing after 3 tries for: ${[...(gu.ercy || []).map((x) => `${x} ERC/BI`), ...(gu.weather || []).map((x) => `${x} weather`)].slice(0, 12).join(", ")}`);
+    // When the updates themselves stopped, every source looks old for that one reason: fold those into one line.
+    if (lh > 26) {
+      const stale = /last pulled|is from|only through|isn't in yet|hasn't been updated/i;
+      const folded = out.filter((x) => x.area !== "Updates" && x.level !== "ok" && stale.test(x.title));
+      if (folded.length) {
+        const keep = out.filter((x) => !folded.includes(x));
+        keep.splice(1, 0, { area: "Because of that", level: "warn", title: `${[...new Set(folded.map((x) => x.area))].join(", ")}: from the last update`, detail: "They'll catch up on the next update that runs." });
+        return keep;
+      }
+    }
     return out;
   }
   function refreshHealthBadge() {
@@ -1992,7 +2028,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
           <p class="calc-result">97+: ${r.danger.bins.p97plus} · 90–96: ${r.danger.bins.p90to96} · 50–89: ${r.danger.bins.p50to89} · under 50: ${r.danger.bins.below50} → ${chip(r.danger.rating)}</p></div>
       </div>
       <div class="grid-2">
-        <div><h4>Crew availability</h4><p class="small">(Available + prepositioned at SWCC) ÷ crews in the Southwest: SWA crews (plus Type 2IA crews if they're switched on) minus those committed out of area (C-O). 20 crews with 5 out of area means 15 in the Southwest. Crews done for the season (UE) are left out too, so with every crew UE (the off season) crew availability adds nothing. Weight ${fmt2(r.weights.crews)} in the PL score (inverted: fewer available, higher PL).${cr.offSeason ? ` Today ${cr.offSeason} UE left out.` : ""} Today ${cr.totalAvail} ÷ ${cr.pool} = ${Math.round(cr.ratio * 100)}% → ${chip(cr.rating, false, true)}${cr.committedOut ? ` (${cr.committedOut} out of area left out)` : ""}. SWA Type 2IA crews: ${cr.includeT2IA ? "counted" : "not counted"} (<code>crewAvailability.includeT2IA</code>).</p></div>
+        <div><h4>Crew availability</h4><p class="small">(Available + prepositioned at SWCC) ÷ crews in the Southwest: SWA crews (plus Type 2IA crews if they're switched on) minus those committed out of area (C-O). 20 crews with 5 out of area means 15 in the Southwest. Crews done for the season (UE) are left out too. With every crew UE (the off season) there are no crews in the pool: availability shows Minimum, but crews aren't counted in the score until some come back. Weight ${fmt2(r.weights.crews)} in the PL score (inverted: fewer available, higher PL).${cr.offSeason ? ` Today ${cr.offSeason} UE left out.` : ""} Today ${cr.totalAvail} ÷ ${cr.pool} = ${Math.round(cr.ratio * 100)}% → ${chip(cr.rating, false, true)}${cr.committedOut ? ` (${cr.committedOut} out of area left out)` : ""}. SWA Type 2IA crews: ${cr.includeT2IA ? "counted" : "not counted"} (<code>crewAvailability.includeT2IA</code>).</p></div>
       </div>`);
     // 5. Weather checks
     const s5 = section("4 · Weather data checks (RAWS + ASOS/AWOS)", `

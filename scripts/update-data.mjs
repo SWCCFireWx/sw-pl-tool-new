@@ -18,6 +18,13 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const require = createRequire(import.meta.url);
+// Every web request gives up after 4 minutes, so one source that hangs (FEMS, SharePoint, IEM, WFIGS…) can't stall
+// the whole run until GitHub kills it with nothing saved. A request that gives up counts as that step failing,
+// the other steps still run, and Data Health shows which one.
+{
+  const FETCH_TIMEOUT_MS = 4 * 60 * 1000, plain = globalThis.fetch;
+  if (plain) globalThis.fetch = (url, opts = {}) => plain(url, opts && opts.signal ? opts : { ...opts, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+}
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const C = require(join(root, "js/config.js"));
 const S = require(join(root, "js/sources.js"))(C, globalThis.fetch);

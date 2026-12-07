@@ -546,3 +546,7 @@ td.pct-ro[data-bin="3"] { background: var(--b3); color: var(--b-ink-dark); }
   .rep-page2 .chart svg { max-height: 2.1in; }
   .rep-facts { grid-template-columns: repeat(3, 1fr); }
 }
+/* MIA (not reporting) ERC stations */
+.mia-box { border-left: 4px solid var(--r-high, #d9822b); background: var(--surface-2); padding: 10px 14px; border-radius: 6px; }
+.mia-box p { margin: 2px 0; } .mia-box ul { margin: 6px 0; padding-left: 20px; }
+.mia-tag { display: inline-block; font-weight: 700; font-size: .78rem; padding: 1px 7px; border-radius: 4px; background: #c0392b; color: #fff; white-space: nowrap; }
