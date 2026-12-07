@@ -47,7 +47,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 350   # a backfill from Jan 1 re-pulls a year of weather and can take a few hours
+    # 2 hours for the regular updates; a backfill started by hand from a date can take a few hours
+    timeout-minutes: ${{ github.event.inputs.backfill_from != '' && github.event.inputs.backfill_from != null && 350 || 120 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -113,3 +114,4 @@ jobs:
             sleep $((attempt * 5))
           done
           echo "Could not save after 5 tries."; exit 1
+
