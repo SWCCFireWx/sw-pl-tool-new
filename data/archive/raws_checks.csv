@@ -977,13 +977,13 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,09:53,0,lower than the sustained wind (3 mph),dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,10:53,0,lower than the sustained wind (4 mph),dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,11:53,0,lower than the sustained wind (3 mph),dropped
-2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,115,over 75 mph; no station nearby gusted 58+ mph,dropped
-2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,80,over 75 mph; no station nearby gusted 48+ mph,dropped
+2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,115,over 75 mph; no station nearby gusted 86+ mph,dropped
+2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,80,over 75 mph; no station nearby gusted 64+ mph,dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,1,lower than the sustained wind (7 mph),dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (8 mph),dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (4 mph),dropped
 2026-05-14,SW-11,RAWS,291408,SANDIA LAB,gust,05:53,0,lower than the sustained wind (6 mph),dropped
-2026-05-14,SW-12,RAWS,417103,THE BOWL,gust,05:38,111,over 75 mph; no station nearby gusted 56+ mph,dropped
+2026-05-14,SW-12,RAWS,417103,THE BOWL,gust,05:38,111,over 75 mph; no station nearby gusted 83+ mph,dropped
 2026-05-15,SW-08,RAWS,292013,MOGOLLON,hourly rain,20:13,180.02,outside 0–2,dropped
 2026-05-15,SW-11,RAWS,291408,SANDIA LAB,gust,06:53,0,lower than the sustained wind (3 mph),dropped
 2026-05-16,SW-06N,ASOS/AWOS,ASOS:IWA,WILLIAMS AFB/CHANDL (IWA),wind,18:00,113,outside 0–80,dropped
@@ -993,10 +993,10 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-05-17,SW-06S,ASOS/AWOS,ASOS:AVQ,Tucson - Marana (AVQ),gust,03:00,21,lower than the sustained wind (25 mph),dropped
 2026-05-17,SW-12,RAWS,417103,THE BOWL,gust,14:38,170,outside 0–130,dropped
 2026-05-17,SW-12,RAWS,417103,THE BOWL,gust,00:38,145,outside 0–130,dropped
-2026-05-17,SW-12,RAWS,417103,THE BOWL,gust,08:38,76,over 75 mph; no station nearby gusted 46+ mph,dropped
+2026-05-17,SW-12,RAWS,417103,THE BOWL,gust,08:38,76,over 75 mph; no station nearby gusted 61+ mph,dropped
 2026-05-18,SW-11,RAWS,291408,SANDIA LAB,hourly rain,10:53,16.48,outside 0–2,dropped
 2026-05-18,SW-11,RAWS,291408,SANDIA LAB,hourly rain,11:53,2.52,outside 0–2,dropped
-2026-05-18,SW-12,RAWS,417103,THE BOWL,gust,14:38,90,"over 75 mph, but backed up: also gusty nearby: 64 mph at SMOKEY BEAR",kept – wind event
+2026-05-18,SW-12,RAWS,417103,THE BOWL,gust,14:38,90,over 75 mph; no station nearby gusted 72+ mph,dropped
 2026-05-18,SW-12,RAWS,417103,THE BOWL,gust,03:38,61,"far above the sustained wind (0 mph), but backed up: also gusty nearby: 40 mph at DUNKEN",kept – wind event
 2026-05-19,SW-02,ASOS/AWOS,ASOS:P52,Cottonwood (P52),gust,18:00,12,lower than the sustained wind (16 mph),dropped
 2026-05-19,SW-10,ASOS/AWOS,ASOS:N24,Questa (N24),gust,01:00,43,"far above the sustained wind (0 mph), but backed up: RH jumped 17 points (outflow)",kept – wind event
@@ -1006,7 +1006,7 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-05-19,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (7 mph),dropped
 2026-05-19,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (6 mph),dropped
 2026-05-19,SW-11,RAWS,291408,SANDIA LAB,gust,05:53,0,lower than the sustained wind (13 mph),dropped
-2026-05-19,SW-12,RAWS,417103,THE BOWL,gust,06:38,92,over 75 mph; no station nearby gusted 46+ mph,dropped
+2026-05-19,SW-12,RAWS,417103,THE BOWL,gust,06:38,92,over 75 mph; no station nearby gusted 69+ mph,dropped
 2026-05-20,SW-11,RAWS,291408,SANDIA LAB,wind,19:53,195,outside 0–80,dropped
 2026-05-20,SW-11,RAWS,291408,SANDIA LAB,hourly rain,19:53,3.48,outside 0–2,dropped
 2026-05-20,SW-11,RAWS,291408,SANDIA LAB,hourly rain,20:53,2.52,outside 0–2,dropped
@@ -1018,11 +1018,11 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,09:53,0,lower than the sustained wind (15 mph),dropped
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,10:53,0,lower than the sustained wind (11 mph),dropped
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,11:53,0,lower than the sustained wind (12 mph),dropped
-2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,87,over 75 mph; no station nearby gusted 52+ mph,dropped
+2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,87,over 75 mph; no station nearby gusted 70+ mph,dropped
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (5 mph),dropped
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (4 mph),dropped
 2026-05-23,SW-11,RAWS,291408,SANDIA LAB,gust,05:53,0,lower than the sustained wind (3 mph),dropped
-2026-05-24,SW-06N,RAWS,20608,SAN CARLOS #1,gust,18:14,96,over 75 mph; no station nearby gusted 48+ mph,dropped
+2026-05-24,SW-06N,RAWS,20608,SAN CARLOS #1,gust,18:14,96,over 75 mph; no station nearby gusted 72+ mph,dropped
 2026-05-24,SW-10,ASOS/AWOS,ASOS:RTN,RATON/CREWS FLD (RTN),gust,22:00,38,"far above the sustained wind (0 mph), but backed up: 58 mph gust the hour before",kept – wind event
 2026-05-25,SW-06S,ASOS/AWOS,ASOS:E77,San Manuel (E77),gust,19:00,12,lower than the sustained wind (18 mph),dropped
 2026-05-25,SW-08,RAWS,292504,BURRO MOUNTAIN,gust,02:59,57,"far above the sustained wind (8 mph), but backed up: RH jumped 32 points (outflow)",kept – wind event
