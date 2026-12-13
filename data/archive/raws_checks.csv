@@ -2202,3 +2202,4 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-12-08,SW-11,RAWS,291408,SANDIA LAB,max gust,23:53,58,"45 mph above the other stations, but backed up: RH jumped 24 points (outflow)",kept – wind event
 2026-12-10,SW-11,RAWS,291408,SANDIA LAB,hourly rain,08:53,3.35,outside 0–2,dropped
 2026-12-11,SW-12,RAWS,417103,THE BOWL,gust,06:38,39,"far above the sustained wind (0 mph), but backed up: RH jumped 20 points (outflow)",kept – wind event
+2026-12-12,SW-01,ASOS/AWOS,ASOS:GCN,GRAND CANYON PARK (GCN),min RH,,65,38 away from the other stations' median (28),dropped
