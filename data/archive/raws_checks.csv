@@ -2203,3 +2203,21 @@ date,psa,network,station_id,station,field,hour,value,reason,action
 2026-12-10,SW-11,RAWS,291408,SANDIA LAB,hourly rain,08:53,3.35,outside 0–2,dropped
 2026-12-11,SW-12,RAWS,417103,THE BOWL,gust,06:38,39,"far above the sustained wind (0 mph), but backed up: RH jumped 20 points (outflow)",kept – wind event
 2026-12-12,SW-01,ASOS/AWOS,ASOS:GCN,GRAND CANYON PARK (GCN),min RH,,65,38 away from the other stations' median (28),dropped
+2026-12-13,SW-02,RAWS,20508,HUMBUG CREEK,gust,14:48,82,"over 75 mph, but backed up: sustained wind 60 mph",kept – wind event
+2026-12-13,SW-02,RAWS,20508,HUMBUG CREEK,max gust,14:48,82,"50 mph above the other stations, but backed up: sustained wind 60 mph",kept – wind event
+2026-12-13,SW-02,ASOS/AWOS,ASOS:IFP,BULL HEAD CITY (IFP),gust,03:00,21,lower than the sustained wind (25 mph),dropped
+2026-12-13,SW-10,ASOS/AWOS,ASOS:LVS,LAS VEGAS MUNICIPAL (LVS),min RH,,80,44 away from the other stations' median (36),dropped
+2026-12-13,SW-10,ASOS/AWOS,ASOS:RTN,RATON/CREWS FLD (RTN),min RH,,78,43 away from the other stations' median (35),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,07:53,0,lower than the sustained wind (3 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,12:53,0,lower than the sustained wind (3 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,13:53,0,lower than the sustained wind (4 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,16:53,111,over 75 mph; no station nearby gusted 83+ mph,dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,23:53,59,far above the sustained wind (3 mph); no station nearby gusted 40+ mph,dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,00:53,0,lower than the sustained wind (11 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,01:53,0,lower than the sustained wind (7 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,02:53,0,lower than the sustained wind (12 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,03:53,0,lower than the sustained wind (10 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,04:53,0,lower than the sustained wind (9 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,05:53,0,lower than the sustained wind (6 mph),dropped
+2026-12-13,SW-11,RAWS,291408,SANDIA LAB,gust,06:53,0,lower than the sustained wind (12 mph),dropped
+2026-12-13,SW-11,ASOS/AWOS,ASOS:CQC,CLINES CORNERS (CQC),min RH,,63,33 away from the other stations' median (30),dropped
