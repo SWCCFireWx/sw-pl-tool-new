@@ -49,6 +49,13 @@
       }
       return lv;
     }
+    /* Off season = outside the fire season dates (MM-DD, inclusive) in fireActivityModel.offSeasonQuiet */
+    function isOffSeason(date, Q = C.fireActivityModel.offSeasonQuiet) {
+      const md = String(date || "").slice(5, 10);
+      if (!Q || !/^\d{2}-\d{2}$/.test(md)) return false;
+      const [a, b] = Q.fireSeason || ["04-01", "09-30"];
+      return md < a || md > b;
+    }
     function fireActivity(fire, ctx = {}) {
       const M = C.fireActivityModel;
       const complex = num(fire.complex) || 0;
@@ -81,10 +88,16 @@
             steps.push({ kind: "outlook", why: `7-day outlook rising (${round(front, 1)} → ${round(back, 1)}) with ${highDays} high-risk PSA-days` });
         }
       }
-      const computed = R[Math.min(4, idx(demand) + steps.length)];
+      // Off-season quiet: Oct–Mar with every PSA's ERCy under the 50th, a little fire (demand up to Low) with no
+      // IMTs or crews busy in the Southwest leaves Fire Activity at Minimum.
+      const Q = M.offSeasonQuiet, dn = ctx.danger;
+      const below50 = dn && dn.bins && dn.bins.p50to89 + dn.bins.p90to96 + dn.bins.p97plus === 0 && (dn.bins.below50 || 0) > 0;
+      const quiet = Boolean(Q && Q.enabled && demand !== "Minimum" && idx(demand) <= idx(Q.holdUpTo || "Low") && !steps.length && below50 && isOffSeason(ctx.date));
+      const computed = quiet ? "Minimum" : R[Math.min(4, idx(demand) + steps.length)];
       const mode = fire.override ? "override" : M.enabled ? (fire.fetchedAt ? "auto" : "calculated") : "manual";
       const rating = mode === "override" ? fire.override : mode === "manual" ? fire.rating || "Minimum" : computed;
-      return { rating, mode, computed, complex, t3, total, suggested: large, large, startsAvg, startsRating, escapes, escapeRating, ia, demand, steps };
+      return { rating, mode, computed, complex, t3, total, suggested: large, large, startsAvg, startsRating, escapes, escapeRating, ia, demand, steps,
+        quiet: quiet ? `Off season (${ctx.date ? String(ctx.date).slice(0, 10) : ""}) and every PSA's ERCy is under the 50th: ${demand.toLowerCase()} fire activity is held at Minimum` : "" };
     }
 
     /* ---------- IMT Availability ---------- */
@@ -275,7 +288,8 @@
       const crews = crewSummary(state.crews || [], state.ooaCrews || [], state.t2iaCrews || [], includeT2IA);
       const outlook = outlookSummary(state.outlook || { values: {} });
       const danger = dangerSummary(state.danger || { rows: {} });
-      const fire = fireActivity(state.fire || {}, { imt, crews, outlook, fireStarts: state.fireStarts });
+      const date = opts.date || String((state.meta && state.meta.asOf) || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+      const fire = fireActivity(state.fire || {}, { imt, crews, outlook, danger, date, fireStarts: state.fireStarts });
       if (opts.fireRating) fire.rating = opts.fireRating;
       const weights = opts.weights ? { ...opts.weights } : weightsFor(state);
       const ratings = { fire: fire.rating, imt: imt.rating, crews: crews.rating,
@@ -331,7 +345,7 @@
         const st = { ...state, outlook: { ...o, values } };
         let dangerSource = `observed ${(state.danger && state.danger.date) || ""}`.trim();
         if (k > 0 && fd[date] && fd[date].rows) { st.danger = { ...state.danger, ...fd[date], date }; dangerSource = fd[date].source || "FEMS forecast"; }
-        const r = compute(st, opts);
+        const r = compute(st, { ...opts, date });
         out.push({ lead: k, date, outlookDay: off + 1, outlookIssued: o.startDate || "", pl: r.pl, score: r.score, held: r.held,
           ratings: Object.fromEntries(r.elements.map((e) => [e.key, e.rating])), outlookAvg: r.outlook.avg, dangerSource,
           dayLevel: ((r.outlook.daily || [])[0] || {}).rating || "" });
@@ -371,7 +385,7 @@
       return { ...pc, changed };
     }
 
-    return { compute, oldMethod, forecast, criteriaFingerprint, criteriaVersion, confirmPl, inSouthwest, fireActivity, imtLevels, largeFireRating, startsAverage, imtSummary, crewSummary, outlookSummary, dangerSummary,
+    return { compute, isOffSeason, oldMethod, forecast, criteriaFingerprint, criteriaVersion, confirmPl, inSouthwest, fireActivity, imtLevels, largeFireRating, startsAverage, imtSummary, crewSummary, outlookSummary, dangerSummary,
       outlookRating, crewRatio, plLevel, weightsFor };
   }
 

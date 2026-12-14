@@ -550,3 +550,8 @@ td.pct-ro[data-bin="3"] { background: var(--b3); color: var(--b-ink-dark); }
 .mia-box { border-left: 4px solid var(--r-high, #d9822b); background: var(--surface-2); padding: 10px 14px; border-radius: 6px; }
 .mia-box p { margin: 2px 0; } .mia-box ul { margin: 6px 0; padding-left: 20px; }
 .mia-tag { display: inline-block; font-weight: 700; font-size: .78rem; padding: 1px 7px; border-radius: 4px; background: #c0392b; color: #fff; white-space: nowrap; }
+/* phone width: input rows and side-by-side panels wrap instead of running off the screen */
+.row { flex-wrap: wrap; }
+.grid-2 > *, .row > .field { min-width: 0; }
+@media (max-width: 560px) { .row > .field { flex: 1 1 140px; } .row > .field input { width: 100%; } }
+.panel { grid-template-columns: minmax(0, 1fr); } /* a wide child can no longer stretch the panel past the screen */

@@ -11,6 +11,11 @@ A web version of the Southwest Area PL spreadsheet
 site calculates the Preparedness Level live. It is a plain static site (HTML, CSS, JavaScript, no build
 step, no external libraries), so it runs on GitHub Pages or any web server, and can be opened offline.
 
+## Changes Dec 14
+
+- **Off-season quiet** (Fire Activity step 7): Oct 1–Mar 31 with every PSA's ERCy under the 50th, one fire or a few
+  starts no longer lifts Fire Activity off Minimum. Criteria version 2026-12-14.
+
 ## Changes Dec 7
 
 - **Data Health:** when the scheduled updates stop, it says so once ("No update since …") and folds every source that
@@ -181,6 +186,10 @@ criteria** as the archive grows.
    incidents (`minCrewShareCommittedInSw`). Crew availability is still its own element (weight 0.10); this is the
    only way crews touch Fire Activity, and it's one level at most.
 6. IMT and crew levels only apply when demand is above Minimum, and the result is capped at Maximum (at most +3).
+7. **Off-season quiet**: from Oct 1 to Mar 31, when **every PSA's ERCy is under the 50th percentile**, a little fire
+   (demand up to Low: one fire or a few starts) leaves Fire Activity at **Minimum**. Moderate or bigger fire activity,
+   or IMTs or crews busy on Southwest fires, still counts (`fireActivityModel.offSeasonQuiet`; archived as
+   `fire_quiet_hold`).
 
 The 7-Day Outlook doesn't move Fire Activity: it's its own element. Crew availability = (available
 + prepositioned at SWCC) ÷ crews in the Southwest, where crews committed out of area come out of the count: with

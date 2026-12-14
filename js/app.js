@@ -667,6 +667,7 @@
       ...(f.demand === "Minimum" ? [`<div class="fa-step"><span class="muted small">No fire on the ground, so IMTs don't add levels.</span></div>`]
         : f.steps.length ? f.steps.map((x) => `<div class="fa-step"><span class="fa-label">+1 level</span><span class="small">${esc(x.why)}</span></div>`)
         : [`<div class="fa-step"><span class="muted small">IMTs not busy in the Southwest. No levels added.</span></div>`]),
+      ...(f.quiet ? [`<div class="fa-step"><span class="fa-label">Off-season quiet</span><span class="small">${esc(f.quiet)}.</span></div>`] : []),
       `<div class="fa-step fa-total"><span class="fa-label">Calculated Fire Activity</span>${chip(f.computed)}</div>`,
     ].join("");
     const ov = f.mode === "override" ? `<p class="warn">Overridden by hand: <b>${esc(f.rating)}</b> is used instead of the calculated ${esc(f.computed)}.</p>` : "";
@@ -2015,8 +2016,10 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         <div${f.steps.some((x) => x.kind === "crews") ? ` class="hit"` : ""}><h4>e. Crews: a small part (+1 level at most)</h4>
           <p class="small">Crews are mainly their own element (crew availability, weight ${fmt2(r.weights.crews)} in section 1). They add to Fire Activity only when most of them are working Southwest fires: <b>+1 level when ${Math.round((cap.minCrewShareCommittedInSw || 0) * 100)}%+ of the crews in the Southwest are committed on Southwest incidents</b> (crews out of area and done for the season are left out of the count). Today: ${pct(cr.committedSwShare)} (${cr.committedSw} of ${cr.pool}) → <b>${f.steps.some((x) => x.kind === "crews") ? "+1" : "no level added"}</b>.</p>
           <p class="small muted">The 7-Day Fire Potential Outlook isn't part of Fire Activity; it has its own weight.</p></div>
+        <div${f.quiet ? ` class="hit"` : ""}><h4>f. Off-season quiet</h4>
+        <p class="small">From ${(() => { const q = C.fireActivityModel.offSeasonQuiet || {}; const [a, b] = q.fireSeason || ["04-01", "09-30"]; const md = (x) => new Date(`2026-${x}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); return `the day after ${md(b)} to the day before ${md(a)}`; })()}, when <b>every PSA's ERCy is under the 50th percentile</b>, a little fire (demand up to ${esc((C.fireActivityModel.offSeasonQuiet || {}).holdUpTo || "Low")}, like one fire or a few starts) leaves Fire Activity at Minimum. Moderate or bigger fire activity, or IMTs or crews busy on Southwest fires, still counts. Today: <b>${f.quiet ? "applies, held at Minimum" : calc.isOffSeason(todayIso()) ? "off season, but doesn't apply" : "fire season, doesn't apply"}</b>.</p></div>
       </div>
-      <p class="calc-result">Fire Activity = demand ${chip(f.demand)} ${f.steps.map(() => "+ 1").join(" ")} = ${chip(f.computed)}${f.mode === "override" ? ` · set by hand to ${chip(f.rating)}` : ""}</p>
+      <p class="calc-result">Fire Activity = demand ${chip(f.demand)} ${f.steps.map(() => "+ 1").join(" ")}${f.quiet ? " → held (off-season quiet)" : ""} = ${chip(f.computed)}${f.mode === "override" ? ` · set by hand to ${chip(f.rating)}` : ""}</p>
       <p class="small muted">IMT and crew levels only apply when there is fire on the ground (demand above Minimum), and the result stops at Maximum. At most +3 (2 for IMTs, 1 for crews). All thresholds are starting values in <code>fireActivityModel</code> in js/config.js, to be tuned against the archive.</p>`);
     // 3. Fire potential
     const out = C.outlook || {};

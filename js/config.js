@@ -63,8 +63,9 @@
        change. Every run records it with an automatic fingerprint of the settings, so the archive always shows
        which criteria made each PL; Season Review and Data Health point out a change made without a new label. */
     criteriaVersion: {
-      label: "2026-12-03b",
+      label: "2026-12-14",
       notes: [
+        "2026-12-14: off-season quiet rule: Oct 1–Mar 31 with every PSA's ERCy under the 50th, Fire Activity stays Minimum for a little fire (demand up to Low) unless IMTs or crews are busy on Southwest fires.",
         "2026-12-03b: ERCy Low needs 3+ PSAs at the 50th percentile or above (was any one PSA). Two-signal rule tracked as a test only.",
         "2026-12-03: year-round only (shoulder/fire season options removed from the site). Crews also a small part of Fire Activity: +1 level when 60%+ of the crews in the Southwest are committed there (crew availability keeps its own 0.10).",
         "2026-11-24: four elements: Fire Activity 0.40, crew availability 0.10, 7-Day 0.30, ERCy 0.20 (IMT availability taken out; IMTs on Southwest incidents raise Fire Activity +1 level at 2+ CIMTs or 4+ Type 3, +2 at 4+ CIMTs). Crews and the 7-Day no longer move Fire Activity. Crews done for the season (UE) are left out of the crew count.",
@@ -112,6 +113,10 @@
       // at 4+ CIMTs. Teams out of area, off rotation or unavailable don't count, so they never raise the PL.
       // Crews are mostly their own element (crew availability, weight 0.10) and a small part of Fire Activity:
       // +1 level when 60%+ of the crews in the Southwest are committed on Southwest incidents.
+      /* Off-season quiet: from Oct 1 to Mar 31, when every PSA's ERCy is below the 50th percentile, a little fire
+         (demand up to Low, e.g. one fire or a few starts) leaves Fire Activity at Minimum. Anything bigger
+         (Moderate+), or IMTs/crews busy on Southwest fires, still counts. */
+      offSeasonQuiet: { enabled: true, fireSeason: ["04-01", "09-30"], holdUpTo: "Low" },
       capacity: { imtLevels: [{ levels: 1, cimt: 2, t3: 4 }, { levels: 2, cimt: 4 }], minCrewShareCommittedInSw: 0.6 },
       // The 7-Day Outlook is its own element, so it doesn't move Fire Activity (enabled: false). Set enabled: true
       // to add a level when the outlook is already High/Maximum or rising.

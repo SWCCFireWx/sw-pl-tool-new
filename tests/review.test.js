@@ -38,6 +38,19 @@ t("re-scoring a run from history.csv gives the same PL, score, hold and Fire Act
   }
 });
 
+t("off-season quiet re-scores the same way from history.csv", () => {
+  const s0 = randomState();
+  s0.fire = { fetchedAt: "x", complex: 0, t3: 1, startsAvg3: 0, escapes: 0 };
+  s0.imts.forEach((x) => (x.status = "AN"));
+  Object.values(s0.danger.rows).forEach((x) => (x.ercPct = 45));
+  s0.meta = { ...s0.meta, asOf: "2026-12-14T08:00" };
+  const r = calc.compute(s0);
+  const row = Object.fromEntries(Object.entries(historyRow(s0, { ...r, compare: {} }, "2026-12-14T08:00", "", C)).map(([k, v]) => [k, String(v ?? "")]));
+  assert.strictEqual(row.fire_quiet_hold, "yes");
+  const x = RV.scoreRun(row, RV.criteria());
+  assert.deepStrictEqual([x.fire.rating, x.pl, x.score], [r.fire.rating, r.pl, r.score]);
+});
+
 t("trial criteria change the result the way the config would", () => {
   const s = randomState();
   s.fire = { fetchedAt: "x", complex: 0, t3: 0, startsAvg3: 0, escapes: 0 };
