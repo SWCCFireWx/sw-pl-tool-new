@@ -83,7 +83,9 @@
         fire = { rating: quiet ? "Minimum" : R[Math.min(4, idx(demand) + steps.length)], demand, large, ia, starts, steps, quiet };
       }
       let crewsRating = cri.includeT2IA === true && run.crews_rating_with_t2ia ? run.crews_rating_with_t2ia : cri.includeT2IA === false && run.crews_rating_without_t2ia ? run.crews_rating_without_t2ia : run.crews_rating;
-      if (crewsRating === run.crews_rating && run.crews_counted === "no") crewsRating = "Not counted"; // off season: no crews in the pool
+      // off season: no IHCs in the pool, so crews add nothing. With Type 2IA counted, unavailable Type 2IA crews are off
+      // for the season too (since Dec 16; earlier runs archived them as Minimum), so only available ones could count.
+      if (run.crews_counted === "no") crewsRating = cri.includeT2IA === true && +run.crews_ratio_with_t2ia > 0 ? "Maximum" : "Not counted";
       const ratings = { fire: fire.rating, imt: run.imt_rating || "Maximum", crews: crewsRating || "Maximum", outlook: outlookRatingOf(run, cri), danger: dangerRatingOf(run, cri) };
       let score = 0, signals = 0;
       for (const e of C.elements) { const c = r4((cri.weights[e.key] || 0) * ((e.inverted ? INV : MULT)[ratings[e.key]] ?? 0)); score += c; if (c > 0) signals++; }

@@ -199,7 +199,16 @@
       const committedOut = (swa.byStatus["C-O"] || 0) + (includeT2IA ? t2.byStatus["C-O"] || 0 : 0);
       // crews done for the season (UE, by default) are left out too, so the off season doesn't raise the PL
       const offCodes = C.crewAvailability.leaveOutStatuses || [];
-      const offSeason = offCodes.reduce((a, k) => a + (swa.byStatus[k] || 0) + (includeT2IA ? t2.byStatus[k] || 0 : 0), 0);
+      let offSeason = offCodes.reduce((a, k) => a + (swa.byStatus[k] || 0) + (includeT2IA ? t2.byStatus[k] || 0 : 0), 0);
+      // When the IHC season is over (every SWA IHC is done for the season or out of area), Type 2IA crews that are
+      // unavailable (U, etc.) are off for the season too: they're left out rather than rating availability Minimum.
+      const ihcSeasonOver = crews.length > 0 && offCodes.reduce((a, k) => a + (swa.byStatus[k] || 0), 0) + (swa.byStatus["C-O"] || 0) >= crews.length;
+      let t2iaOffSeason = 0;
+      if (includeT2IA && ihcSeasonOver) {
+        const working = t2.available + t2.prepoSWCC + (t2.byStatus.C || 0) + (t2.byStatus["C-O"] || 0);
+        t2iaOffSeason = Math.max(0, (t2ia || []).length - working - offCodes.reduce((a, k) => a + (t2.byStatus[k] || 0), 0));
+        offSeason += t2iaOffSeason;
+      }
       const pool = Math.max(0, total - committedOut - offSeason);
       const denom = pool || 1;
       const swaAvail = swa.available + swa.prepoSWCC;
@@ -210,15 +219,15 @@
       // and (when counted) Type 2IA crews committed
       const committedSw = (swa.byStatus.C || 0) + (ooa.byStatus.C || 0) + (includeT2IA ? t2.byStatus.C || 0 : 0);
       const committedSwShare = pool ? committedSw / denom : 0;
-      return { committedSw, committedOut, offSeason, committedSwShare, pool, total,
+      return { committedSw, committedOut, offSeason, t2iaOffSeason, ihcSeasonOver, committedSwShare, pool, total,
         swa, ooa, t2ia: t2, swaTotal: crews.length, ooaTotal: (ooaCrews || []).length, t2iaTotal: (t2ia || []).length, t2iaAvail: t2Avail, includeT2IA: Boolean(includeT2IA),
         swaAvail, ooaAvail, totalAvail, ratio,
-        swaRating: crewRatio(pool ? swaAvail / denom : 0),
+        swaRating: pool ? crewRatio(swaAvail / denom) : "Maximum",
         // No crews in the Southwest pool (all out of area or done for the season, e.g. every crew UE in winter):
         // rated Maximum (green on the inverted scale) so crews add nothing and the off season doesn't raise the PL.
         rating: pool ? crewRatio(ratio) : "Maximum", notCounted: !pool,
         commitRatio: pool ? (swa.byStatus.C || 0) / denom : 0,
-        commitment: crewRatio(pool ? (swa.byStatus.C || 0) / denom : 0),
+        commitment: pool ? crewRatio((swa.byStatus.C || 0) / denom) : "Maximum",
       };
     }
 

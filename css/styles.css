@@ -625,3 +625,8 @@ h5.chk-group::before { content: ""; width: 10px; height: 10px; border-radius: 50
 h5.chk-dropped::before { background: #d64545; }
 h5.chk-kept::before { background: var(--pl1, #3a8a4a); }
 h5.chk-flag::before { background: #d9822b; }
+.season-table td { vertical-align: top; }
+.season-table td:first-child { white-space: nowrap; }
+.season-table td:nth-child(2) { max-width: 70ch; }
+@media (max-width: 560px) { .season-table td:first-child { white-space: normal; } }
+.season-table tr.on td:nth-child(2) { font-weight: 400; }

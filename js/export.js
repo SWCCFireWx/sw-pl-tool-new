@@ -122,7 +122,7 @@
       /* IMTs */
       sheets.push({ name: "IMTs", cols: [8, 10, 10, 18, 12, 10, 22, 12, 30], rows: [
         [{ v: "IMT Availability", s: "title" }],
-        [{ v: `Updated ${fmt(state.imtsUpdated, true)} · Availability metric: ${r.imt.rating} · CIMTs available ${r.imt.availCimt}/${r.imt.cimt} · Type 3 available ${r.imt.availT3}/${r.imt.t3}`, s: "sub" }],
+        [{ v: `Updated ${fmt(state.imtsUpdated, true)} · IMTs count inside Fire Activity (not a separate PL element) · CIMTs available ${r.imt.availCimt}/${r.imt.cimt} · Type 3 available ${r.imt.availT3}/${r.imt.t3}`, s: "sub" }],
         [],
         ["Mob", "Type", "No./Zone", "Incident Commander", "Home", "Status", "Incident", "Date comm.", "Remarks"].map(H),
         ...state.imts.map((t) => [t.mob, t.type, t.zone, t.ic, t.home, B(t.status), t.incident, t.dateComm, t.remarks]),
@@ -133,7 +133,7 @@
       const crewHead = ["Crew", "Type", "Home state", "Home disp.", "Home unit", "Day off", "Status", "Location", "Incident", "Date com.", "Remarks"].map(H);
       sheets.push({ name: "Crews", cols: [16, 8, 8, 10, 10, 9, 8, 10, 22, 12, 24], rows: [
         [{ v: "T-1/T2IA Crew Availability", s: "title" }],
-        [{ v: `Updated ${fmt(state.crewsUpdated, true)} · Total availability metric: ${r.crews.rating} · ${r.crews.totalAvail} of ${r.crews.swaTotal} available (${Math.round(r.crews.ratio * 100)}%)`, s: "sub" }],
+        [{ v: `Updated ${fmt(state.crewsUpdated, true)} · Total availability metric: ${r.crews.rating} · ${r.crews.totalAvail} of ${r.crews.swaTotal} available (${Math.round(r.crews.ratio * 100)}%)${r.crews.notCounted ? " · no crews in the Southwest pool for the season (UE): adds nothing to the PL" : ""}`, s: "sub" }],
         [], [B("SWA crews")], crewHead, ...state.crews.map(crewRow),
         [], [B("Out-of-area crews in SWA")], crewHead, ...(state.ooaCrews || []).map(crewRow),
       ] });

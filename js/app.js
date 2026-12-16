@@ -1,8 +1,38 @@
 /*
- * SWA Preparedness Level — user interface.
- * Data flow: state (plain object) → PL_CALC.compute(state) → render.
- * State is saved in this browser (localStorage). "Published data" is data/current.json,
- * which a future automated job can overwrite without touching this code.
+ * SWA Preparedness Level — user interface (everything you see in the browser).
+ *
+ * HOW IT WORKS, IN ONE PARAGRAPH
+ *   The scheduled job (scripts/update-data.mjs) writes data/current.json twice a day. This file loads it into
+ *   `state` (one plain object: fire counts, crews, IMTs, 7-Day outlook, ERC/BI…), runs
+ *   `result = calc.compute(state)` (js/calc.js, the only place the PL math lives), and draws the page from
+ *   `state` and `result`. Nothing here decides a rating: if a number looks wrong, look in js/calc.js or
+ *   js/config.js, not here. The site is view-only for everyone (C.viewOnly); only the Fire Activity tab can be
+ *   changed, and only in that person's browser (saved in localStorage under STORE_KEY).
+ *
+ * HOW A TAB IS DRAWN
+ *   Each tab has up to three pieces, keyed by its id in VIEWS below (e.g. "crews"):
+ *     VIEW.crews()     returns the tab's HTML (headings, tables, input boxes);
+ *     SUMMARY.crews()  returns the HTML for the <div id="summary"> inside it (redrawn on every change);
+ *     AFTER.crews      a list of functions run after the HTML is on the page (charts, loading extra files).
+ *   renderView() puts VIEW[...] on the page; refresh() recomputes `result` and redraws the header and SUMMARY.
+ *   Clicks and typing are handled in one place (EVENTS, near the bottom): buttons carry data-act="…",
+ *   inputs carry data-path="…" (where in `state` the value goes).
+ *
+ * MAP OF THIS FILE (search for the line in quotes)
+ *   "---------- helpers"            small formatting helpers (esc, fmtDate, chip, pct…)
+ *   "---------- state"              loading data/current.json and this browser's edits; view-only mode
+ *   "---------- routing"            tabs, the header PL plate, refresh()
+ *   "VIEWS" then one section per tab, in tab order:
+ *     Outcome (PL table + 7-day PL forecast) · Briefing & Export · Fire Activity · IMTs · Crews · 7-Day ·
+ *     PSA ERCy (ERC/BI) · History & Data (+ "calendar": everything archived for one day) · Model & Data ·
+ *     Season Review · Data Health · Calculations
+ *   "EVENTS"                        every click/typing handler
+ *   "import / export"               downloads (Excel, JSON)
+ *
+ * HELPERS USED EVERYWHERE
+ *   head(title, intro)  tab title with an (i) icon holding the intro text;  info(text)  the (i) icon alone;
+ *   chip(rating)  a colored rating pill;  esc(text)  makes text safe to put in HTML (always use it for data);
+ *   fmtDate(x, withTime)  "Dec 16, 2026";  sec(title, body)  a Season Review section.
  */
 (function () {
   "use strict";
@@ -92,6 +122,7 @@
       danger: { date: "", rows },
     };
   }
+  /* Fills in any setting missing from saved or published data with the defaults, so older files still load. */
   function normalize(s) {
     const d = defaults();
     const out = { ...d, ...s };
@@ -115,6 +146,8 @@
   const MINE_FIRE = ["complex", "t3", "startsAvg3", "escapes", "override"];
   let mine = null;
   const mineActive = () => Boolean(mine && mine.fire);
+  /* "Mine" = the Fire Activity edits one person made in their own browser. Saved, re-applied on top of the
+     published data, and dropped automatically when a newer scheduled run comes in. */
   function storeMine() { try { if (mineActive()) localStorage.setItem(MINE_KEY, JSON.stringify(mine)); else localStorage.removeItem(MINE_KEY); } catch (e) { /* storage unavailable */ } }
   function loadMine() { if (!EDIT_TABS.size) return; try { mine = JSON.parse(localStorage.getItem(MINE_KEY) || "null"); } catch (e) { mine = null; } }
   function applyMine() {
@@ -138,6 +171,7 @@
     state = published ? normalize(clone(published)) : defaults();
     renderView(); toast("Your changes cleared: showing the published PL");
   }
+  /* The bar that says "you're looking at your own edits" with a button to go back to the published data. */
   function mineBar() {
     if (!mineActive()) return `<div id="mine-bar" hidden></div>`;
     const pubPl = published ? ((published.plConfirm || {}).pl || calc.compute(normalize(clone(published))).pl) : "–";
@@ -151,6 +185,7 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); source = "local"; } catch (e) { /* storage unavailable */ }
     renderFooter();
   }
+  /* Reads data/current.json (written by the scheduled job). PL_SEED is only used by tests/offline copies. */
   async function loadPublished() {
     if (window.PL_SEED) return clone(window.PL_SEED);
     try {
@@ -210,6 +245,7 @@
     });
     apply();
   }
+  /* Start-up: load breakpoints and published data, apply this browser's edits, draw the page. */
   async function init() {
     await loadBreakpoints();
     published = await loadPublished();
@@ -246,6 +282,7 @@
 
   /* ---------- live pulls ---------- */
   const todayIso = () => isoDay(new Date());
+  /* Optional: refresh the 7-Day outlook straight from NPSG when the published one is from an earlier day. */
   function autoPull() {
     if (!C.autoData.pullOnLoad || !Sources || NO_PULL) return;
     if ((state.outlook.startDate || "") < todayIso()) pullOutlook(true);
@@ -366,6 +403,7 @@
   // (Season Review range and trial, History calendar and grouping, the Type 2IA comparison) stay usable.
   const VIEW_OK = /^(rv-|hist-|cal-|t2ia-|f-brief)/;
   const EDIT_ACTS = new Set(["add-crew", "add-imt", "bulk-ask", "bulk-do", "del-row", "fire-auto", "paste-7day", "paste-nfdrs", "pull-outlook", "reset-ask", "reset-do", "copy-json"]);
+  /* View-only mode: disables every input on tabs that aren't in C.editableTabs. */
   function lockForViewing(root = document.getElementById("main")) {
     if (EDIT || !root) return;
     if (EDIT_TABS.has(view)) return; // changeable here, in this browser only
@@ -397,6 +435,14 @@
   const updatedField = (path, value, label = "Updated") => `
     <label class="field"><span>${label}</span><input type="datetime-local" id="f-${path.replace(/\W/g, "-")}" data-path="${path}" value="${esc(value)}"></label>`;
 
+  /* Archived crew rating as it should read: in the off season (no IHCs in the Southwest pool) crews add nothing, shown
+     as Maximum. Runs archived before the fixes stored Minimum there (before Dec 8 for the published rating, before Dec 16
+     with Type 2IA counted). which: "" (published), "with" or "without" Type 2IA. */
+  const crewsRatingShown = (run, which = "") => {
+    const v = which === "with" ? run.crews_rating_with_t2ia : which === "without" ? run.crews_rating_without_t2ia : run.crews_rating;
+    if (!run || run.crews_counted !== "no") return v || "";
+    return "Maximum";
+  };
   /* ================= VIEWS ================= */
   const VIEW = {};
   const SUMMARY = {};
@@ -430,6 +476,7 @@
     const parts = changes.slice(0, 3).map((d) => why(d, f[f.indexOf(d) - 1]));
     return `The PL is expected to start at <b>PL${first}</b>, ${parts.join(", then ")}.`;
   }
+  /* PL Outcome: the 7-day PL forecast cards (calc.forecast uses the 7-Day outlook and observed ERC/BI). */
   function forecastPanel() {
     const f = forecastDays();
     const a = state.actualPl;
@@ -580,6 +627,7 @@
   };
   AFTER.danger = [() => { if (!health.ercStations) loadHealthExtras(); }];
   AFTER.briefing = [() => { const b = $("#f-brief"); if (b) b.value = briefText(); }, checkLatestFiles];
+  /* Briefing tab: shows the "latest scheduled PDF/Excel" box if reports/SWA_PL_latest.pdf exists, with its time. */
   async function checkLatestFiles() {
     const box = $("#latest-files");
     if (!box || box.dataset.checked) return;
@@ -810,6 +858,7 @@
 
   /* ---------- automatic data: shared source strip ---------- */
   const pullStatus = { outlook: "", danger: "" };
+  /* The "Data source … pulled at …" strip at the top of the automatic-data tabs. */
   function sourceBar(kind) {
     const sp = C.autoData.sharepoint;
     const src = { outlook: state.outlook, crews: state.crewsSource || {}, imts: state.imtsSource || {} }[kind];
@@ -1009,6 +1058,7 @@
 
   /* ---------- History & Data ---------- */
   const archive = { loaded: false, history: [], daily: [], raws: [], outlookPsa: [], ercyPsa: [], imported: [], error: "", groupBy: "pl", allRuns: false };
+  /* Loads the archive CSVs (data/archive/) once, for History & Data, Season Review and the charts. */
   async function loadArchive() {
     if (archive.loaded) return;
     archive.loaded = true;
@@ -1034,6 +1084,7 @@
       pick("ercyStations", "ercy_stations_daily.csv"), pick("fires", "fire_starts.csv"), pick("crewsDaily", "crews_daily.csv"), pick("imtsDaily", "imts_daily.csv")]);
     return (archive.detail = { stations, checks, ercSt, fires, crews, imts });
   }
+  /* CSV text → array of objects keyed by the header row. */
   function csvObjects(text) {
     const rows = ErcImport.parseCsv(text).filter((r) => r.length > 1);
     if (!rows.length) return [];
@@ -1064,6 +1115,7 @@
     if (cal.date !== date || !$("#cal-out")) return;
     $("#cal-out").innerHTML = dayHtml(date, D);
   }
+  /* Everything archived for one date (runs, official PL, forecasts, weather, ERC/BI, fires, crews, IMTs). */
   function dayData(date, D) {
     const on = (rows, k = "date") => (rows || []).filter((r) => String(r[k] || "").slice(0, 10) === date);
     return { runs: (archive.history || []).filter((h) => h.run_date === date), published: on(archive.imported)[0], actual: on(archive.actual)[0],
@@ -1174,6 +1226,7 @@
     return groups.map(([title, cls, rows]) => `<h5 class="chk-group chk-${cls}">${title} <span class="muted">(${rows.length})</span></h5>
       <div class="table-wrap"><table class="chk-table chk-${cls}"><thead><tr>${head}</tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`).join("");
   }
+  /* Weather panel: the quality-check list, split into removed / kept / flagged. */
   function rawsChecks(w) {
     const list = (w && w.checks) || [];
     if (!w || !w.byPsa) return "";
@@ -1207,6 +1260,7 @@
     const one = (win, cls) => { const l = last(win); return `<span><i class="ma" style="background:var(${cls})"></i>${win}-day average of new fire starts${l ? `: <b>${l.avg.toFixed(1)}</b>/day <span class="muted">(to ${esc(fmtDate(l.date).replace(/, \d{4}$/, ""))})</span>` : ""}</span>`; };
     return `<span class="ma-legend">${one(3, "--ma3")}${one(7, "--ma7")}</span>`;
   }
+  /* Draws the 3-day and 7-day moving-average lines of new fire starts on a chart. */
   function startsAverages(days, x, ys, get) {
     const vals = days.map(get);
     const one = (win, color, width) => {
@@ -1225,6 +1279,7 @@
   }
   /* History chart date range: the last 4 months unless a start/end date is picked (kept until the page reloads) */
   const hist = { from: "", to: "" };
+  /* History chart: the default range is the last 4 months of the archive. */
   function histDefault(days) {
     const last = days.length ? days[days.length - 1].date : new Date().toISOString().slice(0, 10);
     const d = new Date(`${last}T12:00:00`); d.setMonth(d.getMonth() - 4);
@@ -1244,6 +1299,7 @@
     return pick.length > 1 ? historyChart(pick) : `<p class="muted">No archived days between ${esc(f)} and ${esc(t)}.</p>`;
   }
   function redrawHistChart() { const days = joinedDays(); const fig = $("#hist-chart"); if (fig) fig.innerHTML = histChartFor(days); const ml = document.querySelector("#hist-legend .ma-legend"); if (ml) { const [f0, t0] = histRange(days); ml.outerHTML = maLegend(days.filter((d) => d.date >= f0 && d.date <= t0), (d) => (d.starts ? n0(d.starts.total) : null)); } const a = $("#hist-from"), b = $("#hist-to"); const [f, t] = histRange(days); if (a) a.value = f; if (b) b.value = t; }
+  /* Official PL by date: the SWCC published list, overridden by NICC/SWCC readings (data/archive/actual_pl.csv). */
   function officialPl() {
     const out = {};
     for (const r of archive.imported || []) if (/^[1-5]$/.test(String(r.pl))) out[r.date] = { pl: +r.pl, source: "published list" };
@@ -1279,11 +1335,12 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="PL score and daily new fire starts">${bands}${bars}${ma}${line}${dots}${strip}${yl}${yr}${xl}
       <text x="4" y="14" class="axis">PL score</text><text x="${W - R + 6}" y="14" class="axis">Starts</text></svg>`;
   }
+  /* History & Data: groups archived runs by PL or by an element's rating and shows the fire that followed. */
   function calibration(days) {
     const groups = {
       pl: { label: "PL", key: (r) => `PL${r.pl}`, order: ["PL1", "PL2", "PL3", "PL4", "PL5"] },
       fire_rating: { label: "Fire Activity rating", key: (r) => r.fire_rating },
-      crews_rating: { label: "Crew availability rating", key: (r) => r.crews_rating },
+      crews_rating: { label: "Crew availability rating", key: (r) => crewsRatingShown(r) },
       outlook_rating: { label: "7-Day trend rating", key: (r) => r.outlook_rating },
       danger_rating: { label: "ERCy rating", key: (r) => r.danger_rating },
     };
@@ -1309,11 +1366,12 @@
         : `<p class="muted">Needs days that have both a morning run and a fire-start count.</p>`}
       <p class="muted small">${paired.length} day${paired.length === 1 ? "" : "s"} with both a morning PL and fire starts.${r !== "" ? ` Correlation between the morning PL score and that day's starts: <b>${r}</b> (1 = moves together, 0 = no relation).` : " A correlation appears after 5 such days."} If higher PLs don't line up with more starts over a season, the weights or thresholds in <code>js/config.js</code> are worth revisiting.</p>`;
   }
+  /* History & Data: table of the latest archived runs (all of them when "show all" is on). */
   function recentRuns() {
     if (!archive.history.length) return "";
     const list = archive.allRuns ? archive.history.slice().reverse() : archive.history.slice(-14).reverse();
     const rows = list.map((h) => `<tr><td>${fmtDate(h.run_time, true)}</td><td><span class="pl-mini" data-pl="${h.pl}">PL${h.pl}</span></td><td class="num">${(+h.score).toFixed(3)}</td>
-      <td>${chip(h.fire_rating)}</td><td>${chip(h.crews_rating, false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
+      <td>${chip(h.fire_rating)}</td><td>${chip(crewsRatingShown(h), false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
       <td class="num">${h.starts_total || "–"}</td><td>${h.snapshot && !archive.example ? `<a href="${esc(h.snapshot)}" target="_blank" rel="noopener">data</a>` : ""}</td></tr>`).join("");
     const more = archive.history.length > 14 ? `<button class="btn" data-act="all-runs">${archive.allRuns ? "Show the last 14 only" : `Show all ${archive.history.length} runs`}</button>` : "";
     return `<div class="panel-head"><h3>${archive.allRuns ? `All ${archive.history.length} runs` : "Recent runs"}</h3>${more}</div><div class="table-wrap${archive.allRuns ? " tall" : ""}"><table><thead><tr><th>Run</th><th>PL</th><th class="num">Score</th><th>Fire / Complexity</th><th>Crews</th><th>7-Day</th><th>ERCy</th><th class="num">Starts (prev. day)</th><th>Snapshot</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -1531,6 +1589,7 @@
       ${rv.trial ? `<textarea id="rv-snippet" class="snippet" readonly>${esc(trialSnippet())}</textarea>` : ""}
     </details>`;
   }
+  /* Season Review → Try different criteria: reads the trial boxes into a criteria object for Review.scoreRun(). */
   function readTrial() {
     const v = (id) => { const e = $(`#rv-t-${id}`); const x = e ? parseFloat(e.value) : NaN; return Number.isFinite(x) ? x : 0; };
     const base = Review.criteria();
@@ -1549,6 +1608,7 @@
       includeT2IA: ($("#rv-t-t2ia") || {}).value === "yes" ? true : ($("#rv-t-t2ia") || {}).value === "no" ? false : undefined,
     };
   }
+  /* The trial criteria written out as js/config.js lines, to copy into the config if they're adopted. */
   function trialSnippet() {
     const c = Review.criteria(rv.trial || {}), M = c.fireActivityModel;
     return `// Trial criteria from the Season Review (${new Date().toLocaleDateString()}). Put these in js/config.js:
@@ -1561,6 +1621,7 @@ fireActivityModel.capacity = ${JSON.stringify(M.capacity)};
 outlook.bands = ${JSON.stringify(c.outlookBands).replace(/null/g, "Infinity")};
 danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewAvailability.includeT2IA = ${c.includeT2IA};` : ""}`;
   }
+  /* Season Review: gathers the days in the chosen range and works out every table (uses js/review.js). */
   function reviewData() {
     const all = reviewDays();
     const [from, to] = rangeOf(all);
@@ -1637,7 +1698,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const sT2 = (() => {
       const nOf = (v) => (v === "" || v === null || v === undefined || !Number.isFinite(+v) ? null : +v);
       const t2 = days.filter((d) => d.run && nOf(d.run.pl_with_t2ia) !== null && nOf(d.run.pl_without_t2ia) !== null)
-        .map((d) => ({ date: d.date, w: nOf(d.run.pl_with_t2ia), wo: nOf(d.run.pl_without_t2ia), rw: d.run.crews_rating_with_t2ia || "", rwo: d.run.crews_rating_without_t2ia || "" }));
+        .map((d) => ({ date: d.date, w: nOf(d.run.pl_with_t2ia), wo: nOf(d.run.pl_without_t2ia), rw: crewsRatingShown(d.run, "with"), rwo: crewsRatingShown(d.run, "without") }));
       const n = t2.length, diff = t2.filter((x) => x.w !== x.wo), up = diff.filter((x) => x.w > x.wo).length, ratingDiff = t2.filter((x) => x.rw !== x.rwo).length;
       const dist = (k) => [1, 2, 3, 4, 5].map((p) => { const c = t2.filter((x) => x[k] === p).length; return `<td class="num">${c ? `${c} <span class="muted small">(${pctS(c / n)})</span>` : "–"}</td>`; }).join("");
       const verdictText = !n ? "No archived days in this range have both versions yet."
@@ -1802,7 +1863,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const psa = (title, rows) => [[H(title), H("PSA-days"), H("With a start"), H("Starts (avg)")], ...rows.map((r) => [String(r.level), r.psaDays, r.anyStart === null ? "" : Math.round(r.anyStart * 100) / 100, r.avg ?? ""]), []];
     sheets.push({ name: "PSA checks", cols: [22, 12, 14, 14], rows: [...psa("7-Day Day 1 level", D.outlook.rows), ...psa("ERCy percentile", D.ercy.rows), ...psa("Lowest RH", D.wx.rh), ...psa("Wind", D.wx.wind), ...psa("Rain", D.wx.rain)] });
     const dayRow = (d) => [d.date, D.plOf(d) || "", d.run ? d.run.pl : "", d.run ? d.run.model_pl : "", d.trial ? d.trial.pl : "",
-      d.run ? (d.trial ? d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) : "", d.run ? d.run.outlook_rating : "", d.run ? d.run.danger_rating : "", d.run ? d.run.crews_rating : "",
+      d.run ? (d.trial ? d.trial.ratings.fire : d.run.model_fire_rating || d.run.fire_rating) : "", d.run ? d.run.outlook_rating : "", d.run ? d.run.danger_rating : "", d.run ? crewsRatingShown(d.run) : "",
       d.total ?? "", d.lightning ?? "", d.human ?? "", d.acres ?? "", d.starts3 ?? "", d.next7 ?? "", d.next7Acres ?? ""];
     sheets.push({ name: "Days to look at", cols: [12, 8, 10, 10, 10, 14, 12, 12, 12, 10, 10, 10, 10, 10, 12, 12], rows: [
       [B("PL looked low")], [H("Date"), H("PL judged"), H("Published"), H("Current"), H("Trial"), H("Fire Activity"), H("7-Day"), H("ERCy"), H("Crews"), H("Starts"), H("Lightning"), H("Human"), H("Acres"), H("3-day avg"), H("Next 7 days"), H("Acres next 7")],
@@ -1855,6 +1916,8 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <ul class="small">${m.map((x) => `<li><b>${esc(x.name)}</b> ${x.id} · ${esc(x.psas.join(", "))}${x.days > 1 ? ` · <b>${x.days} days in a row</b>` : ""}</li>`).join("")}</ul>
       <p class="muted small">If a station stays MIA for days, check it in FEMS or with the station owner. Each day's list is archived (ercy_stations_daily.csv, "reported").</p></div>`;
   }
+  /* Data Health: every check (late runs, failed sources, MIA stations, stale sheets, criteria changes),
+     each as { area, level: ok | info | warn | bad, title, detail }. */
   function healthChecks() {
     const out = [], add = (area, level, title, detail = "") => out.push({ area, level, title, detail });
     const H = state.health || {}, steps = H.steps || {}, now = mtNow(), today = now.slice(0, 10), yday = Review.addDays(today, -1);
@@ -1958,6 +2021,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     }
     return out;
   }
+  /* The red/orange count on the Data Health tab. */
   function refreshHealthBadge() {
     const b = $("#health-badge"); if (!b || !state) return;
     const c = healthChecks(), bad = c.filter((x) => x.level === "bad").length, warn = c.filter((x) => x.level === "warn").length;
@@ -2000,7 +2064,30 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
   /* ---------- Calculations (how the PL is worked out, with today's numbers) ---------- */
   VIEW.calc = () => `
     ${head("Calculations", "How the PL is worked out, step by step, with today's numbers. The highlighted row in each table is the one that applies right now.")}
+    <section class="panel calc-sec">${seasonSwitches()}</section>
     <div id="summary"></div>`;
+  /* Seasons and automatic switches: what changes through the year, and where each one stands today. */
+  function seasonSwitches() {
+    const r = result, Q = C.fireActivityModel.offSeasonQuiet || {}, O = C.fireActivityModel.outlook || {};
+    const today = todayIso(), off = calc.isOffSeason(today), md = (x) => new Date(`2026-${x}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    const [fsFrom, fsTo] = Q.fireSeason || ["04-01", "09-30"];
+    const W = (C.weightPresets[state.preset] || {}).weights || {};
+    const wt = ["fire", "outlook", "danger", "crews"].map((k) => `${{ fire: "Fire Activity", outlook: "7-Day", danger: "ERCy", crews: "Crews" }[k]} ${W[k] ?? "–"}`).join(" · ");
+    const quietNow = r.fire && r.fire.quiet;
+    const crewsOff = r.crews && r.crews.notCounted;
+    const row = (what, how, now, on) => `<tr${on ? ' class="on"' : ""}><td><b>${what}</b></td><td>${how}</td><td>${now}</td></tr>`;
+    return `<h3>Seasons and automatic switches${info("What changes through the year and what switches on or off by itself. Nothing here needs to be changed by hand.", "About seasons and switches")}</h3>
+      <div class="table-wrap"><table class="season-table"><thead><tr><th>What</th><th>How it works</th><th>Today (${fmtDate(today)})</th></tr></thead><tbody>
+        ${row("Element weights", `One year-round weighting: ${wt}. They don't change with the season.`, "Year-round", false)}
+        ${row("Off season", `Fire season is ${md(fsFrom)}–${md(fsTo)}; the rest of the year is the off season. Switches by calendar date.`, off ? "<b>Off season</b>" : "<b>Fire season</b>", off)}
+        ${row("Off-season quiet rule", `In the off season, a little fire (up to Low: one fire or a few starts) leaves Fire Activity at Minimum, but only while fire danger (PSA ERCy) is rated Minimum and no IMTs or crews are busy on Southwest fires. Switches off by itself on ${md(fsFrom)}, or sooner when ${C.danger.lowMinPsas || 3}+ PSAs reach the 50th percentile, any PSA reaches the 90th, or fire activity reaches Moderate.`,
+          quietNow ? "<b>Holding Fire Activity at Minimum</b>" : off ? `Not holding (${r.danger.rating !== "Minimum" ? `ERCy is ${esc(r.danger.rating)}` : "nothing to hold"})` : "Off (fire season)", quietNow)}
+        ${row("Crews at the end of the season", "When every crew is unavailable for the season (UE), crew availability is rated Maximum and adds nothing. Follows crew status, not the calendar: it switches back as soon as crews return.", crewsOff ? "<b>All crews UE: adds nothing</b>" : "Crews rated normally", crewsOff)}
+        ${row("7-Day Outlook going up", `Rated on the week's average daily risk score, so as more PSAs turn yellow, brown or red the rating and the PL rise with it, all year. A separate "outlook rising" rule (Days 4–7 at least ${O.risingBy ?? 2} points above Days 1–3 with ${O.minHighRiskPsaDays ?? 3}+ high-risk PSA-days adds a Fire Activity level) is ${O.enabled ? "<b>on</b>" : "off, because the outlook already counts as its own element"}.`, `${esc(r.outlook.rating)} (average ${r.outlook.avg ?? "–"})`, false)}
+        ${row("New fire starts going up", "Fire Activity uses the 3-day average of new starts per day. The 7-day average on the charts is for reference; a rising trend on its own doesn't change the PL.", `${n1s(r.fire && r.fire.startsAvg)} starts/day (3-day avg)`, false)}
+      </tbody></table></div>`;
+  }
+  const n1s = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(+v) ? "–" : (+v).toFixed(1));
   SUMMARY.calc = () => {
     const r = result, f = r.fire, M = C.fireActivityModel, o = r.outlook;
     const on = (b) => (b ? ` class="on"` : "");
@@ -2126,6 +2213,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (map[key]) setPath(map[key], nowLocal());
     const f = $(`[data-path="${map[key]}"]`); if (f) f.value = map[key].split(".").reduce((o, k) => o[k], state);
   }
+  /* EVENTS: one handler for every input on the page. Inputs with data-path write straight into `state`. */
   function onInput(e) {
     const el = e.target;
     if (el.id === "import-file" && e.type === "change") return importFile(el);
@@ -2191,6 +2279,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const btn = e.target.closest && e.target.closest(".sf-cell");
     if (btn && /^[1-4]$/.test(e.key)) { e.preventDefault(); setCell(btn, +e.key); }
   }
+  /* EVENTS: one handler for every button; the button's data-act="…" says what to do. */
   function onClick(e) {
     const cell = e.target.closest(".sf-cell");
     if (cell) return setCell(cell, (+cell.dataset.v % 4) + 1);

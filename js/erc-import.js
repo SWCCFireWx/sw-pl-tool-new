@@ -1,6 +1,7 @@
 /*
  * ERC / BI file import. Reads an uploaded .xlsx or .csv and returns ERCy and BI values and percentiles
- * for each PSA. Shared by the page (PSA ERCy tab → Upload) and scripts/update-data.mjs (uploads/ folder).
+ * for each PSA. Used by scripts/update-data.mjs for a file put in the uploads/ folder (a stopgap when FEMS is
+ * down; normally ERC/BI comes from FEMS automatically, see js/nfdrs-calc.js).
  *
  * Accepted layouts:
  *  • One row per PSA with headers such as  PSA | ERCy Avg | BI Avg | ERCy Percentile | BI Percentile | ObsDate

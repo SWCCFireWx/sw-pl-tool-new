@@ -7,29 +7,14 @@ version saves browser edits under its own name (`swa-pl-new-state-v1`) and the t
 each other. Each repository has its own scheduled job and its own archive.
 
 A web version of the Southwest Area PL spreadsheet
-(`2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx`). Enter the five PL elements by hand and the
-site calculates the Preparedness Level live. It is a plain static site (HTML, CSS, JavaScript, no build
-step, no external libraries), so it runs on GitHub Pages or any web server, and can be opened offline.
+(`2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx`). A scheduled job pulls every input automatically at
+8 AM and 9 PM Mountain (fire activity, crews, IMTs, the 7-Day outlook, ERC/BI, weather), calculates the
+Preparedness Level, archives the run and publishes the site. It is a plain static site (HTML, CSS, JavaScript,
+no build step, no external libraries), so it runs on GitHub Pages or any web server.
 
-## Changes Dec 16 (presentation cleanup)
-
-- **Logos** (SWCC and Predictive Services) at the top left; **"ad hoc"** is the term for Type 3 incidents run without a
-  standing Type 3 IMT; the History and Season Review charts show the latest 3-day and 7-day averages of new fire starts.
-- **Section intros are an (i) icon** next to each tab's title: hover, tap or tab to it to read what the section is. The
-  Fire Activity input thresholds and the ERC/BI station notes are behind (i) icons too.
-- **ERC/BI**: the station table and the ERC/BI breakpoint tables start collapsed ("Stations behind the PSA values",
-  "ERC and BI breakpoints"). "Updated" dates on Fire Activity, 7-Day and ERC/BI are plain text, not form boxes.
-- **Crews**: the "SWA only" rating is gone from the availability box, and the Type 2IA switch moved to Season Review.
-  The Type 2IA roster stays on the Crews tab.
-- **Season Review → "Type 2IA crews: do they change the PL?"**: days at each PL with and without Type 2IA crews, the
-  days the PL was different, and the switch to see today's PL counted either way (this browser only).
-- **Weather checks tightened (checks version 2026-12-16):** a gust over 75 mph needs another station gusting 80 % of
-  it; the station's own sustained wind no longer vouches for it. Stations with a bad gust removed in the last 30
-  days need another station for any odd gust. The archive is re-checked automatically. The check lists (History →
-  Look up a day, and the Weather panel) are split into **Removed: not counted**, **Checked and kept: counted** and
-  **Flagged to look at**.
-- **Developer notes are only here now** (they were on the tabs and in the page footer); see "Settings and developer
-  notes" below. Mentions of uploading files were taken off the site: everything comes in automatically.
+**Taking this over?** Start with **[MAINTAINING.md](MAINTAINING.md)**: how the site runs, where each piece of code is,
+how to change the criteria, and what to do when a data source breaks. **[CHANGELOG.md](CHANGELOG.md)** lists what
+changed and when.
 
 ## Settings and developer notes
 
@@ -46,75 +31,21 @@ These used to be printed on the site's tabs and footer; they're kept here instea
   repository (it opens in Excel, or edit it on GitHub with the pencil icon). The PSA percentiles are recalculated at the
   next scheduled update.
 
-## Changes Dec 14
-
-- **Off-season quiet** (Fire Activity step 7): Oct 1–Mar 31 with PSA ERCy rated Minimum (since Dec 16; was every PSA
-  under the 50th), one fire or a few
-  starts no longer lifts Fire Activity off Minimum. Criteria version 2026-12-14.
-
-## Changes Dec 7
-
-- **Data Health:** when the scheduled updates stop, it says so once ("No update since …") and folds every source that
-  is old for that reason into one line, instead of a red flag per source.
-- **Updates can't hang:** every web request gives up after 4 minutes and a regular run stops after 2 hours (a
-  backfill started by hand still gets almost 6), so one source that hangs fails only its own step; the rest still
-  update and Data Health names the step.
-- **MIA ERC stations:** stations that didn't report are flagged on the **ERC/BI** tab (a box at the top and "MIA"
-  in the station table, with how many days in a row) and on Data Health.
-- The **PSA ERCy** tab is now called **ERC/BI**.
-- **Crews in the off season:** with every crew UE there are no crews in the Southwest pool, so crew availability is
-  rated **Maximum** (green) and adds nothing to the score (`crews_counted` = no in history.csv).
-
 ## What's on the site
 
-| Tab | Replaces sheet(s) | What you enter |
+| Tab | Replaces sheet(s) | What it shows |
 |---|---|---|
-| PL Outcome | `PL_Outcome`, `PL_Outcome (2)` | Briefing date, preparer, notes. Shows the PL, score, and each element's contribution. |
+| PL Outcome | `PL_Outcome`, `PL_Outcome (2)` | The PL, score, each element's contribution, and the PL forecast for the next 7 days. |
 | Fire Activity / Complexity | `PL_worksheet` (Fire Activity) | Large fires by incident complexity, new starts, escapes, IMTs and crews busy in the Southwest, and the rating. Includes a note on where the numbers come from (IRWIN / 209) and their limits. |
 | IMTs | `Teams_raw`, `IMT's` | Read from the SWCC SharePoint "Incident Management Teams" tab twice a day; a read-only table. IMTs count inside Fire Activity / Complexity, not as their own score. |
 | Crews | `Crews_raw`, `OOA Crews_raw`, `Crews` | Read from the SWCC SharePoint "SWA Type 1 IHC", "OOA Type 1 IHC" and "SWA Type 2IA" tabs twice a day; read-only tables. |
-| 7-Day Outlook | `SW_7-Day_ingest`, `7-Day_Dryness`, PL_worksheet chart | Pulled from NPSG automatically; cells can be overridden, or paste the 7-Day rows. |
-| PSA ERCy | `NFDRSy_Ingest`, `PSA_ERCy_Values` | Upload the day's ERC/BI file (.xlsx or .csv), paste rows, or type ERCy/BIy values and percentiles. |
+| 7-Day Outlook | `SW_7-Day_ingest`, `7-Day_Dryness`, PL_worksheet chart | Pulled from NPSG automatically: each PSA's level for Days 1–7 and the week's rating. |
+| ERC/BI | `NFDRSy_Ingest`, `PSA_ERCy_Values` | Worked out automatically from yesterday's FEMS daily summary for the 40 SWCC stations: ERCy/BIy and percentiles per PSA (stations and breakpoints behind "Show details"). |
 | Model & Data | `MISC` | The year-round weights (no shoulder or fire season options), crew and IMT archive downloads. |
 | History & Data | — | Every archived update; **Look up a day** calendar (weather, ERC/BI, fires, PL, crews, IMTs) and downloads. |
 | Season Review | — | Is the criteria working: PL days vs fire starts, forecast vs official PL, when the official PL differed, try different criteria. |
 | Calculations | — | How everything is calculated, with today's numbers, and a **How to** list of common tasks. |
 | Data Health | — | Anything that isn't working right: failed or late updates, stations not reporting, crews/IMTs not pulled, criteria changes. |
-
-## Changes Dec 3 (second round)
-
-- **Harder to leave PL1 on ERC alone:** ERCy is *Low* only when **3 or more PSAs** are at the 50th percentile or
-  above (`danger.lowMinPsas`). In 2026, days with only 1–2 PSAs there averaged about 2.5 new starts a day the next
-  week and were published PL1 every time; one PSA at the 90th+ was a real signal, so those rules are unchanged.
-- **Two-signal test (tracked, not published):** leaving PL1 needs two elements adding to the score. Each run archives
-  the PL this rule gives (`model_pl_two_signal` in history.csv).
-- **Season Review → Side by side:** current criteria, the two-signal test, Type 2IA counted / not counted, published
-  and official PL over the same days: days at PL1 / PL3+, how often each matches the official PL, fire starts in the
-  week after PL1 vs PL2+ days, and how closely each tracks fire (r). This is the place to watch the season and to
-  decide on the two-signal rule and Type 2IA crews at the end of it.
-- **Weather checks:** a gust over 75 mph now needs another station within 80 % of it (75 % over 90 mph), and a
-  station whose other sensors failed that day can't vouch for its own big gust. (Dec 2: Hopkins 102 and Humbug
-  Creek 80 mph were kept on 60–62 mph next door.) The whole weather archive re-checks itself, a month per update.
-- **History & Data chart:** a colored bar under the chart shows the official PL each day.
-- **PL Outcome:** "How this forecast is made" is three short bullets; the Briefing details and Share boxes are gone.
-- **ERC/BI percentiles under the 50th show as <50** (the workbook's 45 only means "below the 50th").
-- **Briefing PDF** (Save as PDF, and the scheduled reports/SWA_PL_latest.pdf): a cleaner layout with the next 7 days
-  up top.
-
-## Recent additions (Dec 3)
-
-- **History & Data chart:** Start date / End date above the chart (the last 4 months to start; *Everything* shows
-  the whole archive), with 3-day and 7-day moving averages of new starts.
-- **Status definitions:** the IMTs and Crews tabs each have *What the statuses mean*: every code (AN, AG, AL, C,
-  O-R, U, UE; A, AL, AD, P, C, C-O, TI, R, MD, U, UD, UE, RE, RA, TP), its meaning, and how the tool counts it.
-- **PSA reference map:** drawn from the current NPSG PSA boundaries, which the scheduled job saves weekly to
-  `data/psa_boundaries.json` (the old map picture is no longer used).
-- **Removed from the site** (all automated now): the 7-Day paste box, the ERC/BI upload and the ERC/BI paste box.
-  An ERC/BI file in the repository's `uploads` folder still works as a backup.
-- **Excel workbooks, one tab per crew / team / station**, each tab listed by day (the last run of each day, newest
-  first): SWA Type 1 IHC, OOA Type 1 IHC and SWA Type 2IA (Model & Data); CIMTs, Type 3 IMTs (Model & Data);
-  FEMS ERC/BI stations, RAWS stations and ASOS/AWOS stations (History & Data). They're built in the browser from
-  the archive CSVs, which are still there for download too.
 
 ## How to (common tasks)
 
@@ -666,34 +597,31 @@ the criteria change, the whole record is judged by the new criteria next to what
 
 ## Files
 
+A fuller guide, with what to change for each task and what to do when a source breaks, is in
+[MAINTAINING.md](MAINTAINING.md).
+
 ```
-index.html            page
-css/styles.css        styles (light and dark)
-js/config.js          model settings, PSAs, rosters, status codes
-js/calc.js            PL calculation engine (browser + Node)
-js/app.js             user interface
-js/nfdrs-calc.js      PSA ERCy/BI from the FEMS daily summary, as in the NFDRSy processing workbook
-data/erc_bi_breakpoints.csv   ERC/BI percentile breakpoints, edited by hand
-decisions/pl_reasons.csv   why the official PL differed from the tool (edited by people)
-js/review.js          Season Review: re-scores archived runs and checks the criteria (browser + Node)
-data/current.json     published data (seeded from the 11/3–11/4/2026 workbook)
-assets/psa-map.png    PSA reference map (from the workbook)
-tests/calc.test.js    calculation checks
-js/sources.js         NPSG 7-Day reader (browser + Node)
-js/erc-import.js, js/xlsx-read.js   ERC/BI file import and .xlsx reader (browser + Node, no libraries)
-scripts/lib/          SharePoint workbook download and crew/IMT reader
-uploads/              put the day's ERC/BI file here to update the site for everyone
-scripts/lib/firestarts.cjs, raws.cjs, asos.cjs, wxcheck.cjs, actualpl.cjs, archive.cjs   fire starts, RAWS + ASOS/AWOS, weather checks, the archive
-data/archive/         the archive and CSV database (written by the scheduled job)
-tests/archive.test.js checks for fire starts, RAWS and the archive
-tests/nfdrs.test.js   checks the PSA ERCy/BI against the NFDRSy workbook's Nov 17, 2026 results
-tests/review.test.js  checks that the Season Review re-scores archived runs exactly like the live calculation
-scripts/update-data.mjs, .github/workflows/update-data.yml   scheduled pull
-tests/fixtures/       sample SharePoint workbooks and ERC/BI files used by the tests
-js/export.js, js/xlsx-lite.js   briefing text and Excel export (no external libraries)
+index.html, css/styles.css     the page and its styles (light and dark)
+img/, assets/psa-map.png       logos; PSA reference map
+js/config.js                   ALL the numbers: weights, thresholds, PSAs, stations, status codes, source addresses
+js/calc.js                     the PL calculation (browser, tests and the scheduled job all use it)
+js/app.js                      the web page: every tab (map of the file at the top)
+js/review.js                   Season Review: re-scores archived runs with any criteria
+js/nfdrs-calc.js               PSA ERCy/BI from the FEMS daily summary, as in the NFDRSy processing workbook
+js/sources.js                  NPSG 7-Day reader
+js/export.js, js/xlsx-lite.js  Excel and text briefing (no libraries)
+js/erc-import.js, js/xlsx-read.js   reads an ERC/BI file put in uploads/ (stopgap) and .xlsx files
+scripts/update-data.mjs        the scheduled job (.github/workflows/update-data.yml runs it at 8 AM and 9 PM)
+scripts/lib/                   one reader per source: firestarts (WFIGS), raws (FEMS), asos (IEM), resources
+                               (SharePoint crews/IMTs), actualpl (NICC/SWCC), wxcheck (weather checks), archive
 scripts/make-report.mjs        builds reports/SWA_PL_latest.pdf and .xlsx (uses Playwright)
-reports/                       latest scheduled PDF and Excel briefing
-tests/sources.test.js parsing checks for the automatic data
+data/current.json              today's data (written by the job)
+data/archive/                  every run and day, as CSV (written by the job)
+data/erc_bi_breakpoints.csv    ERC/BI percentile breakpoints (edited by hand)
+decisions/pl_reasons.csv       why the official PL differed (edited by people)
+uploads/                       stopgap: an ERC/BI file here is used for that day if FEMS is down
+reports/                       latest PDF and Excel briefing
+tests/                         node tests/<name>.test.js; fixtures/ holds sample files
 ```
 
 ### After changing code

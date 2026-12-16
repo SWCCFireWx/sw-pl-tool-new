@@ -212,6 +212,15 @@ t("SWA Type 2IA crews counted or not in crew availability", () => {
   assert.deepStrictEqual([w.ratio, w.t2iaTotal, w.t2iaAvail, w.rating], [0.5, 10, 10, "Moderate"]);
   st.includeT2IA = true;
   assert.strictEqual(calc.compute(st).crews.ratio, 0.5);
+  // off season: every IHC UE, Type 2IA crews unavailable (U) → left out too, so counting them adds nothing
+  const win = clone(seed);
+  win.crews = Array.from({ length: 20 }, () => ({ status: "UE" }));
+  win.t2iaCrews = [...Array.from({ length: 12 }, () => ({ status: "U" })), { status: "UE" }];
+  const a = calc.compute(win, { includeT2IA: true }), b = calc.compute(win, { includeT2IA: false });
+  assert.deepStrictEqual([a.crews.rating, a.crews.notCounted, b.crews.rating, a.score], ["Maximum", true, "Maximum", b.score]);
+  // …but in season (IHCs working) unavailable Type 2IA crews still count against availability
+  win.crews = Array.from({ length: 20 }, () => ({ status: "A" }));
+  assert.strictEqual(calc.compute(win, { includeT2IA: true }).crews.pool, 32); // 20 IHC + 12 U Type 2IA (the UE one is out)
 });
 
 t("PL changes only when two scheduled runs in a row agree", () => {
