@@ -88,16 +88,17 @@
             steps.push({ kind: "outlook", why: `7-day outlook rising (${round(front, 1)} → ${round(back, 1)}) with ${highDays} high-risk PSA-days` });
         }
       }
-      // Off-season quiet: Oct–Mar with every PSA's ERCy under the 50th, a little fire (demand up to Low) with no
-      // IMTs or crews busy in the Southwest leaves Fire Activity at Minimum.
+      // Off-season quiet: Oct–Mar with fire danger (PSA ERCy) rated Minimum (fewer than lowMinPsas PSAs at the 50th, none
+      // at the 90th), a little fire (demand up to Low) with no IMTs or crews busy in the Southwest leaves Fire Activity
+      // at Minimum. Tied to the ERCy rating so one PSA touching the 50th doesn't switch it off.
       const Q = M.offSeasonQuiet, dn = ctx.danger;
-      const below50 = dn && dn.bins && dn.bins.p50to89 + dn.bins.p90to96 + dn.bins.p97plus === 0 && (dn.bins.below50 || 0) > 0;
-      const quiet = Boolean(Q && Q.enabled && demand !== "Minimum" && idx(demand) <= idx(Q.holdUpTo || "Low") && !steps.length && below50 && isOffSeason(ctx.date));
+      const dangerQuiet = Boolean(dn && dn.rating === "Minimum" && dn.bins && (dn.bins.below50 + dn.bins.p50to89 + dn.bins.p90to96 + dn.bins.p97plus) > 0);
+      const quiet = Boolean(Q && Q.enabled && demand !== "Minimum" && idx(demand) <= idx(Q.holdUpTo || "Low") && !steps.length && dangerQuiet && isOffSeason(ctx.date));
       const computed = quiet ? "Minimum" : R[Math.min(4, idx(demand) + steps.length)];
       const mode = fire.override ? "override" : M.enabled ? (fire.fetchedAt ? "auto" : "calculated") : "manual";
       const rating = mode === "override" ? fire.override : mode === "manual" ? fire.rating || "Minimum" : computed;
       return { rating, mode, computed, complex, t3, total, suggested: large, large, startsAvg, startsRating, escapes, escapeRating, ia, demand, steps,
-        quiet: quiet ? `Off season (${ctx.date ? String(ctx.date).slice(0, 10) : ""}) and every PSA's ERCy is under the 50th: ${demand.toLowerCase()} fire activity is held at Minimum` : "" };
+        quiet: quiet ? `Off season (${ctx.date ? String(ctx.date).slice(0, 10) : ""}) and fire danger (PSA ERCy) is Minimum: ${demand.toLowerCase()} fire activity is held at Minimum` : "" };
     }
 
     /* ---------- IMT Availability ---------- */

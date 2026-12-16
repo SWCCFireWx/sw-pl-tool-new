@@ -13,7 +13,8 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
 
 ## Changes Dec 14
 
-- **Off-season quiet** (Fire Activity step 7): Oct 1–Mar 31 with every PSA's ERCy under the 50th, one fire or a few
+- **Off-season quiet** (Fire Activity step 7): Oct 1–Mar 31 with PSA ERCy rated Minimum (since Dec 16; was every PSA
+  under the 50th), one fire or a few
   starts no longer lifts Fire Activity off Minimum. Criteria version 2026-12-14.
 
 ## Changes Dec 7
@@ -186,7 +187,8 @@ criteria** as the archive grows.
    incidents (`minCrewShareCommittedInSw`). Crew availability is still its own element (weight 0.10); this is the
    only way crews touch Fire Activity, and it's one level at most.
 6. IMT and crew levels only apply when demand is above Minimum, and the result is capped at Maximum (at most +3).
-7. **Off-season quiet**: from Oct 1 to Mar 31, when **every PSA's ERCy is under the 50th percentile**, a little fire
+7. **Off-season quiet**: from Oct 1 to Mar 31, when **fire danger (PSA ERCy) is rated Minimum** (fewer than 3 PSAs at
+   the 50th, none at the 90th; changed Dec 16 from "every PSA under the 50th"), a little fire
    (demand up to Low: one fire or a few starts) leaves Fire Activity at **Minimum**. Moderate or bigger fire activity,
    or IMTs or crews busy on Southwest fires, still counts (`fireActivityModel.offSeasonQuiet`; archived as
    `fire_quiet_hold`).

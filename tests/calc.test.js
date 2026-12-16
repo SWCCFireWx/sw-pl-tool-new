@@ -247,7 +247,7 @@ t("Two-signal test: leaving PL1 needs two elements adding to the score (tracked,
   assert.ok(r.twoSignal.signals >= 2); assert.strictEqual(r.twoSignal.pl, r.pl);
 });
 
-t("Off-season quiet: Oct–Mar with every PSA under the 50th, a little fire stays Minimum; bigger fire, busy IMTs or fire season still count", () => {
+t("Off-season quiet: Oct–Mar with ERCy rated Minimum, a little fire stays Minimum; bigger fire, busy IMTs or fire season still count", () => {
   const st = auto({ complex: 0, t3: 1, startsAvg3: 0, escapes: 0 }, { imts: teams(4), crews: crewsAvail(20) }); // one Type 3 fire → demand Low
   Object.values(st.danger.rows).forEach((x) => (x.ercPct = 45));
   st.meta = { ...st.meta, asOf: "2026-12-14T08:00" };
@@ -256,7 +256,12 @@ t("Off-season quiet: Oct–Mar with every PSA under the 50th, a little fire stay
   st.meta.asOf = "2026-06-14T08:00"; // fire season: counts
   assert.strictEqual(calc.compute(st).fire.rating, "Low");
   st.meta.asOf = "2026-12-14T08:00";
-  Object.values(st.danger.rows)[0].ercPct = 60; // one PSA at 50th+: not "every PSA under the 50th"
+  Object.values(st.danger.rows)[0].ercPct = 60; // one PSA at the 50th (SW-12 on Dec 17–21): ERCy still Minimum, still quiet
+  assert.strictEqual(calc.compute(st).fire.rating, "Minimum");
+  Object.values(st.danger.rows).slice(0, 3).forEach((x) => (x.ercPct = 60)); // 3 PSAs at the 50th: ERCy Low, counts
+  assert.strictEqual(calc.compute(st).fire.rating, "Low");
+  Object.values(st.danger.rows).slice(0, 3).forEach((x) => (x.ercPct = 45));
+  Object.values(st.danger.rows)[0].ercPct = 92; // one PSA at the 90th: ERCy Moderate, counts
   assert.strictEqual(calc.compute(st).fire.rating, "Low");
   Object.values(st.danger.rows)[0].ercPct = 45;
   st.fire = { ...st.fire, t3: 4 }; // Moderate demand: counts even in the off season

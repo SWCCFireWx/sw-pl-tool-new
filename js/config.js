@@ -63,8 +63,9 @@
        change. Every run records it with an automatic fingerprint of the settings, so the archive always shows
        which criteria made each PL; Season Review and Data Health point out a change made without a new label. */
     criteriaVersion: {
-      label: "2026-12-14",
+      label: "2026-12-16",
       notes: [
+        "2026-12-16: off-season quiet now follows the PSA ERCy rating (Minimum = fewer than 3 PSAs at the 50th, none at the 90th) instead of needing every PSA under the 50th.",
         "2026-12-14: off-season quiet rule: Oct 1–Mar 31 with every PSA's ERCy under the 50th, Fire Activity stays Minimum for a little fire (demand up to Low) unless IMTs or crews are busy on Southwest fires.",
         "2026-12-03b: ERCy Low needs 3+ PSAs at the 50th percentile or above (was any one PSA). Two-signal rule tracked as a test only.",
         "2026-12-03: year-round only (shoulder/fire season options removed from the site). Crews also a small part of Fire Activity: +1 level when 60%+ of the crews in the Southwest are committed there (crew availability keeps its own 0.10).",
@@ -113,9 +114,9 @@
       // at 4+ CIMTs. Teams out of area, off rotation or unavailable don't count, so they never raise the PL.
       // Crews are mostly their own element (crew availability, weight 0.10) and a small part of Fire Activity:
       // +1 level when 60%+ of the crews in the Southwest are committed on Southwest incidents.
-      /* Off-season quiet: from Oct 1 to Mar 31, when every PSA's ERCy is below the 50th percentile, a little fire
-         (demand up to Low, e.g. one fire or a few starts) leaves Fire Activity at Minimum. Anything bigger
-         (Moderate+), or IMTs/crews busy on Southwest fires, still counts. */
+      /* Off-season quiet: from Oct 1 to Mar 31, when fire danger (PSA ERCy) is rated Minimum (fewer than 3 PSAs at the
+         50th, none at the 90th), a little fire (demand up to Low, e.g. one fire or a few starts) leaves Fire Activity
+         at Minimum. Anything bigger (Moderate+), or IMTs/crews busy on Southwest fires, still counts. */
       offSeasonQuiet: { enabled: true, fireSeason: ["04-01", "09-30"], holdUpTo: "Low" },
       capacity: { imtLevels: [{ levels: 1, cimt: 2, t3: 4 }, { levels: 2, cimt: 4 }], minCrewShareCommittedInSw: 0.6 },
       // The 7-Day Outlook is its own element, so it doesn't move Fire Activity (enabled: false). Set enabled: true
