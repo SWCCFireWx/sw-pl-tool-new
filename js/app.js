@@ -389,8 +389,11 @@
   const imtRuleText = (K) => (K.imtLevels || []).map((l) => `+${l.levels} level${l.levels > 1 ? "s" : ""} at ${[l.cimt ? `${l.cimt}+ CIMTs` : "", l.t3 ? `${l.t3}+ Type 3 teams` : ""].filter(Boolean).join(" or ")}`).join(", ");
   const presetLabel = () => state.preset === "custom" ? "Custom weights" : (C.weightPresets[state.preset] || {}).label || "";
 
+  // (i) in a circle: hover, tap or focus it to see what the section is.
+  const info = (text, label = "About this section") => `<span class="info" tabindex="0" role="button" aria-label="${esc(label)}"><span class="info-i" aria-hidden="true">i</span><span class="info-tip" role="tooltip">${text}</span></span>`;
   const head = (title, lede, extra = "") => `
-    <div class="view-head"><div><h2>${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ""}</div>${extra}</div>`;
+    <div class="view-head"><div><h2>${title}${lede ? info(lede) : ""}</h2></div>${extra}</div>`;
+  const updatedText = (value, label = "Updated") => value ? `<div class="updated-text"><span>${label}</span><b>${esc(fmtDate(value, /T/.test(String(value))))}</b></div>` : "";
   const updatedField = (path, value, label = "Updated") => `
     <label class="field"><span>${label}</span><input type="datetime-local" id="f-${path.replace(/\W/g, "-")}" data-path="${path}" value="${esc(value)}"></label>`;
 
@@ -630,20 +633,19 @@
   }
   const bandText = (bands) => bands.map((x) => `${x.rating} ${x.atLeast}+`).join(" · ");
   VIEW.fire = () => `
-    ${head("Fire Activity / Complexity", "How much fire the Southwest has and how complex it is: large fires (by incident complexity), initial-attack load and escapes set the demand, then it goes up when IMTs are busy on Southwest incidents, and a little when most crews are committed here. Everything is pulled automatically. <b>You can change the counts or pick a rating below:</b> that changes the PL in your browser only (no account needed), not for anyone else, and ends at the next scheduled update.", `<div class="row">${updatedField("fire.updated", state.fire.updated)}</div>`)}
+    ${head("Fire Activity / Complexity", "How much fire the Southwest has and how complex it is: large fires (by incident complexity), initial-attack load and escapes set the demand, then it goes up when IMTs are busy on Southwest incidents, and a little when most crews are committed here. Everything is pulled automatically. <b>You can change the counts or pick a rating below:</b> that changes the PL in your browser only (no account needed), not for anyone else, and ends at the next scheduled update.", updatedText(state.fire.updated))}
     <section class="panel" id="summary"></section>
     ${fireDataNote()}
     <section class="panel">
-      <h3>Inputs</h3>
+      <h3>Inputs${info(`Large fires: ${C.fireActivity.filter((f) => Number.isFinite(f.maxIncidents)).map((f) => `${f.rating} ≤${f.maxIncidents} (≤${f.maxComplex} complex)`).join(" · ")} · Maximum above that.
+        Starts/day: ${bandText(M.startsPerDay)}. Escapes: ${bandText(M.escapes)} (found in the last 3 days, still uncontained, 100+ acres or T3+).
+        IMTs on Southwest incidents: ${imtRuleText(M.capacity)} (teams out of area, off rotation or unavailable never count). Crews and the 7-Day are their own elements in the PL, so they don't change Fire Activity. No levels added without fire on the ground.`, "How the inputs are rated")}</h3>
       <div class="row">
         <label class="field"><span>Complex incidents (T2 or higher)</span><input type="number" min="0" id="f-complex" data-path="fire.complex" data-num value="${esc(state.fire.complex)}"></label>
         <label class="field"><span>T3 incidents</span><input type="number" min="0" id="f-t3" data-path="fire.t3" data-num value="${esc(state.fire.t3)}"></label>
         <label class="field"><span>New starts per day (3-day avg)</span><input type="number" min="0" step="0.1" id="f-starts" data-path="fire.startsAvg3" data-num value="${esc(state.fire.startsAvg3 ?? "")}" placeholder="auto"></label>
         <label class="field"><span>Escapes (last 3 days)</span><input type="number" min="0" id="f-escapes" data-path="fire.escapes" data-num value="${esc(state.fire.escapes ?? "")}" placeholder="0"></label>
       </div>
-      <p class="muted small">Large fires: ${C.fireActivity.filter((f) => Number.isFinite(f.maxIncidents)).map((f) => `${f.rating} ≤${f.maxIncidents} (≤${f.maxComplex} complex)`).join(" · ")} · Maximum above that.
-        Starts/day: ${bandText(M.startsPerDay)}. Escapes: ${bandText(M.escapes)} (found in the last 3 days, still uncontained, 100+ acres or T3+).
-        IMTs on Southwest incidents: ${imtRuleText(M.capacity)} (teams out of area, off rotation or unavailable never count). Crews and the 7-Day are their own elements in the PL, so they don't change Fire Activity. No levels added without fire on the ground. Thresholds are in <code>js/config.js</code>.</p>
       <div id="fire-incidents"></div>
     </section>
     <section class="panel">
@@ -781,24 +783,15 @@
     </section>
     <section class="panel">
       <div class="panel-head"><h3>SWA Type 2IA crews</h3></div>
-      <p class="muted small">From the "SWA Type 2IA" tab of the same SharePoint workbook${state.crewsSource && state.crewsSource.t2iaLastUpdate ? ` (sheet last update ${esc(state.crewsSource.t2iaLastUpdate)})` : ""}. Use the switch above to count them in crew availability or not.</p>
+      <p class="muted small">From the "SWA Type 2IA" tab of the same SharePoint workbook${state.crewsSource && state.crewsSource.t2iaLastUpdate ? ` (sheet last update ${esc(state.crewsSource.t2iaLastUpdate)})` : ""}. The published PL doesn't count them yet; Season Review compares the PL with and without them.</p>
       ${(state.t2iaCrews || []).length ? crewTable("t2iaCrews") : `<p class="muted">No Type 2IA crews pulled yet; they come in with the next scheduled update.</p>`}
     </section>
     ${statusLegend("crews")}`;
   SUMMARY.crews = () => {
     const c = result.crews;
-    const on = c.includeT2IA, other = calc.compute(state, { includeT2IA: !on });
-    const official = Boolean(C.crewAvailability.includeT2IA);
-    const t2 = `<div class="t2ia-box">
-        <label class="switch"><input type="checkbox" id="t2ia-toggle" ${on ? "checked" : ""}> <span>Count SWA Type 2IA crews in crew availability</span></label>
-        <p class="small">${c.t2iaTotal} Type 2IA crews, ${c.t2iaAvail} available. ${on ? "Counted" : "Not counted"}: ${pct(c.ratio)} available → ${chip(c.rating, false, true)}, PL${result.pl} (${fmt3(result.score)}).
-          ${on ? "Not counted" : "Counted"}: ${pct(other.crews.ratio)} → ${chip(other.crews.rating, false, true)}, PL${other.pl} (${fmt3(other.score)}).
-          ${other.pl === result.pl && other.crews.rating === result.crews.rating ? "No difference today." : ""}</p>
-        <p class="muted small">The published PL ${official ? "counts" : "doesn't count"} them (<code>crewAvailability.includeT2IA</code> in js/config.js). ${on !== official ? "<b>You're looking at the other way</b>; this switch only changes what this browser shows." : "This switch only changes what this browser shows."} Every run archives both (history.csv: <code>pl_with_t2ia</code>, <code>pl_without_t2ia</code>), and Season Review can compare them over a season.</p>
-      </div>`;
     const counts = C.crewStatuses.filter((s) => c.swa.byStatus[s.code] || c.ooa.byStatus[s.code])
       .map((s) => `<span class="tag" title="${esc(s.label)}">${s.code}: ${c.swa.byStatus[s.code]}${c.ooaTotal ? ` + ${c.ooa.byStatus[s.code]} OOA` : ""}</span>`).join(" ");
-    return `<div class="panel-head"><h3>Total Crew Availability metric</h3>${chip(c.rating, true, true)}</div>${t2}
+    return `<div class="panel-head"><h3>Total Crew Availability metric</h3>${chip(c.rating, true, true)}</div>
       <div class="stats">
         <div class="stat"><span class="k">SWA crews</span><span class="v">${c.swaTotal}</span></div>
         <div class="stat"><span class="k">SWA available</span><span class="v">${c.swa.available} <small>+ ${c.swa.prepoSWCC} prepo SWCC</small></span></div>
@@ -810,7 +803,6 @@
         <div class="stat"><span class="k">Committed in the SW</span><span class="v">${pct(c.committedSwShare)} <small>${c.committedSw}/${c.pool}</small></span></div>
       </div>
       <div class="metric" data-r="${sev(c.rating, true)}"><span class="label">Total availability ${chip(c.rating, false, true)}</span>
-        <span class="muted small">SWA only: ${chip(c.swaRating, false, true)}</span>
         <span class="why">Available = A, AG, AD, plus P at SWCC${C.crewAvailability.includeOOAAvailable ? ", for SWA and OOA crews" : "; OOA crews count only when prepositioned at SWCC"}, divided by the crews in the Southwest (SWA crews minus those committed out of area, C-O). Ratio ≥ 100% → Maximum · &gt;60% High · &gt;39% Moderate · &gt;11% Low · otherwise Minimum.</span></div>
       ${c.notCounted ? `<p class="muted small">No crews in the Southwest pool${c.offSeason ? ` (${c.offSeason} unavailable for the end of the season, UE)` : ""}, so crew availability is rated <b>Maximum</b> and adds nothing to the PL score: the off season doesn't raise the PL. It's rated again as soon as crews come back.</p>` : ""}
       <div class="legend">${counts || `<span class="muted">No crews listed.</span>`}</div>`;
@@ -848,8 +840,8 @@
   VIEW.outlook = () => {
     const days = dayDates();
     return `
-    ${head("7-Day Significant Fire Potential", "Pulled from the NPSG 7-Day product. Each day's risk score is the sum of all PSA levels; the 7-day average sets the rating. Click any cell to override it (or focus it and type 1–4).",
-      `<div class="row"><label class="field"><span>Product date (Day 1)</span><input type="date" id="f-outlook-date" data-path="outlook.startDate" data-rerender value="${esc(state.outlook.startDate)}"></label></div>`)}
+    ${head("7-Day Significant Fire Potential", "Pulled from the NPSG 7-Day product. Each day's risk score is the sum of all PSA levels; the 7-day average sets the rating.",
+      updatedText(state.outlook.startDate, "Product date (Day 1)"))}
     ${sourceBar("outlook")}
     <section class="panel" id="summary"></section>
     <section class="panel">
@@ -911,13 +903,13 @@
   const showVal = (v) => (v === "" || v === undefined || v === null ? "" : Math.round(parseFloat(v) * 10) / 10);
   let lastImport = null;
   VIEW.danger = () => `
-    ${head("ERC/BI: PSA ERCy and BIy (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. You can still upload a file, paste rows or type values in. The PL uses the ERCy percentiles; BIy is recorded for reference.",
-      `<div class="row"><label class="field"><span>Updated</span><input type="date" id="f-erc-date" data-path="danger.date" value="${esc(state.danger.date)}"></label></div>`)}
+    ${head("ERC/BI: PSA ERCy and BIy (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. The PL uses the ERCy percentiles; BIy is recorded for reference.",
+      updatedText(state.danger.date))}
     <section class="panel" id="mia-box">${miaBox()}</section>
     <section class="panel">
       <div class="src-text">
           <p><span class="k">Data source</span> <b>${esc(state.danger.source || "Manual entry")}</b>${state.danger.fetchedAt ? `<span class="muted"> · loaded ${fmtDate(state.danger.fetchedAt, true)}</span>` : ""}</p>
-          <p class="muted small">Worked out automatically every update from FEMS (no upload needed).</p>
+          <p class="muted small">Worked out automatically every update from FEMS.</p>
           <p class="muted small"><a href="${esc(window.PL_NFDRS ? window.PL_NFDRS.downloadUrl(Review.addDays(todayIso(), -1)) : "#")}" target="_blank" rel="noopener">Yesterday's FEMS daily summary for the 40 stations</a> (CSV).</p>
       </div>
     </section>
@@ -951,9 +943,9 @@
         ${i === 0 ? `<td class="num" rowspan="${list.length}"><b>${showVal(r.ercVal)}</b> → ${pctLabel(r.ercPct) === "<50" ? "&lt;50th" : `${showVal(r.ercPct)}th`}</td><td class="num" rowspan="${list.length}">${showVal(r.biVal)} → ${pctLabel(r.biPct) === "<50" ? "&lt;50th" : `${showVal(r.biPct)}th`}</td>
         <td class="small muted" rowspan="${list.length}">${bp ? `${bp.erc.p50} / ${bp.erc.p75} / ${bp.erc.p85} / ${bp.erc.p90} / ${bp.erc.p97}` : ""}</td>` : ""}</tr>`).join("");
     }).join("");
-    return `<section class="panel"><div class="panel-head"><h3>Stations behind the PSA values · ${fmtDate(state.danger.date)}</h3><span class="muted small">${esc(state.danger.source || "")}</span></div>
+    return `<section class="panel"><details class="help more"><summary>Stations behind the PSA values · ${fmtDate(state.danger.date)}</summary>
       <div class="table-wrap"><table class="erc-stations"><thead><tr><th>PSA</th><th>Station</th><th class="num">ERC (daily max)</th><th class="num">BI (daily max)</th><th class="num">PSA ERCy → percentile</th><th class="num">PSA BI → percentile</th><th>ERC breakpoints 50 / 75 / 85 / 90 / 97th</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="muted small">ERCy = the stations' ERC added up, rounded up to a whole number, then divided by the number of stations that reported; BI = the plain average. A station that didn't report is left out of its PSA's average. Percentiles: ERCy 97 / 90 / 85 / 75 / 50, otherwise &lt;50; BI 97 / 90 / 75 / 50, otherwise &lt;50, at the breakpoints below.</p></section>
+      <p class="muted small">ERCy = the stations' ERC added up, rounded up to a whole number, then divided by the number of stations that reported; BI = the plain average. A station that didn't report is left out of its PSA's average. Percentiles: ERCy 97 / 90 / 85 / 75 / 50, otherwise &lt;50; BI 97 / 90 / 75 / 50, otherwise &lt;50, at the breakpoints below.</p></details></section>
       ${breakpointTable()}`;
   }
   function breakpointTable() {
@@ -962,9 +954,9 @@
     const used = { erc: ["p50", "p75", "p85", "p90", "p97"], bi: ["p50", "p75", "p90", "p97"] };
     const tbl = (idx, label) => `<h4>${label}</h4><div class="table-wrap"><table class="bp-table"><thead><tr><th>PSA</th>${ks.map((k) => `<th class="num${used[idx].includes(k) ? " used" : ""}">${k.slice(1)}th</th>`).join("")}</tr></thead><tbody>
       ${Object.keys(N.STATIONS).map((psa) => `<tr><td class="psa-id">${psa}</td>${ks.map((k) => { const v = ((B[psa] || {})[idx] || {})[k]; return `<td class="num${used[idx].includes(k) ? " used" : ""}">${Number.isFinite(v) ? v : "–"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
-    return `<section class="panel"><div class="panel-head"><h3>ERC and BI breakpoints</h3><span class="muted small">${esc(N.BREAKPOINTS_SOURCE)}${state.danger.breakpoints && state.danger.breakpoints !== N.BREAKPOINTS_SOURCE ? ` · the PSA values above were worked out with ${esc(state.danger.breakpoints)}` : ""}</span></div>
-      <p class="small">These are recalculated by hand. To change them for everyone: edit <code>data/erc_bi_breakpoints.csv</code> in the repository (it opens in Excel, or edit it on GitHub with the pencil icon), or upload the NFDRSy processing workbook with its updated <em>ERC BREAK POINTS</em> and <em>BI BREAK POINTS</em> tabs to the <b>uploads</b> folder. Either one recalculates the PSA percentiles within a few minutes. The highlighted columns are the ones the percentiles use.</p>
-      ${tbl("erc", "ERC (ERCs 8/25)")}${tbl("bi", "BI (BI -8/25)")}</section>`;
+    return `<section class="panel"><details class="help more"><summary>ERC and BI breakpoints</summary>
+      <p class="small muted">Set by hand from the station climatology. The highlighted columns are the ones the percentiles use.</p>
+      ${tbl("erc", "ERC (ERCs 8/25)")}${tbl("bi", "BI (BI -8/25)")}</details></section>`;
   }
   const dash1 = (v) => (v === null || v === undefined || v === "" ? "–" : v);
   SUMMARY.danger = () => {
@@ -1631,6 +1623,35 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <div class="table-wrap"><table class="center-cols"><thead><tr><th>Version</th><th class="num">Days</th><th class="num">At PL1</th><th class="num">At PL3+</th><th class="num">Same as official PL</th><th class="num">Fire starts, next 7 days, after a PL1 day (avg)</th><th class="num">…after a PL2+ day</th><th class="num">Tracks fire (r)</th></tr></thead><tbody>${cmpRows}</tbody></table></div>
       <p class="muted small">A good version has quiet weeks after PL1 days (few new starts), busier weeks after PL2+ days, and a higher <i>r</i> (how closely the PL follows fire starts over the next 7 days, 0 to 1). "Same as official PL" counts days with an official PL (NICC/SWCC, or the published list before the archive started).</p>`);
 
+    // Type 2IA crews: does counting them change the PL? (both are archived every run)
+    const sT2 = (() => {
+      const nOf = (v) => (v === "" || v === null || v === undefined || !Number.isFinite(+v) ? null : +v);
+      const t2 = days.filter((d) => d.run && nOf(d.run.pl_with_t2ia) !== null && nOf(d.run.pl_without_t2ia) !== null)
+        .map((d) => ({ date: d.date, w: nOf(d.run.pl_with_t2ia), wo: nOf(d.run.pl_without_t2ia), rw: d.run.crews_rating_with_t2ia || "", rwo: d.run.crews_rating_without_t2ia || "" }));
+      const n = t2.length, diff = t2.filter((x) => x.w !== x.wo), up = diff.filter((x) => x.w > x.wo).length, ratingDiff = t2.filter((x) => x.rw !== x.rwo).length;
+      const dist = (k) => [1, 2, 3, 4, 5].map((p) => { const c = t2.filter((x) => x[k] === p).length; return `<td class="num">${c ? `${c} <span class="muted small">(${pctS(c / n)})</span>` : "–"}</td>`; }).join("");
+      const verdictText = !n ? "No archived days in this range have both versions yet."
+        : !diff.length ? `Counting Type 2IA crews <b>didn't change the PL</b> on any of the ${n} day${n === 1 ? "" : "s"} in this range${ratingDiff ? ` (it changed the crew rating on ${ratingDiff})` : ""}.`
+        : `Counting Type 2IA crews <b>changed the PL on ${diff.length} of ${n} days</b> (${pctS(diff.length / n)}): ${diff.length - up} lower, ${up} higher.`;
+      const c = result.crews, on = c.includeT2IA, other = calc.compute(state, { includeT2IA: !on }), official = Boolean(C.crewAvailability.includeT2IA);
+      const today = `<div class="t2ia-box">
+          <label class="switch"><input type="checkbox" id="t2ia-toggle" ${on ? "checked" : ""}> <span>Count SWA Type 2IA crews in today's PL (this browser only)</span></label>
+          <p class="small">Today: ${c.t2iaTotal} Type 2IA crews, ${c.t2iaAvail} available. ${on ? "Counted" : "Not counted"}: crews ${chip(c.rating, false, true)}, PL${result.pl} (${fmt3(result.score)}).
+            ${on ? "Not counted" : "Counted"}: crews ${chip(other.crews.rating, false, true)}, PL${other.pl} (${fmt3(other.score)}).${other.pl === result.pl ? " Same PL either way today." : ""}</p>
+          <p class="muted small">The published PL ${official ? "counts" : "doesn't count"} them.${on !== official ? " <b>You're looking at the other way</b> on every tab until you switch it back." : ""}</p>
+        </div>`;
+      return sec(`Type 2IA crews: do they change the PL?${info("Every run works out the PL twice, once counting the SWA Type 2IA crews in crew availability and once without them. This compares the two over the range picked above, so you can see whether adding them actually makes a difference.", "About the Type 2IA comparison")}`, `
+        <p class="verdict ${!n ? "few" : diff.length ? "info" : "ok"}">${verdictText}</p>
+        ${n ? `<div class="table-wrap"><table class="center-cols"><thead><tr><th>PL</th>${[1, 2, 3, 4, 5].map((p) => `<th class="num">PL${p}</th>`).join("")}<th class="num">Days</th></tr></thead><tbody>
+          <tr><td>Without Type 2IA${official ? "" : " <span class=\"muted small\">(published)</span>"}</td>${dist("wo")}<td class="num">${n}</td></tr>
+          <tr><td>With Type 2IA${official ? " <span class=\"muted small\">(published)</span>" : ""}</td>${dist("w")}<td class="num">${n}</td></tr>
+        </tbody></table></div>` : ""}
+        ${diff.length ? `<h4>Days the PL was different</h4><div class="table-wrap"><table class="center-cols"><thead><tr><th>Date</th><th class="num">Without</th><th class="num">With</th><th>Crew rating (without → with)</th></tr></thead><tbody>
+          ${diff.slice().reverse().slice(0, 20).map((x) => `<tr><td>${fmtDate(x.date)}</td><td class="num"><span class="pl-mini" data-pl="${x.wo}">PL${x.wo}</span></td><td class="num"><span class="pl-mini" data-pl="${x.w}">PL${x.w}</span></td><td>${esc(x.rwo)} → ${esc(x.rw)}</td></tr>`).join("")}
+        </tbody></table></div>${diff.length > 20 ? `<p class="muted small">Showing the latest 20 of ${diff.length}.</p>` : ""}` : ""}
+        ${today}`);
+    })();
+
     // 3. elements
     const thin = D.elements.filter((e) => e.rows.reduce((a, r) => a + r.days, 0) < 10);
     const s3 = sec(`Does each element line up with fire?${rv.trial ? " · trial criteria" : ""}`, (thin.length ? `<p class="verdict few">… ${thin.map((e) => esc(e.label.replace(/ \(.*\)$/, ""))).join(", ")}: ${(() => { const k = Math.max(0, ...thin.map((e) => e.rows.reduce((a, r) => a + r.days, 0))); return k ? `only ${k} archived day${k === 1 ? "" : "s"}` : "no archived days"; })()} with these ratings in this range, so they're left out until there are 10+. They come from the tool's own runs; the imported PLs don't have them.</p>` : "") + D.elements.filter((e) => !thin.includes(e)).map((e) => `
@@ -1710,7 +1731,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
       <p class="small muted">These are the days worth pulling up in a season review: what was known that morning, and which element should have moved.</p>` : `<p class="muted small">Needs 10+ days with a PL run and a full following week.</p>`);
 
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real review fills in from the scheduled runs.</p>` : ""}
-      ${verNote}${tiles}${s1}${sCmp}${s2}${sFc}${sDiff}${s3}${s4}${s5}${s6}`;
+      ${verNote}${tiles}${s1}${sCmp}${sT2}${s2}${sFc}${sDiff}${s3}${s4}${s5}${s6}`;
   };
   function reviewChart(days) {
     const W = 760, H = 290, L = 44, R = 44, T = 20, B = 44;
@@ -1833,7 +1854,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const lh = hoursSince(last);
     if (lh > 26) add("Updates", "bad", `No update since ${fmtDate(last, true)} (${ago(last)})`, "The job runs at 8 AM and 9 PM Mountain. Everything on the site is from that update, so the other dates below are old for the same reason. On GitHub, open Actions → Update PL data: a red or cancelled run shows what stopped it; Run workflow starts one now.");
     else if (lh > 14) add("Updates", "warn", `Last update ${ago(last)}`, "One scheduled update seems to have been skipped or delayed; the next one should catch up.");
-    else add("Updates", "ok", `Last update ${ago(last)}`, `${fmtDate(last, true)}${H.trigger ? ` (${H.trigger === "schedule" ? "scheduled" : H.trigger === "push" ? "started by an upload" : "started by hand"})` : ""}`);
+    else add("Updates", "ok", `Last update ${ago(last)}`, `${fmtDate(last, true)}${H.trigger ? ` (${H.trigger === "schedule" ? "scheduled" : H.trigger === "push" ? "started by a change to the repository" : "started by hand"})` : ""}`);
     for (const [label, st] of Object.entries(steps)) if (!st.ok) add(label.replace(/ \(.*\)$/, ""), "bad", `Failed on the ${fmtDate(st.at, true)} update`, `${st.msg || ""}${st.lastOk ? ` Last worked ${fmtDate(st.lastOk, true)}.` : ""} The site keeps the last good data.`);
     // 7-Day outlook
     const o = state.outlook || {};
@@ -2083,7 +2104,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         <li><b>Change the chart dates:</b> History &amp; Data → Start date / End date above the chart (the last 4 months to start).</li>
         <li><b>Look up any past day</b> (weather, ERC/BI, fires, PL, crews, IMTs): History &amp; Data → Look up a day.</li>
         <li><b>Try a different Fire Activity:</b> anyone can change the counts or pick a rating on the Fire Activity / Complexity tab, with no account. It changes the PL in that browser only; a bar at the top shows the published PL next to theirs, with <i>Clear my changes</i>, and it ends at the next scheduled update. Add <code>?edit</code> to the address to unlock every tab, also in that browser only.</li>
-        <li><b>Who can change the data:</b> GitHub → Settings → Collaborators; only people with Write access can upload or edit.</li>
+        <li><b>Who can change the data:</b> GitHub → Settings → Collaborators; only people with Write access can make changes.</li>
         <li><b>Something looks wrong:</b> check the Data Health tab, then the update's log on GitHub (Actions → Update PL data → the run).</li>
       </ul>`);
     return s1 + s2 + s3 + s5 + s6 + s7 + s8;

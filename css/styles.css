@@ -581,3 +581,35 @@ td.pct-ro[data-bin="3"] { background: var(--b3); color: var(--b-ink-dark); }
   .brand { order: 2; flex: 1 1 calc(100% - 150px); }
   .pl-plate { order: 3; }
 }
+
+/* (i) info icon: hover, tap or focus to see what a section is */
+.info { position: relative; display: inline-flex; vertical-align: middle; margin-left: 8px; cursor: help; outline: none; font-weight: 400; letter-spacing: normal; text-transform: none; }
+.info-i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--muted); color: var(--muted);
+  font: italic 700 12px/1 Georgia, "Times New Roman", serif; transition: color .15s, border-color .15s, background .15s; }
+h2 .info-i { width: 20px; height: 20px; font-size: 13px; }
+.info:hover .info-i, .info:focus .info-i, .info:focus-within .info-i { color: var(--surface); background: var(--accent); border-color: var(--accent); }
+.info-tip { position: absolute; z-index: 40; top: calc(100% + 8px); left: -10px; width: max-content; max-width: min(420px, 82vw);
+  padding: 10px 12px; border-radius: 8px; background: var(--ink); color: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font: 400 .86rem/1.45 var(--font-body, system-ui, sans-serif); text-align: left; white-space: normal;
+  display: none; pointer-events: none; }
+.info-tip::before { content: ""; position: absolute; top: -5px; left: 16px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.info-tip b, .info-tip strong { color: inherit; }
+.info:hover .info-tip, .info:focus .info-tip, .info:focus-within .info-tip { display: block; animation: info-in .15s ease-out; }
+@keyframes info-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) {
+  h2, h3 { position: relative; }
+  .info { position: static; }
+  .info-tip { left: 0; right: 0; width: auto; max-width: none; }
+  .info-tip::before { display: none; }
+}
+@media print { .info { display: none; } }
+
+/* "Updated" shown as plain text, not a form box */
+.updated-text { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: .9rem; }
+.updated-text span { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.updated-text b { font-weight: 600; }
+@media (max-width: 560px) { .updated-text { align-items: flex-start; } }
+
+/* Collapsed detail panels (ERC/BI stations and breakpoints) */
+details.help.more { border-top: 0; padding-top: 0; }
+details.help.more > summary { font-size: 1.02rem; list-style-position: outside; }

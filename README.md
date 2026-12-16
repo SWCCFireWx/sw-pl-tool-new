@@ -11,6 +11,36 @@ A web version of the Southwest Area PL spreadsheet
 site calculates the Preparedness Level live. It is a plain static site (HTML, CSS, JavaScript, no build
 step, no external libraries), so it runs on GitHub Pages or any web server, and can be opened offline.
 
+## Changes Dec 16 (presentation cleanup)
+
+- **Logos** (SWCC and Predictive Services) at the top left; **"ad hoc"** is the term for Type 3 incidents run without a
+  standing Type 3 IMT; the History and Season Review charts show the latest 3-day and 7-day averages of new fire starts.
+- **Section intros are an (i) icon** next to each tab's title: hover, tap or tab to it to read what the section is. The
+  Fire Activity input thresholds and the ERC/BI station notes are behind (i) icons too.
+- **ERC/BI**: the station table and the ERC/BI breakpoint tables start collapsed ("Stations behind the PSA values",
+  "ERC and BI breakpoints"). "Updated" dates on Fire Activity, 7-Day and ERC/BI are plain text, not form boxes.
+- **Crews**: the "SWA only" rating is gone from the availability box, and the Type 2IA switch moved to Season Review.
+  The Type 2IA roster stays on the Crews tab.
+- **Season Review → "Type 2IA crews: do they change the PL?"**: days at each PL with and without Type 2IA crews, the
+  days the PL was different, and the switch to see today's PL counted either way (this browser only).
+- **Developer notes are only here now** (they were on the tabs and in the page footer); see "Settings and developer
+  notes" below. Mentions of uploading files were taken off the site: everything comes in automatically.
+
+## Settings and developer notes
+
+These used to be printed on the site's tabs and footer; they're kept here instead.
+
+- **Where the model comes from:** built on `2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx`, with one year-round
+  weighting and a Fire Activity measure of resource need.
+- **Weights, thresholds, rosters and status codes:** all in `js/config.js`. That includes the Fire Activity input
+  thresholds (large fires, starts per day, escapes) and the IMT levels shown behind the (i) on Fire Activity → Inputs.
+- **Type 2IA crews in the published PL:** `crewAvailability.includeT2IA` in `js/config.js` (now `false`). Every run
+  archives both versions in `data/archive/history.csv`: `crews_ratio_with_t2ia`, `crews_rating_with_t2ia`,
+  `pl_with_t2ia`, `score_with_t2ia`, and the same `_without_t2ia`.
+- **ERC and BI breakpoints:** set by hand. To change them for everyone, edit `data/erc_bi_breakpoints.csv` in the
+  repository (it opens in Excel, or edit it on GitHub with the pencil icon). The PSA percentiles are recalculated at the
+  next scheduled update.
+
 ## Changes Dec 14
 
 - **Off-season quiet** (Fire Activity step 7): Oct 1–Mar 31 with PSA ERCy rated Minimum (since Dec 16; was every PSA
