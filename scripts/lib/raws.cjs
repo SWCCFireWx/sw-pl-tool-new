@@ -89,7 +89,9 @@ function makeRaws(C, fetchImpl = globalThis.fetch) {
 
   /* date: local day (YYYY-MM-DD), default yesterday */
   /* opts.asosStations: from AS.fetchStations(); pulled here when not given. ASOS/AWOS failing never stops the RAWS. */
-  async function fetchRaws({ date, stations, asosStations } = {}) {
+  /* opts.badGustStations: station ids (Set or array) that had a high gust removed in the 30 days before `date`. */
+  async function fetchRaws({ date, stations, asosStations, badGustStations } = {}) {
+    const bad = new Set(badGustStations || []);
     if (!date) date = addDays(new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date()), -1);
     stations = stations || await fetchStations();
     let asosObs = {}, asosError = "";
@@ -113,8 +115,8 @@ function makeRaws(C, fetchImpl = globalThis.fetch) {
     const byPsa = {}, list = [], checks = [];
     for (const p of C.psas) {
       const listed = (W.windEvents || []).some((e) => e.date === date && (e.psa === "all" || String(e.psa).replace(/[^A-Z0-9]/gi, "").toUpperCase() === p.ercId.replace(/-/g, "")));
-      const rawsDays = (stations[p.ercId] || []).filter((s) => obs[s.id]).map((s) => Object.assign(checkStationDay(obs[s.id].rows), { id: s.id, name: s.name || obs[s.id].name, network: "RAWS" }));
-      const asosDays = ((asosStations || {})[p.ercId] || []).filter((s) => asosObs[s.id]).map((s) => Object.assign(checkStationDay(asosObs[s.id].rows), { id: s.id, name: `${s.name} (${s.code})`, network: "ASOS/AWOS" }));
+      const rawsDays = (stations[p.ercId] || []).filter((s) => obs[s.id]).map((s) => Object.assign(checkStationDay(obs[s.id].rows, { repeatBadGust: bad.has(String(s.id)) }), { id: s.id, name: s.name || obs[s.id].name, network: "RAWS" }));
+      const asosDays = ((asosStations || {})[p.ercId] || []).filter((s) => asosObs[s.id]).map((s) => Object.assign(checkStationDay(asosObs[s.id].rows, { repeatBadGust: bad.has(String(s.id)) }), { id: s.id, name: `${s.name} (${s.code})`, network: "ASOS/AWOS" }));
       const days = checkNeighbours([...rawsDays, ...asosDays], { windEvent: listed });
       for (const d of days) for (const i of d.issues) checks.push({ psa: p.ercId, id: d.id, name: d.name, network: d.network, ...i });
       const f = (k) => days.map((d) => d[k]).filter(Number.isFinite);

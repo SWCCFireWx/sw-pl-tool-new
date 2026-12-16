@@ -1094,8 +1094,8 @@
         byPsa(x.ercy, (r) => [`<b>${r.psa}</b>`, r.erc_val, esc(pctLabel(r.erc_pct)), r.bi_val, esc(pctLabel(r.bi_pct)), r.stations, esc(r.not_reported || ""), `<span class="muted small">${esc(r.source)}</span>`]))}
       <details class="day-more"><summary>Weather by station (${x.stations.length})</summary>
         ${t([["PSA"], ["Network"], ["Station"], N("Hours"), N("Max temp °F"), N("Min RH %"), N("Max gust mph"), N("Precip in"), N("Checks")], x.stations.map((r) => [r.psa, r.network, esc(r.station), r.hours, r.max_temp_f, r.min_rh, r.max_gust_mph, r.precip_in, r.checks]))}</details>
-      <details class="day-more"><summary>Weather checks (${x.checks.length}: readings removed, kept as wind events, or flagged)</summary>
-        ${t([["PSA"], ["Station"], ["What"], ["Hour"], N("Value"), ["Why"], ["Action"]], x.checks.map((r) => [r.psa, esc(r.station), esc(r.field), r.hour, r.value, esc(r.reason), esc(r.action)]))}</details>
+      <details class="day-more"><summary>Weather checks (${(() => { const n = (re) => x.checks.filter((r) => re.test(r.action || "")).length, dr = n(/dropped/), kp = n(/wind event/), fl = x.checks.length - dr - kp; return [dr ? `${dr} removed` : "", kp ? `${kp} kept as wind events` : "", fl ? `${fl} flagged` : ""].filter(Boolean).join(", ") || "none"; })()})</summary>
+        ${checkGroups(x.checks, `<th>PSA</th><th>Station</th><th>What</th><th>Hour</th><th class="num">Value</th><th>Why</th>`, (r) => `<tr><td>${esc(r.psa)}</td><td>${esc(r.station)}</td><td>${esc(r.field)}</td><td>${esc(r.hour)}</td><td class="num">${esc(r.value)}</td><td>${esc(r.reason)}</td></tr>`)}</details>
       <details class="day-more"><summary>ERC / BI by station (${x.ercSt.length})</summary>
         ${t([["PSA"], ["Station"], N("ERC"), N("BI"), ["Reported"]], x.ercSt.map((r) => [r.psa, `${esc(r.station)} <span class="muted small">${r.station_id}</span>`, r.erc, r.bi, r.reported]))}</details>
       <details class="day-more"><summary>New fires (${x.fires.length})</summary>
@@ -1164,16 +1164,26 @@
       ${rawsChecks(w)}`;
   }
 
+  // Weather checks split by what happened: removed (not counted) vs kept (counted) vs flagged (counted).
+  function checkGroups(list, head, row) {
+    const groups = [
+      ["Removed: not counted", "dropped", list.filter((c) => /dropped/.test(c.action || ""))],
+      ["Checked and kept: counted as a real wind event", "kept", list.filter((c) => /wind event/.test(c.action || ""))],
+      ["Flagged to look at: still counted", "flag", list.filter((c) => !/dropped|wind event/.test(c.action || ""))],
+    ].filter((g) => g[2].length);
+    return groups.map(([title, cls, rows]) => `<h5 class="chk-group chk-${cls}">${title} <span class="muted">(${rows.length})</span></h5>
+      <div class="table-wrap"><table class="chk-table chk-${cls}"><thead><tr>${head}</tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`).join("");
+  }
   function rawsChecks(w) {
     const list = (w && w.checks) || [];
     if (!w || !w.byPsa) return "";
     if (!list.length) return `<p class="small import-ok">Quality checks: every reading passed.</p>`;
     const dropped = list.filter((c) => c.action === "dropped").length;
     const keptWind = list.filter((c) => /wind event/.test(c.action)).length;
-    const rows = list.map((c) => `<tr><td class="psa-id">${esc(c.psa)}</td><td>${esc(c.name || c.id)}${c.network === "ASOS/AWOS" ? ` <span class="tag">ASOS/AWOS</span>` : ""}</td><td>${esc(c.field)}</td><td>${esc(c.hour || "day")}</td><td class="num">${esc(c.value)}</td><td>${esc(c.reason)}</td><td class="${c.action === "dropped" ? "warn" : /wind event/.test(c.action) ? "import-ok" : ""}">${esc(c.action)}</td></tr>`).join("");
+    const row = (c) => `<tr><td class="psa-id">${esc(c.psa)}</td><td>${esc(c.name || c.id)}${c.network === "ASOS/AWOS" ? ` <span class="tag">ASOS/AWOS</span>` : ""}</td><td>${esc(c.field)}</td><td>${esc(c.hour || "day")}</td><td class="num">${esc(c.value)}</td><td>${esc(c.reason)}</td></tr>`;
     return `<details class="help"><summary>Quality checks removed ${dropped} reading${dropped === 1 ? "" : "s"}${keptWind ? `, kept ${keptWind} high gust${keptWind === 1 ? "" : "s"} as a wind event` : ""}${list.length - dropped - keptWind ? `, flagged ${list.length - dropped - keptWind} to look at` : ""}</summary>
-      <div class="table-wrap"><table><thead><tr><th>PSA</th><th>Station</th><th>Reading</th><th>Hour</th><th class="num">Value</th><th>Why</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="muted small">Removed readings are left out of the PSA numbers above. Checks: physical limits, FEMS suspicious flags, one-hour spikes, stuck sensors, stations far from the rest of their PSA, and gauge resets. A high or odd-looking gust is kept as a wind event only when something backs it up at a similar strength: the station's own sustained wind (40% of the gust), the hour before or after (70%), another RAWS or ASOS/AWOS in the PSA within 2 hours (60%), or an outflow signature for gusts up to 75 mph. Over 90 mph only another station (half the gust) can back it up. The rules are spelled out on the <a href="#calc">Calculations</a> page. Known events can be listed in <code>windEvents</code> in js/config.js.</p></details>`;
+      ${checkGroups(list, `<th>PSA</th><th>Station</th><th>Reading</th><th>Hour</th><th class="num">Value</th><th>Why</th>`, row)}
+      <p class="muted small">Removed readings are left out of the PSA numbers above; kept and flagged readings are in them. Checks: physical limits, FEMS suspicious flags, one-hour spikes, stuck sensors, stations far from the rest of their PSA, and gauge resets. A high or odd-looking gust is kept as a wind event only when something backs it up at a similar strength. Up to 75 mph: the station's own sustained wind (40% of the gust), the hour before or after (70%), an outflow signature, or another RAWS or ASOS/AWOS in the PSA within 2 hours (60%). Over 75 mph: only another station (80%, or 75% over 90 mph). A station with a bad gust removed in the last 30 days needs another station for any odd gust. The rules are spelled out on the <a href="#calc">Calculations</a> page.</p></details>`;
   }
   SUMMARY.history = () => {
     if (!archive.loaded) return `<p class="muted">Loading the archive…</p>`;
@@ -2066,7 +2076,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
         <li>Readings outside physical limits (temperature −40 to 125 °F, RH 1–100%, wind 0–80 mph, gust over 130 mph, 2+ in. of rain in one hour), FEMS "suspicious" flags, sensors stuck on one value 12+ hours, and one-hour spikes are removed.</li>
         <li>A gust that looks odd (over 75 mph, far above the sustained wind, a 40 mph jump from the hours either side, or far above every other station in the PSA) is kept only when something backs it up <b>at a similar strength</b>:
           up to 75 mph, the station's own sustained wind is 40% of the gust, the hour before or after gusted 70% of it, an outflow signature (temperature drop 10 °F, RH jump 15, rain), or another station in the PSA gusted 60% of it within 2 hours;
-          75–90 mph, the station's own wind or the hour before/after, or another station gusting <b>80%</b> of it (not the station's own data if another of its sensors failed that day); over 90 mph, only another station gusting <b>75%</b> of it counts. (Tightened Dec 2026 after Hopkins 102 and Humbug Creek 80 mph on Dec 2 were kept on 60–62 mph next door; the whole weather archive is re-checked automatically, a month per update.)</li>
+          over 75 mph, <b>only another station</b> counts: one gusting <b>80%</b> of it within 2 hours (75% over 90 mph). The station's own sustained wind comes from the same sensor, so it can't vouch for its own big gust. A station that had a high gust removed in the last 30 days can't back up <b>any</b> odd gust with its own data. (Tightened Dec 2026 after Hopkins 102 and Humbug Creek 80 on Dec 2, and Humbug Creek 82 on Dec 13 "backed up" by its own 60 mph wind; the whole weather archive is re-checked automatically, a month per update.)</li>
         <li>A PSA has a wind event only when 2+ stations (or a quarter of them) still have gusts of 40+ mph after the checks.</li>
         <li>Example: Nov 15, The Bowl (SW-12) reported 125 mph. The nearest backing was 43 mph at Pinery, short of the 63 needed, so it's removed.</li>
       </ul>`);

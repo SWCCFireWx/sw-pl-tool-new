@@ -171,9 +171,23 @@ if (want("starts")) await step("Fire starts (WFIGS)", async () => {
 });
 
 let rawsStations = null;
+/* Stations that had a high gust (40+ mph) removed in the 30 days before `date` (from raws_checks.csv):
+   their own data can't back up an odd gust (scripts/lib/wxcheck.cjs, repeat offenders). */
+function badGustStations(date) {
+  const f = join(root, "data/archive/raws_checks.csv");
+  if (!existsSync(f)) return [];
+  const { addDays } = require(join(root, "scripts/lib/firestarts.cjs"));
+  const from = addDays(date, -30), out = new Set();
+  for (const r of ARCHIVE.readTable(f)) {
+    if (!(r.date >= from && r.date < date) || !/^(gust|max gust)$/.test(r.field || "") || !(+r.value >= 40) || !/dropped/.test(r.action || "")) continue;
+    out.add(String(r.station_id));
+  }
+  return out;
+}
 const getStations = async () => (rawsStations = rawsStations || await RW.fetchStations());
 if (want("raws")) await step("RAWS + ASOS/AWOS weather obs", async () => {
-  const w = await RW.fetchRaws({ stations: await getStations() });
+  const yday = require(join(root, "scripts/lib/firestarts.cjs")).addDays(new Intl.DateTimeFormat("en-CA", { timeZone: C.autoData.timeZone }).format(new Date()), -1);
+  const w = await RW.fetchRaws({ date: yday, stations: await getStations(), badGustStations: badGustStations(yday) });
   state.raws = { ...w, fetchedAt: stamp() };
   const dropped = w.checks.filter((c) => c.action === "dropped");
   const nA = w.stations.filter((x) => x.network === "ASOS/AWOS").length;
@@ -191,7 +205,7 @@ if (redoFrom) await step(`Re-checking weather from ${redoFrom}`, async () => {
   try { asosStations = await RW.fetchAsosStations(); } catch (e) { console.log(`  ! ASOS/AWOS station list: ${e.message}`); }
   for (let d = redoFrom; d <= last; d = addDays(d, 1)) {
     try {
-      const w = await RW.fetchRaws({ date: d, stations: await getStations(), asosStations: asosStations || undefined });
+      const w = await RW.fetchRaws({ date: d, stations: await getStations(), asosStations: asosStations || undefined, badGustStations: badGustStations(d) });
       ARCHIVE.writeRaws(join(root, "data/archive"), w, stamp());
       const g = Object.entries(w.byPsa).filter(([, x]) => x.maxGust !== "").map(([k, x]) => `${k} ${x.maxGust}`).join(", ");
       console.log(`  ✓ ${d}: ${w.stations.length} stations, ${w.checks.filter((c) => c.action === "dropped").length} readings removed; max gusts ${g}`);
@@ -326,7 +340,7 @@ async function backfillWeather(dates) {
   const stations = await getStations();
   for (const d of [...dates].sort()) {
     try {
-      const w = await RW.fetchRaws({ date: d, stations, asosStations: asosStations || undefined });
+      const w = await RW.fetchRaws({ date: d, stations, asosStations: asosStations || undefined, badGustStations: badGustStations(d) });
       ARCHIVE.writeRaws(ARCH_DIR, w, stamp());
       done.add(d);
       console.log(`  ✓ ${d}: ${w.stations.length} stations, ${w.checks.filter((c) => c.action === "dropped").length} readings removed${w.asosError ? ` (ASOS/AWOS: ${w.asosError})` : ""}`);

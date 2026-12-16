@@ -18,12 +18,14 @@
 //   • up to 75 mph: the station's own sustained wind is ≥ 40% of the gust (and ≥ 25 mph), the hour before
 //     or after gusted ≥ 70% of it, an outflow signature (temperature drop ≥ 10 °F, RH jump ≥ 15, rain),
 //     or another station (RAWS or ASOS/AWOS) in the PSA gusted ≥ 60% of it within 2 hours;
-//   • 75–90 mph: the station's own sustained wind or the hour before/after (as above), or another station in
-//     the PSA gusted ≥ 80% of it within 2 hours (an outflow signature alone is not enough). Not by its own data
-//     when another of the station's sensors failed that day (stuck RH/temperature: often icing or a storm-hit
-//     station);
+//   • 75–90 mph: another station in the PSA gusted ≥ 80% of it within 2 hours. The station's own data (its
+//     sustained wind, the hour before/after, outflow) no longer counts: it comes from the same sensor
+//     (since Dec 16 2026: an 82 mph gust "backed up" by the same anemometer's 60 mph wind, with nothing
+//     nearby over 53, was kept);
 //   • over 90 mph: another station in the PSA must have gusted ≥ 75% of it (and ≥ 45 mph) within 2 hours.
 //  (Tightened Dec 2026: a 62 mph gust next door no longer backs up an 80, nor a 60 a 102.)
+//  Repeat offenders: a station that had a high gust (40+ mph) removed in the 30 days before can't back up
+//  any odd gust with its own data either; only another station can (opts.repeatBadGust).
 //  A day and PSA listed in autoData.raws.windEvents in js/config.js keeps gusts up to the hard limit.
 //  Gusts above LIMITS.peak_gust_speed (130 mph) are always removed.
 //  A PSA counts as having a wind event only when 2+ stations (or a quarter of them) keep gusts ≥ 40 mph
@@ -44,7 +46,7 @@ const SUSPECT_GUST = 75;                            // above this, an outflow si
 const EXTREME_GUST = 90;                            // above this, only another station can back it up
 const BACKING = { sustainedShare: 0.4, adjacentShare: 0.7, nearbyShare: 0.6, suspectNearbyShare: 0.8, extremeNearbyShare: 0.75, extremeNearbyMin: 45 };
 // Bump this when the checks change: the scheduled job then re-checks the whole weather archive, a month per run.
-const CHECKS_VERSION = "2026-12-03";
+const CHECKS_VERSION = "2026-12-16";
 const WIND_EVENT = { gust: 40, sustained: 25, nearbyHours: 2, outflowTempDrop: 10, outflowRhJump: 15 };
 const STUCK_HOURS = 12;
 const MAX_DAILY_PRECIP = 6;                         // inches
@@ -57,12 +59,12 @@ const hourOf = (r) => String(r.observation_time_lst || r.observation_time || "")
 const fin = (a) => a.filter(Number.isFinite);
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
-/* Reasons the station's own data backs up a gust at hour i, or "" if none. Gusts over EXTREME_GUST
-   can't be backed up by the station alone; over SUSPECT_GUST an outflow signature isn't enough. */
+/* Reasons the station's own data backs up a gust at hour i, or "" if none. Gusts over SUSPECT_GUST
+   can't be backed up by the station alone (same sensor), and neither can any odd gust at a station with
+   a recent history of bad gusts (d.repeatBadGust). */
 function ownSupport(d, i, g = d.rawGust[i]) {
-  if (!(g <= EXTREME_GUST)) return "";
-  // another sensor at the station failed that day (stuck RH/temperature): its own data can't vouch for a big gust
-  if (g > SUSPECT_GUST && (d.issues || []).some((x) => /stuck/.test(x.reason || ""))) return "";
+  if (!(g <= SUSPECT_GUST)) return "";
+  if (d.repeatBadGust) return "";
   const S = d.series;
   const w = S.wind_speed[i];
   if (w >= WIND_EVENT.sustained && w >= BACKING.sustainedShare * g) return `sustained wind ${w} mph`;
@@ -87,7 +89,7 @@ const nearbyNeeded = (g) => g > EXTREME_GUST ? Math.max(BACKING.extremeNearbyMin
 /* rows: one station's hourly records for the day. Returns daily values and the problems found.
    Odd gusts the station's own data can't back up are held back as `pending`; checkNeighbours()
    restores them if nearby stations or a PSA-wide wind event back them up. */
-function checkStationDay(rows) {
+function checkStationDay(rows, opts = {}) {
   rows = [...rows].sort((a, b) => String(a.observation_time).localeCompare(String(b.observation_time)));
   const issues = [];
   const note = (field, value, reason, r, action = "dropped") => { const it = { field, value, reason, hour: r ? hourOf(r) : "", action }; issues.push(it); return it; };
@@ -124,7 +126,7 @@ function checkStationDay(rows) {
     series[k] = out;
   }
   // gusts: lower than the wind is a sensor error; odd-looking high gusts need backing up
-  const d = { rows, series, rawGust: [...series.peak_gust_speed], issues, pending: [], hourNum: rows.map((r) => hourNumber(r)) };
+  const d = { rows, series, rawGust: [...series.peak_gust_speed], issues, pending: [], hourNum: rows.map((r) => hourNumber(r)), repeatBadGust: Boolean(opts.repeatBadGust) };
   const G = series.peak_gust_speed;
   for (let i = 0; i < G.length; i++) {
     const g = G[i], w = series.wind_speed[i];
@@ -139,7 +141,7 @@ function checkStationDay(rows) {
     const why = ownSupport(d, i);
     if (why) { note("gust", g, `${odd}, but backed up: ${why}`, rows[i], "kept – wind event"); continue; }
     G[i] = NaN; // held back until neighbours are checked
-    d.pending.push({ i, value: g, issue: note("gust", g, `${odd}; nothing else backs it up`, rows[i]) });
+    d.pending.push({ i, value: g, issue: note("gust", g, `${odd}${d.repeatBadGust ? " (station had bad gusts removed in the last 30 days)" : ""}; nothing else backs it up`, rows[i]) });
   }
   return summarize(d);
 }

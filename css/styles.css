@@ -618,3 +618,10 @@ details.help.more > summary { font-size: 1.02rem; list-style-position: outside; 
 h2.has-info, h3:has(> .info) { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
 h2.has-info > span { min-width: 0; }
 h2.has-info > .info, h3 > .info { flex: none; margin-left: 0; }
+
+/* Weather checks grouped: removed vs kept vs flagged */
+h5.chk-group { margin: 14px 0 6px; font-size: .9rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+h5.chk-group::before { content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+h5.chk-dropped::before { background: #d64545; }
+h5.chk-kept::before { background: var(--pl1, #3a8a4a); }
+h5.chk-flag::before { background: #d9822b; }

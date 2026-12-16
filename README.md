@@ -23,6 +23,11 @@ step, no external libraries), so it runs on GitHub Pages or any web server, and 
   The Type 2IA roster stays on the Crews tab.
 - **Season Review → "Type 2IA crews: do they change the PL?"**: days at each PL with and without Type 2IA crews, the
   days the PL was different, and the switch to see today's PL counted either way (this browser only).
+- **Weather checks tightened (checks version 2026-12-16):** a gust over 75 mph needs another station gusting 80 % of
+  it; the station's own sustained wind no longer vouches for it. Stations with a bad gust removed in the last 30
+  days need another station for any odd gust. The archive is re-checked automatically. The check lists (History →
+  Look up a day, and the Weather panel) are split into **Removed: not counted**, **Checked and kept: counted** and
+  **Flagged to look at**.
 - **Developer notes are only here now** (they were on the tabs and in the page footer); see "Settings and developer
   notes" below. Mentions of uploading files were taken off the site: everything comes in automatically.
 
@@ -574,9 +579,14 @@ strength**, so a 125 mph gust can't be backed up by a 43 mph gust next door:
 | Gust | Backed up by (any one) |
 |---|---|
 | up to 75 mph | the station's own sustained wind is 25+ mph and at least 40 % of the gust · the hour before or after gusted 40+ mph and at least 70 % of it · an outflow signature (temperature fell 10 °F, RH jumped 15 points, or rain) · another RAWS or ASOS/AWOS in the PSA gusted at least 60 % of it (and 40+) within 2 hours |
-| 75–90 mph | the station's own sustained wind or the hour before/after (as above, but not when another of its sensors failed that day), or another station in the PSA gusting **at least 80 %** of it within 2 hours; an outflow signature alone isn't enough |
+| 75–90 mph | only another station in the PSA gusting **at least 80 %** of it within 2 hours. The station's own sustained wind, the hour before/after and outflow don't count: they come from the same sensor (since Dec 16, 2026) |
 | over 90 mph | only another station in the PSA gusting **at least 75 %** of it (and 45+ mph) within 2 hours |
 | over 130 mph | always removed |
+
+**Repeat offenders:** a station that had a high gust (40+ mph) removed in the 30 days before the day being checked
+(from `data/archive/raws_checks.csv`) can't back up *any* odd gust with its own data; another station has to.
+Example: Humbug Creek had an 80 mph gust removed on Dec 2, so on Dec 13 its 82 mph gust (with its own 60 mph
+"sustained" wind, nothing nearby over 53) is removed.
 
 A PSA counts as having a **wind event** only when 2 or more stations (or a quarter of them) still have gusts
 of 40+ mph after these checks, so one bad sensor can't create one. A day you know had a wind event can be

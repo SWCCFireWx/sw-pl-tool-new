@@ -176,8 +176,20 @@ let state0 = {};
   d = checkStationDay([hr(14, 88, 12, 7, 15), hr(15, 76, 30, 8, 62), hr(16, 75, 32, 6, 14)]);
   assert.strictEqual(d.maxGust, 62);
   assert.ok(d.issues.some((i) => i.action === "kept – wind event" && /temperature fell/.test(i.reason)));
-  // strong sustained wind backs up a high gust (85 mph with 35 mph sustained)
-  assert.strictEqual(checkStationDay([hr(12, 60, 10, 30, 35), hr(13, 60, 10, 35, 85), hr(14, 60, 10, 30, 36)]).maxGust, 85);
+  // over 75 mph the station's own sustained wind no longer backs it up (same sensor): it needs another station
+  assert.strictEqual(checkStationDay([hr(12, 60, 10, 30, 35), hr(13, 60, 10, 35, 85), hr(14, 60, 10, 30, 36)]).maxGust, 36);
+  // Dec 13, 2026: Humbug Creek 82 mph with its own 60 mph sustained wind, nothing nearby over 53 → removed
+  const hc = named(checkStationDay([hr(13, 41, 13, 40, 50), hr(14, 41, 13, 60, 82), hr(15, 41, 13, 40, 52)]), 1);
+  checkNeighbours([hc, named(checkStationDay([hr(14, 50, 20, 30, 53)]), 2), named(checkStationDay([hr(14, 55, 18, 15, 38)]), 3)]);
+  assert.ok(hc.maxGust < 75 && hc.issues.some((i) => i.value === 82 && i.action === "dropped"), JSON.stringify(hc.issues));
+  // …but kept when another station gusted 80% of it within 2 hours
+  const hc2 = named(checkStationDay([hr(13, 41, 13, 40, 50), hr(14, 41, 13, 60, 82), hr(15, 41, 13, 40, 52)]), 1);
+  checkNeighbours([hc2, named(checkStationDay([hr(14, 50, 20, 40, 70)]), 2)]);
+  assert.strictEqual(hc2.maxGust, 82);
+  // repeat offender (bad gust removed in the last 30 days): its own sustained wind can't back up a 62 either
+  const rep = (flag) => { const a = named(checkStationDay([hr(13, 50, 20, 10, 20), hr(14, 50, 20, 30, 62), hr(15, 50, 20, 10, 20)], { repeatBadGust: flag }), 1);
+    checkNeighbours([a, named(checkStationDay([hr(14, 50, 20, 10, 22)]), 2), named(checkStationDay([hr(14, 50, 20, 10, 24)]), 3)]); return a.maxGust; };
+  assert.deepStrictEqual([rep(false), rep(true)], [62, 20]);
   // over 90 mph the station can't back itself up: needs another station gusting half of it
   const x1 = named(checkStationDay([hr(12, 60, 10, 30, 35), hr(13, 60, 10, 38, 96), hr(14, 60, 10, 30, 36)]), 1);
   const x2 = named(checkStationDay([hr(12, 60, 10, 20, 30), hr(13, 60, 10, 25, 30)]), 2);
