@@ -613,3 +613,8 @@ h2 .info-i { width: 20px; height: 20px; font-size: 13px; }
 /* Collapsed detail panels (ERC/BI stations and breakpoints) */
 details.help.more { border-top: 0; padding-top: 0; }
 details.help.more > summary { font-size: 1.02rem; list-style-position: outside; }
+/* keep the (i) on the same line as the title */
+.view-title { min-width: 0; flex: 1 1 auto; }
+h2.has-info, h3:has(> .info) { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+h2.has-info > span { min-width: 0; }
+h2.has-info > .info, h3 > .info { flex: none; margin-left: 0; }

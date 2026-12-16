@@ -392,7 +392,7 @@
   // (i) in a circle: hover, tap or focus it to see what the section is.
   const info = (text, label = "About this section") => `<span class="info" tabindex="0" role="button" aria-label="${esc(label)}"><span class="info-i" aria-hidden="true">i</span><span class="info-tip" role="tooltip">${text}</span></span>`;
   const head = (title, lede, extra = "") => `
-    <div class="view-head"><div><h2>${title}${lede ? info(lede) : ""}</h2></div>${extra}</div>`;
+    <div class="view-head"><div class="view-title"><h2${lede ? ' class="has-info"' : ""}><span>${title}</span>${lede ? info(lede) : ""}</h2></div>${extra}</div>`;
   const updatedText = (value, label = "Updated") => value ? `<div class="updated-text"><span>${label}</span><b>${esc(fmtDate(value, /T/.test(String(value))))}</b></div>` : "";
   const updatedField = (path, value, label = "Updated") => `
     <label class="field"><span>${label}</span><input type="datetime-local" id="f-${path.replace(/\W/g, "-")}" data-path="${path}" value="${esc(value)}"></label>`;
