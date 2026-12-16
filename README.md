@@ -293,7 +293,7 @@ acreages in `js/config.js`). Each one is listed on the Data Health tab to check 
 **Where the numbers come from, and their limits** (also on the Fire Activity / Complexity tab): fires come from
 WFIGS, which IRWIN feeds from dispatch (WildCAD/IROC), the ICS-209 program and agency systems; the tool doesn't read
 209s directly. It counts what's entered (garbage in, garbage out). A fire counts as Type 3 by its incident
-complexity, not by whether a team is assigned, so an ICT3 fire with complexity Type 3 counts. What can be missed is
+complexity, not by whether a standing team is assigned, so an **ad hoc** Type 3 incident with complexity Type 3 counts. What can be missed is
 a Type 3 whose complexity was never entered (or still says Type 4/5) and is smaller than the acreage backup. The
 fix is at the source: when a fire goes Type 3, dispatch or the IC enters or updates the complexity in IRWIN (through
 the CAD or the 209).

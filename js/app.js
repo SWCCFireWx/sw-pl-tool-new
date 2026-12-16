@@ -622,7 +622,7 @@
         <div class="prose small">
           <p><b>Source.</b> Fires come from WFIGS, NIFC's public incident data. WFIGS is fed by <b>IRWIN</b>, which collects what dispatch (WildCAD/IROC), the <b>ICS-209</b> program and agency systems report. The tool doesn't read 209s directly; most 209 fields reach it through IRWIN.</p>
           <p><b>Garbage in, garbage out.</b> The tool counts what's entered. If a fire's complexity isn't entered or updated, a 209 isn't filed, or acres and containment lag, the counts here lag too.</p>
-          <p><b>Type 3 fires without a team.</b> A fire counts as Type 3 by its <b>incident complexity</b> (IRWIN's IncidentComplexityLevel), not by whether a team is assigned. A Type 3 run by an ICT3 counts the same as one with a Type 3 IMT. What can be missed is a Type 3 whose complexity was never entered, or still says Type 4/5. As a backup, the tool counts such a fire as Type 3 once it reaches ${fa.largeFireAcresTimber || 100} acres in timber or ${fa.largeFireAcresOther || 300} acres in other fuels; smaller ones are missed.</p>
+          <p><b>Ad hoc Type 3 incidents.</b> A fire counts as Type 3 by its <b>incident complexity</b> (IRWIN's IncidentComplexityLevel), not by whether a standing team is assigned. An ad hoc Type 3 organization counts the same as one with a standing Type 3 IMT. What can be missed is a Type 3 whose complexity was never entered, or still says Type 4/5. As a backup, the tool counts such a fire as Type 3 once it reaches ${fa.largeFireAcresTimber || 100} acres in timber or ${fa.largeFireAcresOther || 300} acres in other fuels; smaller ones are missed.</p>
           <p><b>How to fix it.</b> At the source: when a fire goes Type 3, dispatch or the IC enters or updates the complexity in IRWIN (through the CAD or the 209). Checking here: the incident list below shows every fire counted and why, and the Data Health tab notes active fires with no complexity entered.</p>
         </div>
       </details>
@@ -1189,7 +1189,7 @@
     if (!archive.history.length && !archive.daily.length) return `<div class="panel-head"><h3>PL score and new fire starts</h3></div>
       <div class="chart-empty"><p><b>No archived runs on this site yet.</b></p><p class="muted small">The chart appears after the update job runs once (8 AM or 9 PM Mountain, or <b>Actions → Update PL data → Run workflow</b> on GitHub). If runs have happened but nothing shows here, the repository's <code>.github/workflows/update-data.yml</code> is an older copy that doesn't save the archive; replace it with the current one. The first run also fills in this year's fire starts from WFIGS; the PL line then grows by one point a day.</p></div>${downloads()}`;
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real archive fills in from the scheduled runs.</p>` : ""}
-      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3))"></i>Official PL (bar under the chart)</span></span></div>
+      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend" id="hist-legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${maLegend(days.filter((d) => { const [f, t] = histRange(days); return d.date >= f && d.date <= t; }), (d) => (d.starts ? n0(d.starts.total) : null))}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3))"></i>Official PL (bar under the chart)</span></span></div>
       ${histRangeBar(days)}
       <figure class="chart" id="hist-chart">${histChartFor(days)}</figure>
       <p class="muted small">Pick any start and end date (the last 4 months to start). Whether the criteria are working, over any range or season, is on <a href="#review">Season Review</a>.</p>
@@ -1199,7 +1199,12 @@
       ${downloads()}`;
   };
   /* 3-day and 7-day moving averages of total new starts (trailing; a day needs the full window of days with data) */
-  const MA_LEGEND = `<span><i class="ma" style="background:var(--ma3)"></i>3-day average</span><span><i class="ma" style="background:var(--ma7)"></i>7-day average</span>`;
+  // legend for the moving-average lines, with the latest value of each (new fire starts per day)
+  function maLegend(days, get) {
+    const v = days.map(get), last = (win) => { for (let i = v.length - 1; i >= win - 1; i--) { const w = v.slice(i - win + 1, i + 1); if (w.every((y) => y !== null && y !== undefined && Number.isFinite(+y))) return { avg: w.reduce((a, y) => a + +y, 0) / win, date: days[i].date }; } return null; };
+    const one = (win, cls) => { const l = last(win); return `<span><i class="ma" style="background:var(${cls})"></i>${win}-day average of new fire starts${l ? `: <b>${l.avg.toFixed(1)}</b>/day <span class="muted">(to ${esc(fmtDate(l.date).replace(/, \d{4}$/, ""))})</span>` : ""}</span>`; };
+    return `<span class="ma-legend">${one(3, "--ma3")}${one(7, "--ma7")}</span>`;
+  }
   function startsAverages(days, x, ys, get) {
     const vals = days.map(get);
     const one = (win, color, width) => {
@@ -1236,7 +1241,7 @@
     const pick = days.filter((d) => d.date >= f && d.date <= t);
     return pick.length > 1 ? historyChart(pick) : `<p class="muted">No archived days between ${esc(f)} and ${esc(t)}.</p>`;
   }
-  function redrawHistChart() { const days = joinedDays(); const fig = $("#hist-chart"); if (fig) fig.innerHTML = histChartFor(days); const a = $("#hist-from"), b = $("#hist-to"); const [f, t] = histRange(days); if (a) a.value = f; if (b) b.value = t; }
+  function redrawHistChart() { const days = joinedDays(); const fig = $("#hist-chart"); if (fig) fig.innerHTML = histChartFor(days); const ml = document.querySelector("#hist-legend .ma-legend"); if (ml) { const [f0, t0] = histRange(days); ml.outerHTML = maLegend(days.filter((d) => d.date >= f0 && d.date <= t0), (d) => (d.starts ? n0(d.starts.total) : null)); } const a = $("#hist-from"), b = $("#hist-to"); const [f, t] = histRange(days); if (a) a.value = f; if (b) b.value = t; }
   function officialPl() {
     const out = {};
     for (const r of archive.imported || []) if (/^[1-5]$/.test(String(r.pl))) out[r.date] = { pl: +r.pl, source: "published list" };
@@ -1593,7 +1598,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
 
     // 1. timeline
     const s1 = sec(`PL score and new fire starts · ${fmtDate(D.from)} – ${fmtDate(D.to)}`, `
-      <div class="legend rv-legend"><span><i style="background:var(--ink)"></i>${esc(D.methods.model.label)}</span>${rv.trial ? `<span><i style="background:#0e9f9a"></i>Trial criteria</span>` : ""}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3),var(--pl4))"></i>Published PL (strip under the chart)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${MA_LEGEND}</div>
+      <div class="legend rv-legend"><span><i style="background:var(--ink)"></i>${esc(D.methods.model.label)}</span>${rv.trial ? `<span><i style="background:#0e9f9a"></i>Trial criteria</span>` : ""}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3),var(--pl4))"></i>Published PL (strip under the chart)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${maLegend(days, (d) => (d.starts ? n0(d.total) : null))}</div>
       <figure class="chart">${reviewChart(days)}</figure>`);
 
     // 2. PL by method

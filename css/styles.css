@@ -555,3 +555,29 @@ td.pct-ro[data-bin="3"] { background: var(--b3); color: var(--b-ink-dark); }
 .grid-2 > *, .row > .field { min-width: 0; }
 @media (max-width: 560px) { .row > .field { flex: 1 1 140px; } .row > .field input { width: 100%; } }
 .panel { grid-template-columns: minmax(0, 1fr); } /* a wide child can no longer stretch the panel past the screen */
+/* SWCC and Predictive Services logos, top left of the masthead */
+/* Logos: SWCC seal up and to the left, Predictive Services shield stepped down and to the right,
+   just overlapping the seal's rim, with a ring in the header color so it reads as layered */
+.brand-logos { position: relative; display: block; flex: none; width: 98px; height: 74px; text-decoration: none; }
+.brand-logos img { position: absolute; display: block; width: auto; transition: transform .25s ease, filter .25s ease; }
+.brand-logos .logo-swcc { left: 0; top: 0; height: 62px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.22)); }
+.brand-logos .logo-ps { left: 60px; top: 33px; height: 41px;
+  filter: drop-shadow(2px 0 0 var(--surface)) drop-shadow(-2px 0 0 var(--surface)) drop-shadow(0 2px 0 var(--surface)) drop-shadow(0 -2px 0 var(--surface)) drop-shadow(0 2px 3px rgba(0,0,0,.22)); }
+.brand-logos:hover .logo-swcc { transform: translate(-1px, -1px); }
+.brand-logos:hover .logo-ps { transform: translate(2px, 1px); }
+.brand-logos:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+@media (max-width: 560px) {
+  .brand-logos { width: 88px; height: 66px; }
+  .brand-logos .logo-swcc { height: 56px; }
+  .brand-logos .logo-ps { left: 54px; top: 29px; height: 37px; }
+}
+@media print { .brand-logos img { filter: none; } }
+.ma-legend { display: contents; }
+/* phone: logos and the light/dark switch on their own row, then the title next to the PL */
+@media (max-width: 560px) {
+  .masthead-inner { flex-wrap: wrap; row-gap: 6px; }
+  .brand-logos { order: 0; }
+  .theme-btn { order: 1; margin-left: auto; }
+  .brand { order: 2; flex: 1 1 calc(100% - 150px); }
+  .pl-plate { order: 3; }
+}
