@@ -19,7 +19,7 @@
   const VIEWS = [
     { id: "outcome", label: "PL Outcome" },
     { id: "fire", label: "Fire Activity / Complexity", el: "fire" },
-    { id: "imt", label: "IMTs", el: "imt" },
+    { id: "imt", label: "IMTs" }, // no dot: IMTs aren't a separate PL element (they count inside Fire Activity)
     { id: "crews", label: "Crews", el: "crews" },
     { id: "outlook", label: "7-Day Outlook", el: "outlook" },
     { id: "danger", label: "ERC/BI", el: "danger" },
