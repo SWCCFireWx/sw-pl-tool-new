@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-15T08:32",
+  "asOf": "2026-12-15T23:57",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-15T08:32"
+  "source": "automated pull 2026-12-15T23:57"
  },
  "preset": "standard",
  "weights": {
@@ -18,10 +18,10 @@
   "rating": "Minimum",
   "complex": 0,
   "t3": 1,
-  "updated": "2026-12-15T08:32",
+  "updated": "2026-12-15T23:56",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:56",
   "source": "WFIGS active incidents (auto)",
   "incidents": [
    {
@@ -33,7 +33,7 @@
     "fuel": "Brush (2 feet)",
     "largeAt": 300,
     "acres": 908,
-    "contained": 30,
+    "contained": 55,
     "discovered": "2026-12-11"
    }
   ],
@@ -209,7 +209,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-15T08:32",
+ "imtsUpdated": "2026-12-15T23:56",
  "crews": [
   {
    "name": "Aravaipa",
@@ -473,9 +473,9 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-15T08:32",
+ "crewsUpdated": "2026-12-15T23:56",
  "outlook": {
-  "startDate": "2026-12-15",
+  "startDate": "2026-12-16",
   "values": {
    "SW01": [
     1,
@@ -613,9 +613,9 @@
     1
    ]
   },
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:56",
   "missing": []
  },
  "danger": {
@@ -1088,17 +1088,17 @@
    }
   ],
   "source": "FEMS NFDR daily summary (auto)",
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:57",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:56",
   "lastUpdate": "0700 12/15/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:56",
   "lastUpdate": "11/12/2026 07:00",
   "ooaLastUpdate": "11/12/2026 07:00",
   "t2iaLastUpdate": "11/12/2026 07:00",
@@ -1205,12 +1205,18 @@
     }
    },
    "2026-12-14": {
-    "total": 1,
+    "total": 2,
     "lightning": 0,
-    "human": 1,
+    "human": 2,
     "unknown": 0,
-    "acres": 0.1,
+    "acres": 0.2,
     "byPsa": {
+     "SW-08": {
+      "total": 1,
+      "lightning": 0,
+      "human": 1,
+      "unknown": 0
+     },
      "SW-06N": {
       "total": 1,
       "lightning": 0,
@@ -1334,6 +1340,20 @@
     "lon": -111.6152
    },
    {
+    "id": "2026-NMGNF-000766",
+    "date": "2026-12-14",
+    "time": "10:22",
+    "name": "Horse",
+    "cause": "human",
+    "causeRaw": "Human",
+    "acres": 0.1,
+    "state": "NM",
+    "dispatch": "NMSDC",
+    "psa": "SW-08",
+    "lat": 33.9255,
+    "lon": -108.709
+   },
+   {
     "id": "2026-AZTNF-001602",
     "date": "2026-12-14",
     "time": "11:29",
@@ -1350,7 +1370,7 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-15T08:32",
+  "fetchedAt": "2026-12-15T23:56",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
@@ -4107,7 +4127,7 @@
   "checks": [],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-15T08:32"
+  "fetchedAt": "2026-12-15T23:57"
  },
  "femsNfdr": {
   "date": "2026-12-14",
@@ -4687,60 +4707,60 @@
    }
   ],
   "source": "FEMS NFDRS observations (auto)",
-  "fetchedAt": "2026-12-15T08:32"
+  "fetchedAt": "2026-12-15T23:57"
  },
  "health": {
-  "run": "2026-12-15T08:32",
-  "trigger": "workflow_dispatch",
+  "run": "2026-12-15T23:56",
+  "trigger": "schedule",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-15T08:32",
-    "secs": 1
+    "at": "2026-12-15T23:56",
+    "secs": 7
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:56",
     "secs": 1
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:56",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
-    "secs": 1
+    "at": "2026-12-15T23:56",
+    "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:56",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-15T08:32",
-    "secs": 21
+    "at": "2026-12-15T23:57",
+    "secs": 46
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:57",
     "secs": 1
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:57",
     "secs": 0
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:57",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-15T08:32",
+    "at": "2026-12-15T23:57",
     "secs": 1
    },
    "Filling in ERC/BI since 2026-01-01": {
@@ -4768,7 +4788,7 @@
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-15T08:32"
+   "checked": "2026-12-15T23:57"
   },
   "wxRecheck": {
    "version": "2026-12-03",
@@ -4785,7 +4805,7 @@
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-15T08:32",
+  "issued": "2026-12-15T23:57",
   "criteria": {
    "label": "2026-12-14",
    "fingerprint": "dea15569"
@@ -4794,8 +4814,8 @@
    {
     "lead": 0,
     "date": "2026-12-15",
-    "outlookDay": 1,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 0,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4813,8 +4833,8 @@
    {
     "lead": 1,
     "date": "2026-12-16",
-    "outlookDay": 2,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 1,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4832,8 +4852,8 @@
    {
     "lead": 2,
     "date": "2026-12-17",
-    "outlookDay": 3,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 2,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4851,8 +4871,8 @@
    {
     "lead": 3,
     "date": "2026-12-18",
-    "outlookDay": 4,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 3,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4870,8 +4890,8 @@
    {
     "lead": 4,
     "date": "2026-12-19",
-    "outlookDay": 5,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 4,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4889,8 +4909,8 @@
    {
     "lead": 5,
     "date": "2026-12-20",
-    "outlookDay": 6,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 5,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4908,8 +4928,8 @@
    {
     "lead": 6,
     "date": "2026-12-21",
-    "outlookDay": 7,
-    "outlookIssued": "2026-12-15",
+    "outlookDay": 6,
+    "outlookIssued": "2026-12-16",
     "pl": 1,
     "score": 0.1,
     "held": false,
@@ -4931,7 +4951,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-15T08:32"
+  "checked": "2026-12-15T23:57"
  },
  "criteriaChanges": [
   {
@@ -5260,7 +5280,7 @@
     },
     "SW-13": {
      "ercVal": 29,
-     "biVal": 32.1,
+     "biVal": 33.8,
      "ercPct": 45,
      "biPct": 50,
      "stations": 2,
@@ -5401,7 +5421,7 @@
     },
     "SW-13": {
      "ercVal": 29,
-     "biVal": 25.5,
+     "biVal": 25.7,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5542,7 +5562,7 @@
     },
     "SW-13": {
      "ercVal": 29,
-     "biVal": 21.2,
+     "biVal": 20.9,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5682,8 +5702,8 @@
      "missing": []
     },
     "SW-13": {
-     "ercVal": 29.5,
-     "biVal": 18.8,
+     "ercVal": 30,
+     "biVal": 20.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5824,7 +5844,7 @@
     },
     "SW-13": {
      "ercVal": 31,
-     "biVal": 20,
+     "biVal": 20.4,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5965,7 +5985,7 @@
     },
     "SW-13": {
      "ercVal": 32.5,
-     "biVal": 27.5,
+     "biVal": 28.1,
      "ercPct": 45,
      "biPct": 45,
      "stations": 2,
@@ -5991,7 +6011,7 @@
   "date": "2026-12-15",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-15T08:32",
+  "checkedAt": "2026-12-15T23:57",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"
