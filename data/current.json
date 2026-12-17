@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-17T08:44",
+  "asOf": "2026-12-17T09:26",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-17T08:44"
+  "source": "automated pull 2026-12-17T09:26"
  },
  "preset": "standard",
  "weights": {
@@ -15,13 +15,13 @@
   "danger": 0.3
  },
  "fire": {
-  "rating": "Low",
+  "rating": "Minimum",
   "complex": 0,
   "t3": 1,
-  "updated": "2026-12-17T08:38",
+  "updated": "2026-12-17T09:22",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-17T08:38",
+  "fetchedAt": "2026-12-17T09:22",
   "source": "WFIGS active incidents (auto)",
   "incidents": [
    {
@@ -209,7 +209,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-17T08:38",
+ "imtsUpdated": "2026-12-17T09:22",
  "crews": [
   {
    "name": "Aravaipa",
@@ -473,7 +473,7 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-17T08:38",
+ "crewsUpdated": "2026-12-17T09:22",
  "outlook": {
   "startDate": "2026-12-17",
   "values": {
@@ -615,7 +615,7 @@
   },
   "updated": "2026-12-17",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-17T08:38",
+  "fetchedAt": "2026-12-17T09:22",
   "missing": []
  },
  "danger": {
@@ -1149,12 +1149,12 @@
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-17T08:38",
+  "fetchedAt": "2026-12-17T09:22",
   "lastUpdate": "0700 12/17/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-17T08:38",
+  "fetchedAt": "2026-12-17T09:22",
   "lastUpdate": "12/16/2026 07:00",
   "ooaLastUpdate": "12/16/2026 07:00",
   "t2iaLastUpdate": "12/16/2026 07:00",
@@ -1405,7 +1405,7 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-17T08:38",
+  "fetchedAt": "2026-12-17T09:22",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
@@ -2590,7 +2590,7 @@
   ],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-17T08:38"
+  "fetchedAt": "2026-12-17T09:22"
  },
  "femsNfdr": {
   "date": "2026-12-15",
@@ -3173,58 +3173,59 @@
   "fetchedAt": "2026-12-16T08:19"
  },
  "health": {
-  "run": "2026-12-17T08:38",
+  "run": "2026-12-17T09:22",
   "trigger": "workflow_dispatch",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-17T08:38",
-    "secs": 2
+    "at": "2026-12-17T09:22",
+    "secs": 1
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-17T08:38",
-    "secs": 24
+    "at": "2026-12-17T09:22",
+    "secs": 20
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": false,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "msg": "FEMS returned no fuel model Y observations for 44 Southwest stations on 2026-12-16.",
     "lastOk": "2026-12-16T08:19"
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
-    "ok": true,
-    "at": "2026-12-17T08:38",
-    "secs": 0
+    "ok": false,
+    "at": "2026-12-17T09:22",
+    "msg": "daily summary: the download had no ERC values for any of the 40 SWCC stations; no FEMS daily maximums to fall back on",
+    "lastOk": "2026-12-17T08:38"
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-17T08:38",
+    "at": "2026-12-17T09:22",
     "secs": 0
    },
    "Filling in ERC/BI since 2026-01-01": {
@@ -3249,19 +3250,19 @@
    },
    "Re-checking archived weather (checks 2026-12-16)": {
     "ok": true,
-    "at": "2026-12-17T08:44",
-    "secs": 343
+    "at": "2026-12-17T09:26",
+    "secs": 235
    }
   },
   "backfill": {
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-17T08:44"
+   "checked": "2026-12-17T09:26"
   },
   "wxRecheck": {
    "version": "2026-12-16",
-   "left": 319
+   "left": 289
   },
   "backfillGaveUp": {
    "ercy": [],
@@ -3274,7 +3275,7 @@
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-17T08:44",
+  "issued": "2026-12-17T09:26",
   "criteria": {
    "label": "2026-12-16",
    "fingerprint": "dea15569"
@@ -3286,10 +3287,10 @@
     "outlookDay": 1,
     "outlookIssued": "2026-12-17",
     "pl": 1,
-    "score": 0.1,
+    "score": 0,
     "held": false,
     "ratings": {
-     "fire": "Low",
+     "fire": "Minimum",
      "imt": "Low",
      "crews": "Maximum",
      "outlook": "Minimum",
@@ -3420,7 +3421,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-17T08:44"
+  "checked": "2026-12-17T09:26"
  },
  "criteriaChanges": [
   {
@@ -4480,9 +4481,18 @@
   "date": "2026-12-17",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-17T08:38",
+  "checkedAt": "2026-12-17T09:22",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"
+ },
+ "femsStatus": {
+  "operational": false,
+  "status": "FEMS",
+  "notices": [
+   "FEMS 3.7 includes the following functionality: A 3.7.2 Hot Fix which addressed blank lines in downloads files, Download fuel model issues, and security vulnerabilities."
+  ],
+  "url": "https://www.wildfire.gov/application/fems",
+  "checkedAt": "2026-12-17T09:22"
  }
 }
