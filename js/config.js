@@ -251,6 +251,10 @@
       // The archive fills itself in back to this date: all PSA ERC/BI on the first run (a few minutes), then the
       // RAWS + ASOS/AWOS weather a month at a time each run until it's complete (Data Health shows how far it is).
       backfill: { from: "2026-01-01", weatherDaysPerRun: 30 },
+      // FEMS system status: the "System Status: FEMS is Operational" line the FEMS team posts. Anything other than
+      // "Operational", or an outage/maintenance notice, shows a red warning on PL Outcome, ERC/BI and Data Health.
+      // Read by scripts/lib/femsstatus.cjs. (Also warned: the ERC/BI pull failing, old ERC/BI, or few stations.)
+      femsStatus: { url: "https://www.wildfire.gov/application/fems", minStationShare: 0.75 },
       // ASOS/AWOS airport stations added to the RAWS weather summaries (Iowa Environmental Mesonet, public).
       asos: {
         enabled: true,

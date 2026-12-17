@@ -2,6 +2,16 @@
 
 Newest first. Criteria changes also bump `criteriaVersion` in `js/config.js`, which every archived run records.
 
+## Dec 17
+
+- **FEMS warning.** Every run reads the FEMS "System Status" line on wildfire.gov (`scripts/lib/femsstatus.cjs`).
+  A red "FEMS data may be down or late" banner shows on PL Outcome (one line), ERC/BI and Data Health when FEMS
+  isn't "Operational" or posts an outage/maintenance notice, a FEMS pull failed, ERC/BI is more than a day old, or
+  fewer than 75 % of the ERC stations reported. Data Health lists each item under "FEMS".
+- **No empty ERC/BI.** On Dec 17 FEMS sent the Dec 16 daily summary with no ERC values for any SWCC station, and the
+  site published an empty ERC/BI table (which also switched off the off-season quiet rule, so Fire Activity went to
+  Low and the score to 0.100). Now a download with no ERC values counts as failed and the last good ERC/BI is kept.
+
 ## Dec 16 (hand-off)
 
 - **MAINTAINING.md**: a guide for whoever takes the tool over: access, how it runs, where each piece is, common

@@ -451,7 +451,8 @@
   /* ---------- Outcome ---------- */
   VIEW.outcome = () => `
     ${head("Preparedness Level outcome", "Each element gets an adjective rating. The rating's multiplier times the element's weight is its contribution; contributions add up to the PL score.")}
-    ${(() => { const bad = healthChecks().filter((x) => x.level === "bad"); return bad.length ? `<p class="warn health-banner">${bad.length} data problem${bad.length > 1 ? "s" : ""}: ${esc(bad[0].area)}${bad.length > 1 ? " and more" : ""}. See <a href="#health">Data Health</a>.</p>` : ""; })()}
+    ${femsAlert(true)}
+    ${(() => { const fp = femsProblems().length, bad = healthChecks().filter((x) => x.level === "bad" && x.area !== "FEMS" && !(fp && /ERC|RAWS|weather/i.test(x.area))); return bad.length ? `<p class="warn health-banner">${bad.length} data problem${bad.length > 1 ? "s" : ""}: ${esc(bad[0].area)}${bad.length > 1 ? " and more" : ""}. See <a href="#health">Data Health</a>.</p>` : ""; })()}
     <section class="panel" id="summary"></section>
     <section class="panel" id="pl-forecast">${forecastPanel()}</section>`;
   /* PL forecast: Day 1 (today) to Day 7, from this morning's 7-Day outlook (see calc.forecast). */
@@ -954,6 +955,7 @@
   VIEW.danger = () => `
     ${head("ERC/BI: PSA ERCy and BIy (observed fire danger)", "ERCy and BIy value and percentile for each PSA, worked out automatically every update from yesterday's FEMS daily summary for the 40 SWCC stations, exactly as the NFDRSy processing workbook does. The PL uses the ERCy percentiles; BIy is recorded for reference.",
       updatedText(state.danger.date))}
+    ${femsAlert()}
     <section class="panel" id="mia-box">${miaBox()}</section>
     <section class="panel">
       <div class="src-text">
@@ -1918,6 +1920,41 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
   }
   /* Data Health: every check (late runs, failed sources, MIA stations, stale sheets, criteria changes),
      each as { area, level: ok | info | warn | bad, title, detail }. */
+  /* FEMS problems: why ERC/BI (and RAWS weather) may be down or late. Used by the red banner on PL Outcome, ERC/BI and
+     Data Health, and by the Data Health list. Sources: the FEMS "System Status" line the job reads every run
+     (state.femsStatus, scripts/lib/femsstatus.cjs), whether the job's FEMS pulls worked, how old the ERC/BI is and how
+     many of the ERC stations reported. Returns [{ title, detail }] (empty when all is well). */
+  const FEMS_STEPS = ["PSA ERCy/BI (FEMS daily summary, 40 stations)", "FEMS ERC/BI (fuel model Y)", "FEMS forecast ERC/BI (next 6 days)", "RAWS + ASOS/AWOS weather obs"];
+  function femsProblems() {
+    const out = [], S = state.femsStatus || {}, steps = (state.health || {}).steps || {}, d = state.danger || {};
+    if (S.operational === false) out.push({ title: `FEMS reports: ${S.status}`, detail: `From the FEMS system status (checked ${fmtDate(S.checkedAt, true)}). ERC/BI and RAWS weather may be missing or late until FEMS is back.` });
+    for (const n of S.notices || []) out.push({ title: `FEMS notice: ${n}`, detail: `Posted on the FEMS page (checked ${fmtDate(S.checkedAt, true)}).` });
+    const firstPull = out.length; // what FEMS itself says comes first, then what the data shows, then failed pulls
+    const what = ["Yesterday's ERC/BI (daily summary)", "The FEMS station ERC/BI (live pull)", "The forecast ERC/BI used by the PL forecast", "RAWS weather"];
+    for (const [i, label] of FEMS_STEPS.entries()) {
+      const st = steps[label];
+      if (st && !st.ok) out.push({ title: `${what[i]} couldn't be pulled from FEMS on the ${fmtDate(st.at, true)} update`, detail: `${st.msg || ""}${st.lastOk ? ` Last worked ${fmtDate(st.lastOk, true)}.` : ""} The site is using the last values it got.` });
+    }
+    const now = mtNow(), today = now.slice(0, 10), hour = +now.slice(11, 13);
+    // ERC/BI older than it should be. Only when the job itself has run lately: if the job stopped, Data Health
+    // says so under "Updates" and that's the problem to fix, not FEMS.
+    if (d.date && hoursSince((state.health || {}).run || state.meta.asOf) < 14) {
+      const behind = Math.round((new Date(`${today}T12:00:00Z`) - new Date(`${d.date}T12:00:00Z`)) / 864e5);
+      if (behind > 2 || (behind === 2 && hour >= 10)) out.splice(firstPull, 0, { title: `ERC/BI is from ${fmtDate(d.date)}, ${behind} days ago`, detail: "It should be yesterday's. The PL is using these older values until FEMS has newer ones." });
+    }
+    const ids = new Set((d.stations || []).map((x) => x.id)), rep = new Set((d.stations || []).filter((x) => x.reported).map((x) => x.id));
+    const share = ((C.autoData.femsStatus || {}).minStationShare) ?? 0.75;
+    if (ids.size && rep.size / ids.size < share) out.splice(firstPull, 0, { title: rep.size ? `Only ${rep.size} of ${ids.size} ERC stations reported for ${fmtDate(d.date)}` : `No ERC stations reported for ${fmtDate(d.date)}`,
+      detail: rep.size ? "PSAs with missing stations are averaged from the ones that reported; see the station list on the ERC/BI tab." : "No PSA has an ERCy, so fire danger has no data and the off-season quiet rule can't apply." });
+    return out;
+  }
+  /* The red banner. compact: one line with a link to ERC/BI (PL Outcome). */
+  function femsAlert(compact = false) {
+    const p = femsProblems();
+    if (!p.length) return "";
+    if (compact) return `<div class="fems-alert" role="alert"><b>FEMS data may be down or late.</b> ${esc(p[0].title)}${p.length > 1 ? ` (+${p.length - 1} more)` : ""}. ERC/BI and the PL may not reflect current conditions. <a href="#danger">Details</a></div>`;
+    return `<div class="fems-alert" role="alert"><b>FEMS data may be down or late</b><ul>${p.map((x) => `<li><b>${esc(x.title)}</b> <span>${esc(x.detail)}</span></li>`).join("")}</ul>${(state.femsStatus || {}).url ? `<a href="${esc(state.femsStatus.url)}" target="_blank" rel="noopener">FEMS status page</a>` : ""}</div>`;
+  }
   function healthChecks() {
     const out = [], add = (area, level, title, detail = "") => out.push({ area, level, title, detail });
     const H = state.health || {}, steps = H.steps || {}, now = mtNow(), today = now.slice(0, 10), yday = Review.addDays(today, -1);
@@ -1928,7 +1965,12 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     if (lh > 26) add("Updates", "bad", `No update since ${fmtDate(last, true)} (${ago(last)})`, "The job runs at 8 AM and 9 PM Mountain. Everything on the site is from that update, so the other dates below are old for the same reason. On GitHub, open Actions → Update PL data: a red or cancelled run shows what stopped it; Run workflow starts one now.");
     else if (lh > 14) add("Updates", "warn", `Last update ${ago(last)}`, "One scheduled update seems to have been skipped or delayed; the next one should catch up.");
     else add("Updates", "ok", `Last update ${ago(last)}`, `${fmtDate(last, true)}${H.trigger ? ` (${H.trigger === "schedule" ? "scheduled" : H.trigger === "push" ? "started by a change to the repository" : "started by hand"})` : ""}`);
-    for (const [label, st] of Object.entries(steps)) if (!st.ok) add(label.replace(/ \(.*\)$/, ""), "bad", `Failed on the ${fmtDate(st.at, true)} update`, `${st.msg || ""}${st.lastOk ? ` Last worked ${fmtDate(st.lastOk, true)}.` : ""} The site keeps the last good data.`);
+    for (const [label, st] of Object.entries(steps)) if (!st.ok && !FEMS_STEPS.includes(label)) add(label.replace(/ \(.*\)$/, ""), "bad", `Failed on the ${fmtDate(st.at, true)} update`, `${st.msg || ""}${st.lastOk ? ` Last worked ${fmtDate(st.lastOk, true)}.` : ""} The site keeps the last good data.`);
+    // FEMS (status page, pulls, age of ERC/BI, stations reporting)
+    { const S = state.femsStatus || {}, fp = femsProblems();
+      for (const x of fp) add("FEMS", "bad", x.title, x.detail);
+      if (!fp.length && S.operational === true) add("FEMS", "ok", `FEMS system status: ${S.status}`, `Checked ${fmtDate(S.checkedAt, true)}.`);
+      else if (S.error) add("FEMS", "info", "FEMS status page couldn't be read", `${S.error}. ERC/BI is still checked directly.`); }
     // 7-Day outlook
     const o = state.outlook || {};
     if (!o.startDate) add("7-Day outlook", "bad", "No 7-Day outlook");
@@ -2032,6 +2074,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
   }
   VIEW.health = () => `
     ${head("Data Health", "Everything feeding the PL, and anything that isn't working right: failed pulls, old data, stations not reporting, fires counted by size, and days when the official PL differed from the tool. Checked every time the page loads.")}
+    ${femsAlert()}
     <div id="summary"></div>`;
   AFTER.health = [() => { loadHealthExtras(); }];
   SUMMARY.health = () => {

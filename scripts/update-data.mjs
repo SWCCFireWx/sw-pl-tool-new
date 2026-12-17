@@ -213,6 +213,23 @@ if (redoFrom) await step(`Re-checking weather from ${redoFrom}`, async () => {
   }
 });
 
+// FEMS system status (wildfire.gov): checked every run, before the FEMS pulls. A page that can't be read is recorded
+// as "unknown", not as FEMS being down, and never fails the run.
+{
+  const FS = require(join(root, "scripts/lib/femsstatus.cjs"));
+  const url = (C.autoData.femsStatus || {}).url;
+  if (url) {
+    try {
+      const s = await FS.fetchStatus(url);
+      state.femsStatus = { ...s, url, checkedAt: stamp() };
+      console.log(`${s.operational === false || s.notices.length ? "!" : "✓"} FEMS system status: ${s.status || "no status line found"}${s.notices.length ? `; notices: ${s.notices.join(" | ")}` : ""}`);
+    } catch (e) {
+      state.femsStatus = { operational: null, status: "", notices: [], url, checkedAt: stamp(), error: e.message };
+      console.log(`  · FEMS status page not read (${e.message}); ERC/BI is still checked directly`);
+    }
+  }
+}
+
 if (want("raws") || want("ercy")) await step("FEMS ERC/BI (fuel model Y)", async () => {
   const n = await RW.fetchNfdr();
   state.femsNfdr = { ...n, fetchedAt: stamp() };
@@ -231,6 +248,9 @@ if (want("ercy")) await step("PSA ERCy/BI (FEMS daily summary, 40 stations)", as
     if (!r.ok) throw new Error(`FEMS answered ${r.status}`);
     got = NF.readCsv(await r.text());
     if (!Object.keys(got.stations).length) throw new Error("the download had no station rows");
+    // Dec 17, 2026: FEMS posted the file with no ERC values for any SWCC station. Treat that as a failed download.
+    if (!NF.ALL_IDS.some((id) => got.stations[id] && got.stations[id].erc !== null && got.stations[id].erc !== undefined))
+      throw new Error(`the download had no ERC values for any of the ${NF.ALL_IDS.length} SWCC stations`);
     how = "FEMS NFDR daily summary (auto)";
   } catch (e) {
     const n = state.femsNfdr;
@@ -246,6 +266,9 @@ if (want("ercy")) await step("PSA ERCy/BI (FEMS daily summary, 40 stations)", as
   if (prev.date && prev.date > res.date) { console.log(`  · Kept the uploaded ERC/BI for ${prev.date} (newer than ${res.date})`); return; }
   if (prev.date === res.date && /^Uploaded/.test(prev.source || "")) { console.log(`  · Kept the uploaded ERC/BI for ${prev.date}`); return; }
   const reporting = res.stations.filter((x) => x.reported).length;
+  // No station reported at all: keep the last good ERC/BI rather than publishing an empty table (an all-missing
+  // ERCy also switches off the off-season quiet rule). The site shows a red FEMS warning while this lasts.
+  if (!reporting) throw new Error(`FEMS had no ERC values for ${res.date} from any SWCC station; kept the ERC/BI for ${prev.date || "the last good day"}`);
   state.danger = { date: res.date, rows: res.rows, stations: res.stations, source: how, fetchedAt: stamp(), breakpoints: res.breakpoints };
   const missing = Object.entries(res.rows).filter(([, x]) => x.missing.length).map(([k, x]) => `${k}: ${x.missing.join(", ")}`);
   console.log(`✓ PSA ERCy/BI ${res.date}: ${new Set(res.stations.filter((x) => x.reported).map((x) => x.id)).size} of ${NF.ALL_IDS.length} stations (${reporting} PSA slots); ` +

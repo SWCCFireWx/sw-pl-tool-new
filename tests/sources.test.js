@@ -141,3 +141,20 @@ const ok = (body) => ({ ok: true, status: 200, json: async () => body });
   }
   console.log("\nsource checks passed");
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// FEMS system status line (scripts/lib/femsstatus.cjs)
+{
+  const assert = require("assert");
+  const FS = require("../scripts/lib/femsstatus.cjs");
+  const ok = FS.parseStatus(`<p>Click to provide Feedback or Report an Error/Bug on the FEMS website.</p><p><strong>System Status:</strong> FEMS is Operational</p><h2>Contacts</h2><p>WIMS remains operational during FEMS development.</p>`);
+  assert.deepStrictEqual(ok, { operational: true, status: "FEMS is Operational", notices: [] });
+  const down = FS.parseStatus(`<p><strong>System Status:</strong> FEMS is experiencing an outage. Data may be delayed.</p><h2>Contacts</h2>`);
+  assert.strictEqual(down.operational, false);
+  assert.strictEqual(down.status, "FEMS is experiencing an outage.");
+  const partial = FS.parseStatus(`<p><b>System Status:</b> FEMS is Partially Operational</p>`);
+  assert.strictEqual(partial.operational, false);
+  const planned = FS.parseStatus(`<div class="alert">FEMS will be down for maintenance on 12/20 from 6-10 AM MT.</div><p><b>System Status:</b> FEMS is Operational</p>`);
+  assert.deepStrictEqual([planned.operational, planned.notices], [true, ["FEMS will be down for maintenance on 12/20 from 6-10 AM MT."]]);
+  assert.strictEqual(FS.parseStatus("<p>nothing</p>").operational, null);
+  console.log("FEMS status parsing: ok");
+}
