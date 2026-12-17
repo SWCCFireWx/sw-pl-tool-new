@@ -1246,7 +1246,7 @@
     if (!archive.history.length && !archive.daily.length) return `<div class="panel-head"><h3>PL score and new fire starts</h3></div>
       <div class="chart-empty"><p><b>No archived runs on this site yet.</b></p><p class="muted small">The chart appears after the update job runs once (8 AM or 9 PM Mountain, or <b>Actions → Update PL data → Run workflow</b> on GitHub). If runs have happened but nothing shows here, the repository's <code>.github/workflows/update-data.yml</code> is an older copy that doesn't save the archive; replace it with the current one. The first run also fills in this year's fire starts from WFIGS; the PL line then grows by one point a day.</p></div>${downloads()}`;
     return `${archive.example ? `<p class="warn small">Example data for this preview. The real archive fills in from the scheduled runs.</p>` : ""}
-      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend" id="hist-legend"><span><i style="background:var(--ink)"></i>PL score (morning run)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${maLegend(days.filter((d) => { const [f, t] = histRange(days); return d.date >= f && d.date <= t; }), (d) => (d.starts ? n0(d.starts.total) : null))}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3))"></i>Official PL (bar under the chart)</span></span></div>
+      <div class="panel-head"><h3>PL score and new fire starts</h3><span class="legend" id="hist-legend"><span><i style="background:var(--ink)"></i>PL score (morning run, today's criteria)</span><span><i style="background:var(--c-light)"></i>Lightning</span><span><i style="background:var(--c-human)"></i>Human</span><span><i style="background:var(--c-unk)"></i>Unknown</span>${maLegend(days.filter((d) => { const [f, t] = histRange(days); return d.date >= f && d.date <= t; }), (d) => (d.starts ? n0(d.starts.total) : null))}<span><i style="background:linear-gradient(90deg,var(--pl1),var(--pl2),var(--pl3))"></i>Official PL (bar under the chart)</span></span></div>
       ${histRangeBar(days)}
       <figure class="chart" id="hist-chart">${histChartFor(days)}</figure>
       <p class="muted small">Pick any start and end date (the last 4 months to start). Whether the criteria are working, over any range or season, is on <a href="#review">Season Review</a>.</p>
@@ -1321,9 +1321,9 @@
       let y0 = H - B; const parts = [["lightning", "var(--c-light)"], ["human", "var(--c-human)"], ["unknown", "var(--c-unk)"]];
       return parts.map(([k, c]) => { const v = n0(d.starts[k]) || 0; if (!v) return ""; const h = (H - T - B) * (v / maxS); y0 -= h;
         return `<rect x="${x(i) - bw / 2}" y="${y0}" width="${bw}" height="${h}" fill="${c}"><title>${d.date}: ${v} ${k}</title></rect>`; }).join(""); }).join("");
-    const pts = days.map((d, i) => (d.run ? `${x(i)},${yp(n0(d.run.score) || 0)}` : null)).filter(Boolean);
+    const pts = days.map((d, i) => (d.run ? `${x(i)},${yp(nowScore(d.run) || 0)}` : null)).filter(Boolean);
     const line = pts.length > 1 ? `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2"/>` : "";
-    const dots = days.map((d, i) => (d.run ? `<circle cx="${x(i)}" cy="${yp(n0(d.run.score) || 0)}" r="3" fill="var(--ink)"><title>${d.date}: PL${d.run.pl} (${d.run.score})</title></circle>` : "")).join("");
+    const dots = days.map((d, i) => (d.run ? `<circle cx="${x(i)}" cy="${yp(nowScore(d.run) || 0)}" r="3" fill="var(--ink)"><title>${d.date}: PL${nowPl(d.run)} (${nowScore(d.run).toFixed(3)})${esc(wasNote(d.run))}</title></circle>` : "")).join("");
     const yl = [0, 0.25, 0.5, 0.75, 1].map((v) => `<text x="${L - 6}" y="${yp(v) + 4}" text-anchor="end">${v}</text>`).join("");
     const yr = [0, Math.round(maxS / 2), maxS].map((v) => `<text x="${W - R + 6}" y="${ys(v) + 4}">${v}</text>`).join("");
     // published PL as a coloured strip under the plot
@@ -1369,11 +1369,20 @@
       <p class="muted small">${paired.length} day${paired.length === 1 ? "" : "s"} with both a morning PL and fire starts.${r !== "" ? ` Correlation between the morning PL score and that day's starts: <b>${r}</b> (1 = moves together, 0 = no relation).` : " A correlation appears after 5 such days."} If higher PLs don't line up with more starts over a season, the weights or thresholds in <code>js/config.js</code> are worth revisiting.</p>`;
   }
   /* History & Data: table of the latest archived runs (all of them when "show all" is on). */
+  /* History shows every archived run re-scored with today's criteria (the job refreshes the model_* columns every
+     run), so a rule fixed later (e.g. the off-season quiet rule, Dec 14 and Dec 17, 2026) doesn't leave old bumps in
+     the chart. What was published at the time stays in history.csv (pl, score, fire_rating) and in the downloads,
+     and shows in the tooltip / as "was …" when it differs. */
+  const has = (v) => v !== "" && v !== undefined && v !== null;
+  const nowScore = (h) => (h.origin !== "imported" && has(h.model_score) ? +h.model_score : +h.score);
+  const nowPl = (h) => (h.origin !== "imported" && has(h.model_pl) ? +h.model_pl : +h.pl);
+  const nowFire = (h) => (h.origin !== "imported" && has(h.model_fire_rating) ? h.model_fire_rating : h.fire_rating);
+  const wasNote = (h) => (Math.abs(nowScore(h) - +h.score) > 1e-9 || nowPl(h) !== +h.pl ? ` (published at the time: PL${h.pl}, ${(+h.score).toFixed(3)})` : "");
   function recentRuns() {
     if (!archive.history.length) return "";
     const list = archive.allRuns ? archive.history.slice().reverse() : archive.history.slice(-14).reverse();
-    const rows = list.map((h) => `<tr><td>${fmtDate(h.run_time, true)}</td><td><span class="pl-mini" data-pl="${h.pl}">PL${h.pl}</span></td><td class="num">${(+h.score).toFixed(3)}</td>
-      <td>${chip(h.fire_rating)}</td><td>${chip(crewsRatingShown(h), false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
+    const rows = list.map((h) => `<tr${wasNote(h) ? ` title="Re-scored with today's criteria${esc(wasNote(h))}"` : ""}><td>${fmtDate(h.run_time, true)}</td><td><span class="pl-mini" data-pl="${nowPl(h)}">PL${nowPl(h)}</span></td><td class="num">${nowScore(h).toFixed(3)}${wasNote(h) ? `<span class="was">was ${(+h.score).toFixed(3)}</span>` : ""}</td>
+      <td>${chip(nowFire(h))}</td><td>${chip(crewsRatingShown(h), false, true)}</td><td>${chip(h.outlook_rating)}</td><td>${chip(h.danger_rating)}</td>
       <td class="num">${h.starts_total || "–"}</td><td>${h.snapshot && !archive.example ? `<a href="${esc(h.snapshot)}" target="_blank" rel="noopener">data</a>` : ""}</td></tr>`).join("");
     const more = archive.history.length > 14 ? `<button class="btn" data-act="all-runs">${archive.allRuns ? "Show the last 14 only" : `Show all ${archive.history.length} runs`}</button>` : "";
     return `<div class="panel-head"><h3>${archive.allRuns ? `All ${archive.history.length} runs` : "Recent runs"}</h3>${more}</div><div class="table-wrap${archive.allRuns ? " tall" : ""}"><table><thead><tr><th>Run</th><th>PL</th><th class="num">Score</th><th>Fire / Complexity</th><th>Crews</th><th>7-Day</th><th>ERCy</th><th class="num">Starts (prev. day)</th><th>Snapshot</th></tr></thead><tbody>${rows}</tbody></table></div>`;
