@@ -14,6 +14,9 @@ Newest first. Criteria changes also bump `criteriaVersion` in `js/config.js`, wh
 - **Missing ERC/BI no longer switches off the off-season quiet rule.** The rule now needs only ERCy rated Minimum,
   which it is when there's no data. A FEMS outage shows the red warning but can't raise Fire Activity or the PL.
   (Same in Season Review re-scoring.)
+- **History & Data shows every run re-scored with today's criteria** (chart, runs table), like Season Review's
+  default "Current criteria". The Dec 12–14 and Dec 17 bumps to 0.100 came from rules fixed since, so they now show
+  0.000. What was published at the time is kept in `history.csv` and the downloads, and shows as "was 0.100".
 
 ## Dec 16 (hand-off)
 
