@@ -641,3 +641,4 @@ h5.chk-flag::before { background: #d9822b; }
 .fems-alert li { margin: 3px 0; }
 .fems-alert li span { color: var(--muted); }
 .fems-alert a { font-weight: 600; }
+.was { display: block; font-size: .72rem; color: var(--muted); font-weight: 400; }
