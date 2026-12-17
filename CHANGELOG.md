@@ -11,6 +11,9 @@ Newest first. Criteria changes also bump `criteriaVersion` in `js/config.js`, wh
 - **No empty ERC/BI.** On Dec 17 FEMS sent the Dec 16 daily summary with no ERC values for any SWCC station, and the
   site published an empty ERC/BI table (which also switched off the off-season quiet rule, so Fire Activity went to
   Low and the score to 0.100). Now a download with no ERC values counts as failed and the last good ERC/BI is kept.
+- **Missing ERC/BI no longer switches off the off-season quiet rule.** The rule now needs only ERCy rated Minimum,
+  which it is when there's no data. A FEMS outage shows the red warning but can't raise Fire Activity or the PL.
+  (Same in Season Review re-scoring.)
 
 ## Dec 16 (hand-off)
 

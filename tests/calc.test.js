@@ -277,6 +277,11 @@ t("Off-season quiet: Oct–Mar with ERCy rated Minimum, a little fire stays Mini
   assert.strictEqual(calc.compute(st).fire.rating, "Moderate");
   st.fire = { ...st.fire, t3: 1 }; st.imts = teams(1); // 3 CIMTs on SW incidents: busy, so it counts
   assert.strictEqual(calc.compute(st).fire.rating, "Moderate");
+  // FEMS sent no ERC/BI at all (Dec 17, 2026): still quiet, an outage doesn't raise Fire Activity
+  st.fire = { ...st.fire, t3: 1 }; st.imts = teams(4);
+  Object.values(st.danger.rows).forEach((x) => { x.ercPct = ""; x.ercVal = ""; x.stations = 0; });
+  f = calc.compute(st).fire;
+  assert.deepStrictEqual([f.rating, Boolean(f.quiet)], ["Minimum", true]);
   assert.ok(calc.isOffSeason("2026-03-31") && !calc.isOffSeason("2026-04-01") && !calc.isOffSeason("2026-09-30") && calc.isOffSeason("2026-10-01"));
 });
 

@@ -77,7 +77,8 @@
         // off-season quiet (same rule as calc.fireActivity): Oct–Mar, PSA ERCy rated Minimum, a little fire, no IMT/crew levels
         const Q = M.offSeasonQuiet, md = String(run.run_date || run.run_time || "").slice(5, 10);
         const b50 = num(run.erc_p50_89), b90 = num(run.erc_p90_96), b97 = num(run.erc_p97plus), bLow = num(run.erc_below50);
-        const below50 = b50 !== null && b90 !== null && b97 !== null && (bLow || 0) + b50 + b90 + b97 > 0 && dangerRatingOf(run, cri) === "Minimum";
+        // missing ERC/BI (FEMS down) doesn't switch the rule off (since Dec 17, 2026), same as calc.js
+        const below50 = dangerRatingOf(run, cri) === "Minimum";
         const off = Q && Q.enabled && /^\d{2}-\d{2}$/.test(md) && (md < (Q.fireSeason || ["04-01"])[0] || md > (Q.fireSeason || [, "09-30"])[1]);
         const quiet = Boolean(off && below50 && demand !== "Minimum" && idx(demand) <= idx(Q.holdUpTo || "Low") && !steps.length);
         fire = { rating: quiet ? "Minimum" : R[Math.min(4, idx(demand) + steps.length)], demand, large, ia, starts, steps, quiet };

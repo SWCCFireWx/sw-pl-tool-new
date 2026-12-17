@@ -92,13 +92,16 @@
       // at the 90th), a little fire (demand up to Low) with no IMTs or crews busy in the Southwest leaves Fire Activity
       // at Minimum. Tied to the ERCy rating so one PSA touching the 50th doesn't switch it off.
       const Q = M.offSeasonQuiet, dn = ctx.danger;
-      const dangerQuiet = Boolean(dn && dn.rating === "Minimum" && dn.bins && (dn.bins.below50 + dn.bins.p50to89 + dn.bins.p90to96 + dn.bins.p97plus) > 0);
+      // ERCy rated Minimum. Missing ERC/BI (FEMS down) doesn't switch the rule off: an outage shouldn't raise the PL.
+      // The site shows a red FEMS warning instead (Dec 17, 2026: FEMS sent no ERC values and Fire Activity went to Low).
+      const dangerQuiet = Boolean(dn && dn.rating === "Minimum");
+      const noErc = Boolean(dn && dn.bins && dn.bins.below50 + dn.bins.p50to89 + dn.bins.p90to96 + dn.bins.p97plus === 0);
       const quiet = Boolean(Q && Q.enabled && demand !== "Minimum" && idx(demand) <= idx(Q.holdUpTo || "Low") && !steps.length && dangerQuiet && isOffSeason(ctx.date));
       const computed = quiet ? "Minimum" : R[Math.min(4, idx(demand) + steps.length)];
       const mode = fire.override ? "override" : M.enabled ? (fire.fetchedAt ? "auto" : "calculated") : "manual";
       const rating = mode === "override" ? fire.override : mode === "manual" ? fire.rating || "Minimum" : computed;
       return { rating, mode, computed, complex, t3, total, suggested: large, large, startsAvg, startsRating, escapes, escapeRating, ia, demand, steps,
-        quiet: quiet ? `Off season (${ctx.date ? String(ctx.date).slice(0, 10) : ""}) and fire danger (PSA ERCy) is Minimum: ${demand.toLowerCase()} fire activity is held at Minimum` : "" };
+        quiet: quiet ? `Off season (${ctx.date ? String(ctx.date).slice(0, 10) : ""}) and fire danger (PSA ERCy) is ${noErc ? "Minimum (no ERC/BI from FEMS for this day)" : "Minimum"}: ${demand.toLowerCase()} fire activity is held at Minimum` : "" };
     }
 
     /* ---------- IMT Availability ---------- */
