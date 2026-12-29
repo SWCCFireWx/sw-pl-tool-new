@@ -250,7 +250,9 @@
       },
       // The archive fills itself in back to this date: all PSA ERC/BI on the first run (a few minutes), then the
       // RAWS + ASOS/AWOS weather a month at a time each run until it's complete (Data Health shows how far it is).
-      backfill: { from: "2026-01-01", weatherDaysPerRun: 30 },
+      // minutesPerRun: catching up on past days stops after this many minutes into a run (the rest waits for the
+      // next run), so a slow source can't push a run past GitHub's 120-minute limit.
+      backfill: { from: "2026-01-01", weatherDaysPerRun: 30, minutesPerRun: 40 },
       // FEMS system status: the "System Status: FEMS is Operational" line the FEMS team posts. Anything other than
       // "Operational", or an outage/maintenance notice, shows a red warning on PL Outcome, ERC/BI and Data Health.
       // Read by scripts/lib/femsstatus.cjs. (Also warned: the ERC/BI pull failing, old ERC/BI, or few stations.)

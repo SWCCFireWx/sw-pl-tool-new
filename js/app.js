@@ -1936,6 +1936,9 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
   const FEMS_STEPS = ["PSA ERCy/BI (FEMS daily summary, 40 stations)", "FEMS ERC/BI (fuel model Y)", "FEMS forecast ERC/BI (next 6 days)", "RAWS + ASOS/AWOS weather obs"];
   function femsProblems() {
     const out = [], S = state.femsStatus || {}, steps = (state.health || {}).steps || {}, d = state.danger || {};
+    // If the scheduled job itself hasn't run for 14+ hours, everything below is out of date too: Data Health's
+    // "Updates" warning is the problem to fix, so don't blame FEMS for it.
+    if (hoursSince((state.health || {}).run || state.meta.asOf) >= 14) return out;
     if (S.operational === false) out.push({ title: `FEMS reports: ${S.status}`, detail: `From the FEMS system status (checked ${fmtDate(S.checkedAt, true)}). ERC/BI and RAWS weather may be missing or late until FEMS is back.` });
     for (const n of S.notices || []) out.push({ title: `FEMS notice: ${n}`, detail: `Posted on the FEMS page (checked ${fmtDate(S.checkedAt, true)}).` });
     const firstPull = out.length; // what FEMS itself says comes first, then what the data shows, then failed pulls
@@ -1947,7 +1950,7 @@ danger.extremeCount = ${c.extremeCount};${c.includeT2IA !== undefined ? `\ncrewA
     const now = mtNow(), today = now.slice(0, 10), hour = +now.slice(11, 13);
     // ERC/BI older than it should be. Only when the job itself has run lately: if the job stopped, Data Health
     // says so under "Updates" and that's the problem to fix, not FEMS.
-    if (d.date && hoursSince((state.health || {}).run || state.meta.asOf) < 14) {
+    if (d.date) {
       const behind = Math.round((new Date(`${today}T12:00:00Z`) - new Date(`${d.date}T12:00:00Z`)) / 864e5);
       if (behind > 2 || (behind === 2 && hour >= 10)) out.splice(firstPull, 0, { title: `ERC/BI is from ${fmtDate(d.date)}, ${behind} days ago`, detail: "It should be yesterday's. The PL is using these older values until FEMS has newer ones." });
     }

@@ -156,5 +156,9 @@ const ok = (body) => ({ ok: true, status: 200, json: async () => body });
   const planned = FS.parseStatus(`<div class="alert">FEMS will be down for maintenance on 12/20 from 6-10 AM MT.</div><p><b>System Status:</b> FEMS is Operational</p>`);
   assert.deepStrictEqual([planned.operational, planned.notices], [true, ["FEMS will be down for maintenance on 12/20 from 6-10 AM MT."]]);
   assert.strictEqual(FS.parseStatus("<p>nothing</p>").operational, null);
+  // Dec 29, 2026 false alarm: status split over lines, and a release note ("Hot Fix which addressed … issues")
+  const split = FS.parseStatus(`<p>FEMS 3.7 includes the following functionality:</p><ul><li>A 3.7.2 Hot Fix which addressed blank lines in downloads files, Download fuel model issues, and security vulnerabilities.</li></ul><p><strong>System Status:</strong></p><p>FEMS</p><p>is Operational</p><h2>Contacts</h2>`);
+  assert.deepStrictEqual(split, { operational: true, status: "FEMS is Operational", notices: [] });
+  assert.strictEqual(FS.parseStatus("<p><b>System Status:</b> FEMS</p>").operational, null); // unclear: no warning
   console.log("FEMS status parsing: ok");
 }

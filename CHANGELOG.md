@@ -2,6 +2,23 @@
 
 Newest first. Criteria changes also bump `criteriaVersion` in `js/config.js`, which every archived run records.
 
+## Dec 29
+
+- **Why the site stopped updating Dec 16–29, and the fix.** GitHub was starting the scheduled runs hours late
+  (runs meant for 8 AM began between 4 and 6 PM, evening ones after midnight), and the job only went ahead inside
+  8–10 AM / 9–11 PM, so every late run skipped itself. The workflow now runs every hour and goes ahead whenever the
+  latest due slot (8 AM or 9 PM) hasn't run yet, so a late or dropped run is made up by the next hour's.
+
+- **FEMS warning false alarm fixed.** The status line on the FEMS page is split over two lines ("FEMS" / "is
+  Operational"), so it was read as just "FEMS" and treated as not operational, and a release note ("a Hot Fix which
+  addressed … Download fuel model issues") was read as an outage notice. The status is now read across lines; a
+  status that isn't clear is "unknown" and never warns; release notes are ignored.
+- **The FEMS banner steps aside when the job itself has stopped** (no run for 14+ hours): Data Health's "Updates"
+  warning is the real problem then.
+- **Time budget for catching up.** Filling in and re-checking past days stops 40 minutes into a run
+  (`autoData.backfill.minutesPerRun`) and continues next run, so a slow source can't push a run past GitHub's
+  120-minute limit (a run stopped at the limit saves nothing).
+
 ## Dec 17
 
 - **FEMS warning.** Every run reads the FEMS "System Status" line on wildfire.gov (`scripts/lib/femsstatus.cjs`).

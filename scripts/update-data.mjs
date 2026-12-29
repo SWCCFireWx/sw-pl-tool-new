@@ -333,10 +333,16 @@ const ARCH_DIR = join(root, "data/archive");
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const datesBetween = (a, b) => { const out = []; for (let d = a; d <= b; d = addDaysTo(d, 1)) out.push(d); return out; };
 /* PSA ERC/BI for the given days from the FEMS daily summary (a month per download). Returns the days written. */
+/* Catch-up work (filling in and re-checking past days) gets a time budget, so a slow or hanging source can never
+   push the whole run past GitHub's 120-minute limit: a run killed at the limit saves nothing at all, and the next
+   one would hit the same wall. What isn't done is picked up by the next run. autoData.backfill.minutesPerRun. */
+const RUN_START = Date.now();
+const overBudget = () => (Date.now() - RUN_START) / 60000 > ((C.autoData.backfill || {}).minutesPerRun || 40);
 async function backfillErcy(dates) {
   const done = new Set();
   const sorted = [...dates].sort();
   for (let i = 0; i < sorted.length; ) {
+    if (overBudget()) { console.log("  · time budget for catching up reached; the rest next run"); break; }
     const d = sorted[i], end = [addDaysTo(d, 30), sorted[sorted.length - 1]].sort()[0];
     try {
       const r = await fetch(NF.downloadUrl(d, end), { headers: { "User-Agent": "SWA-PL-tool (SWCC predictive services)", Accept: "text/csv,*/*" } });
@@ -362,6 +368,7 @@ async function backfillWeather(dates) {
   try { asosStations = await RW.fetchAsosStations(); } catch (e) { console.log(`  ! ASOS/AWOS station list: ${e.message}`); }
   const stations = await getStations();
   for (const d of [...dates].sort()) {
+    if (overBudget()) { console.log("  · time budget for catching up reached; the rest next run"); break; }
     try {
       const w = await RW.fetchRaws({ date: d, stations, asosStations: asosStations || undefined, badGustStations: badGustStations(d) });
       ARCHIVE.writeRaws(ARCH_DIR, w, stamp());

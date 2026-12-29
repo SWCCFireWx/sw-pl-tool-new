@@ -12,7 +12,10 @@
  */
 "use strict";
 
-const OUTAGE = /\b(outage|outages|maintenance|unavailable|degraded|disruption|disrupted|interrupt\w*|offline|down|delay\w*|not operational|non-operational|intermittent|issues?)\b/i;
+// Words that mean FEMS is (or will be) down. Deliberately not "issues", "fix" or "addressed": the page also lists
+// release notes ("a Hot Fix which addressed … Download fuel model issues"), which are not outages.
+const OUTAGE = /\b(outages?|maintenance|unavailable|degraded|disruption|disrupted|interruptions?|offline|is down|are down|be down|down for|not operational|non-operational|intermittent|delayed|delays)\b/i;
+const RELEASE_NOTE = /\b(includes the following|hot ?fix|release notice|now live|now available|version \d|addressed|functionality)\b/i;
 
 // HTML → plain text, one space between words.
 function toText(html) {
@@ -31,22 +34,28 @@ function toText(html) {
 function parseStatus(html) {
   const text = toText(html);
   let status = "";
-  const m = text.match(/System Status\s*:?\s*([^\n]{0,240})/i);
+  // The status can be split over lines by the page's markup ("FEMS" / "is Operational"), so read past line breaks.
+  const m = text.replace(/\n/g, " ").match(/System Status\s*:?\s*(.{0,240})/i);
   if (m) {
     status = m[1]
-      .split(/\b(?:Contacts|For information|Click to|Top trending)\b/i)[0]
+      .split(/\b(?:Contacts|For information|Click to|Top trending|Resource Library)\b/i)[0]
       .replace(/\s+/g, " ")
       .trim();
     const end = status.search(/[.!](\s|$)/);
     if (end > 0) status = status.slice(0, end + 1).trim();
   }
+  // false only when the status says something is wrong; true when it says Operational; otherwise unknown (null),
+  // which never raises a warning (Dec 29, 2026: a status read as just "FEMS" showed a false alarm).
   let operational = null;
-  if (status) operational = /\boperational\b/i.test(status) && !/\b(not|non-?|partially|partly)\s*operational\b|degraded|limited|outage|down\b|maintenance|issue/i.test(status);
+  if (status) {
+    if (/\b(not|non-?|partially|partly)\s*operational\b|degraded|limited|outage|\bdown\b|maintenance|unavailable|offline|interrupt/i.test(status)) operational = false;
+    else if (/\boperational\b/i.test(status)) operational = true;
+  }
   // Other notices: sentences that mention FEMS and an outage word (the status line itself is left out).
   const notices = [];
   for (const sentence of text.replace(/\n/g, " ").split(/(?<=[.!?])\s+/)) {
     const s = sentence.trim();
-    if (s.length < 12 || s.length > 400 || !/\bFEMS\b/.test(s) || !OUTAGE.test(s)) continue;
+    if (s.length < 12 || s.length > 400 || !/\bFEMS\b/.test(s) || !OUTAGE.test(s) || RELEASE_NOTE.test(s)) continue;
     if (/System Status/i.test(s)) continue; // the status line is reported on its own
     if (/Report an Error|Feedback/i.test(s)) continue; // the standing "report an error/bug" link
     if (!notices.includes(s)) notices.push(s.length > 240 ? `${s.slice(0, 237)}…` : s);

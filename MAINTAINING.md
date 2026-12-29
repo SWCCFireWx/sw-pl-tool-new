@@ -32,6 +32,8 @@ changes them.
 
 ```
 GitHub Actions (8 AM and 9 PM Mountain, every day)          .github/workflows/update-data.yml
+  (scheduled hourly; each run checks whether the 8 AM or 9 PM update is due and stops in seconds if not,
+   so a run GitHub starts late or skips is made up the next hour)
   1. runs the tests; if a calculation test fails, it stops and the site keeps yesterday's data
   2. node scripts/update-data.mjs   pulls every source, writes data/current.json, archives the run
   3. node scripts/make-report.mjs   builds reports/SWA_PL_latest.pdf and .xlsx
@@ -121,7 +123,7 @@ good value with its date, and Data Health says which source is stale.
 | ASOS/AWOS missing | Iowa Environmental Mesonet down (usually temporary) | Nothing; RAWS carries on. Reader: `scripts/lib/asos.cjs`. |
 | Official PL not found | NICC or SWCC changed their page layout | `scripts/lib/actualpl.cjs`. `data/archive/actual_pl_debug.txt` saves what the pages looked like. Meanwhile, type the PL into `decisions/pl_reasons.csv`. |
 | A station keeps reporting impossible values | Sensor fault | Nothing: `scripts/lib/wxcheck.cjs` removes them, and stations with a recent bad gust get stricter checks. To change the rules, edit that file, bump its `CHECKS_VERSION`, and the archive re-checks itself. |
-| No runs at all for a day or more | GitHub Actions paused or failing | **Actions** tab: look for a "workflow disabled" banner (re-enable it) or a red run. |
+| No runs at all for a day or more | GitHub Actions paused or failing | **Actions** tab: look for a "workflow disabled" banner (re-enable it) or a red run. Lots of green runs of ~15 seconds are normal (the hourly check finding nothing due); open the latest and read the "Check the time" step. |
 
 Once a year or so, GitHub retires old versions of the actions used in `update-data.yml` (`actions/checkout@v4`,
 `actions/setup-node@v4`, Node 20) and shows a deprecation warning on the run page. The fix is to raise the
