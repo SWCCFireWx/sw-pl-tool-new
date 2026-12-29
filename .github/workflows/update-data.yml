@@ -1,11 +1,12 @@
 # Updates the PL data at 8:00 AM and 9:00 PM Mountain Time (New Mexico), all year.
 #
-# GitHub schedules run on UTC and can start them late (sometimes over an hour at busy times), and Mountain
-# Time shifts between MDT (UTC-6) and MST (UTC-7). So each slot is scheduled three times, an hour apart,
-# and the "Check the time" step lets a run through only when:
-#   • it is 8–10 AM or 9–11 PM in America/Denver, and
-#   • that slot hasn't already run today (looked up in data/archive/history.csv).
-# The first of the three that lands in the window does the work; the others stop after a few seconds.
+# GitHub starts scheduled runs late, sometimes by many hours (Dec 2026: runs meant for 8 AM started at 4–6 PM),
+# and skips some altogether. So the job is scheduled every hour, and the "Check the time" step lets a run through
+# only when the latest slot that is due (8 AM or 9 PM America/Denver) hasn't run yet, according to
+# data/archive/history.csv. Normally that's the run at about 8:07 AM and 9:07 PM; if GitHub delays or drops those,
+# the next hourly run catches up. All the other runs stop after a few seconds.
+# (Until Dec 29, 2026 a run only went ahead inside 8–10 AM / 9–11 PM, so late runs were all skipped and the site
+#  went 12 days without an update.)
 #
 # Each run: pulls the NPSG 7-Day outlook and the SWA/OOA Type 1 IHC crews and IMTs from the SWCC
 # SharePoint workbooks, applies the newest ERC/BI file in uploads/, counts new fire starts (WFIGS) and
@@ -15,12 +16,7 @@ name: Update PL data
 
 on:
   schedule:
-    - cron: "7 14 * * *"   # 8 AM MDT  / 7 AM MST (skipped)
-    - cron: "7 15 * * *"   # 9 AM MDT (backup) / 8 AM MST
-    - cron: "7 16 * * *"   # 10 AM MDT / 9 AM MST (backups)
-    - cron: "7 3 * * *"    # 9 PM MDT  / 8 PM MST (skipped)
-    - cron: "7 4 * * *"    # 10 PM MDT (backup) / 9 PM MST
-    - cron: "7 5 * * *"    # 11 PM MDT / 10 PM MST (backups)
+    - cron: "7 * * * *"    # every hour at :07 UTC; "Check the time" decides whether there's anything to do
   workflow_dispatch:        # "Run workflow" button on the Actions tab runs it immediately
     inputs:
       backfill_from:
@@ -61,12 +57,14 @@ jobs:
           NOW=$(TZ=America/Denver date '+%Y-%m-%d %H:%M %Z'); H=$(TZ=America/Denver date +%-H); TODAY=$(TZ=America/Denver date +%F)
           echo "Local time: $NOW"
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if   [ "$H" -ge 8 ]  && [ "$H" -le 10 ]; then SLOT="morning"; LO=8;  HI=10
-          elif [ "$H" -ge 21 ] && [ "$H" -le 23 ]; then SLOT="evening"; LO=21; HI=23
-          else echo "Outside the 8–10 AM and 9–11 PM windows; nothing to do."; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          DONE=$(awk -F, -v d="$TODAY" -v lo="$LO" -v hi="$HI" 'NR>1 && substr($1,1,10)==d { h=substr($1,12,2)+0; if (h>=lo && h<=hi) n++ } END { print n+0 }' data/archive/history.csv 2>/dev/null || echo 0)
-          if [ "$DONE" -gt 0 ]; then echo "The $SLOT run already happened today; skipping."; echo "run=false" >> "$GITHUB_OUTPUT"
-          else echo "Running the $SLOT update."; echo "run=true" >> "$GITHUB_OUTPUT"; fi
+          # the latest slot that is due: 9 PM today, 8 AM today, or 9 PM yesterday (before 8 AM)
+          if   [ "$H" -ge 21 ]; then SLOT="${TODAY}T21:00"; NAME="9 PM"
+          elif [ "$H" -ge 8 ];  then SLOT="${TODAY}T08:00"; NAME="8 AM"
+          else SLOT="$(TZ=America/Denver date -d yesterday +%F)T21:00"; NAME="9 PM (yesterday)"; fi
+          # any run (scheduled or by hand) at or after that time means it's done; run_time is column 1, local time
+          DONE=$(awk -F, -v s="$SLOT" 'NR>1 && $1 >= s { n++ } END { print n+0 }' data/archive/history.csv 2>/dev/null || echo 0)
+          if [ "$DONE" -gt 0 ]; then echo "The $NAME update already ran; nothing to do."; echo "run=false" >> "$GITHUB_OUTPUT"
+          else echo "Running the $NAME update (due $SLOT)."; echo "run=true" >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/setup-node@v4
         if: steps.when.outputs.run == 'true'
