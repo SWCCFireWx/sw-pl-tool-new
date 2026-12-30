@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-30T02:58",
+  "asOf": "2026-12-30T11:08",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-30T02:58"
+  "source": "automated pull 2026-12-30T11:08"
  },
  "preset": "standard",
  "weights": {
@@ -18,10 +18,10 @@
   "rating": "Minimum",
   "complex": 0,
   "t3": 1,
-  "updated": "2026-12-30T02:15",
+  "updated": "2026-12-30T10:39",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-30T02:15",
+  "fetchedAt": "2026-12-30T10:39",
   "source": "WFIGS active incidents (auto)",
   "incidents": [
    {
@@ -209,7 +209,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-30T02:15",
+ "imtsUpdated": "2026-12-30T10:39",
  "crews": [
   {
    "name": "Aravaipa",
@@ -473,7 +473,7 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-30T02:15",
+ "crewsUpdated": "2026-12-30T10:39",
  "outlook": {
   "startDate": "2026-12-30",
   "values": {
@@ -615,7 +615,7 @@
   },
   "updated": "2026-12-30",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-30T02:15",
+  "fetchedAt": "2026-12-30T10:39",
   "missing": []
  },
  "danger": {
@@ -1088,17 +1088,17 @@
    }
   ],
   "source": "FEMS NFDR daily summary (auto)",
-  "fetchedAt": "2026-12-30T02:17",
+  "fetchedAt": "2026-12-30T10:40",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-30T02:15",
+  "fetchedAt": "2026-12-30T10:39",
   "lastUpdate": "0700 12/17/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-30T02:15",
+  "fetchedAt": "2026-12-30T10:39",
   "lastUpdate": "12/16/2026 07:00",
   "ooaLastUpdate": "12/16/2026 07:00",
   "t2iaLastUpdate": "12/16/2026 07:00",
@@ -1252,7 +1252,7 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-30T02:15",
+  "fetchedAt": "2026-12-30T10:39",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
@@ -4033,7 +4033,7 @@
   ],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-30T02:17"
+  "fetchedAt": "2026-12-30T10:40"
  },
  "femsNfdr": {
   "date": "2026-12-29",
@@ -4613,61 +4613,61 @@
    }
   ],
   "source": "FEMS NFDRS observations (auto)",
-  "fetchedAt": "2026-12-30T02:17"
+  "fetchedAt": "2026-12-30T10:40"
  },
  "health": {
-  "run": "2026-12-30T02:15",
+  "run": "2026-12-30T10:39",
   "trigger": "schedule",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-30T02:15",
-    "secs": 1
+    "at": "2026-12-30T10:39",
+    "secs": 5
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-30T02:15",
+    "at": "2026-12-30T10:39",
     "secs": 0
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-30T02:15",
+    "at": "2026-12-30T10:39",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-30T02:15",
+    "at": "2026-12-30T10:39",
     "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-30T02:15",
+    "at": "2026-12-30T10:39",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-30T02:17",
-    "secs": 143
+    "at": "2026-12-30T10:40",
+    "secs": 75
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": true,
-    "at": "2026-12-30T02:17",
+    "at": "2026-12-30T10:40",
     "secs": 1
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
     "ok": true,
-    "at": "2026-12-30T02:17",
+    "at": "2026-12-30T10:40",
     "secs": 0
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-30T02:17",
+    "at": "2026-12-30T10:40",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-30T02:17",
-    "secs": 1
+    "at": "2026-12-30T10:40",
+    "secs": 0
    },
    "Filling in ERC/BI since 2026-01-01": {
     "ok": true,
@@ -4691,19 +4691,19 @@
    },
    "Re-checking archived weather (checks 2026-12-16)": {
     "ok": true,
-    "at": "2026-12-30T02:58",
-    "secs": 2449
+    "at": "2026-12-30T11:08",
+    "secs": 1643
    }
   },
   "backfill": {
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-30T02:58"
+   "checked": "2026-12-30T11:08"
   },
   "wxRecheck": {
    "version": "2026-12-16",
-   "left": 243
+   "left": 213
   },
   "backfillGaveUp": {
    "ercy": [],
@@ -4716,7 +4716,7 @@
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-30T02:58",
+  "issued": "2026-12-30T11:08",
   "criteria": {
    "label": "2026-12-16",
    "fingerprint": "dea15569"
@@ -4862,7 +4862,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-30T02:58"
+  "checked": "2026-12-30T11:08"
  },
  "criteriaChanges": [
   {
@@ -5922,7 +5922,7 @@
   "date": "2026-12-30",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-30T02:17",
+  "checkedAt": "2026-12-30T10:40",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"
@@ -5932,6 +5932,6 @@
   "status": "FEMS is Operational FEMS Data Sets Information Climatology Data National Fire Danger Rating System RAWS Data Field Sample Data General Information Notices Additional Reference Material User Guide Getting Started Weather Module Fire Danger M",
   "notices": [],
   "url": "https://www.wildfire.gov/application/fems",
-  "checkedAt": "2026-12-30T02:17"
+  "checkedAt": "2026-12-30T10:40"
  }
 }
