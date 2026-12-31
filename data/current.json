@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "meta": {
-  "asOf": "2026-12-30T11:08",
+  "asOf": "2026-12-30T23:20",
   "preparedBy": "",
   "notes": "Seeded from 2026_SWA_PL_Dashboard_V3_SHOULDER_SEASON_MASTER.xlsx",
-  "source": "automated pull 2026-12-30T11:08"
+  "source": "automated pull 2026-12-30T23:20"
  },
  "preset": "standard",
  "weights": {
@@ -17,38 +17,17 @@
  "fire": {
   "rating": "Minimum",
   "complex": 0,
-  "t3": 1,
-  "updated": "2026-12-30T10:39",
+  "t3": 0,
+  "updated": "2026-12-30T23:06",
   "escapes": 0,
   "escapeList": [],
-  "fetchedAt": "2026-12-30T10:39",
+  "fetchedAt": "2026-12-30T23:06",
   "source": "WFIGS active incidents (auto)",
-  "incidents": [
-   {
-    "name": "Marsh 2",
-    "type": 3,
-    "basis": "acres",
-    "complexity": "Type 4 Incident",
-    "psa": "SW-03",
-    "fuel": "Brush (2 feet)",
-    "largeAt": 300,
-    "acres": 908,
-    "contained": 85,
-    "discovered": "2026-12-11"
-   }
-  ],
-  "activeTotal": 2,
+  "incidents": [],
+  "activeTotal": 1,
   "unknownType": 0,
   "startsAvg3": 0.7,
-  "byAcres": [
-   {
-    "name": "Marsh 2",
-    "acres": 908,
-    "psa": "SW-03",
-    "complexity": "Type 4 Incident",
-    "largeAt": 300
-   }
-  ],
+  "byAcres": [],
   "noComplexity": 0
  },
  "imts": [
@@ -209,7 +188,7 @@
    "remarks": ""
   }
  ],
- "imtsUpdated": "2026-12-30T10:39",
+ "imtsUpdated": "2026-12-30T23:06",
  "crews": [
   {
    "name": "Aravaipa",
@@ -473,9 +452,9 @@
   }
  ],
  "ooaCrews": [],
- "crewsUpdated": "2026-12-30T10:39",
+ "crewsUpdated": "2026-12-30T23:06",
  "outlook": {
-  "startDate": "2026-12-30",
+  "startDate": "2026-12-31",
   "values": {
    "SW01": [
     1,
@@ -613,9 +592,9 @@
     1
    ]
   },
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "source": "NPSG 7-Day (auto)",
-  "fetchedAt": "2026-12-30T10:39",
+  "fetchedAt": "2026-12-30T23:06",
   "missing": []
  },
  "danger": {
@@ -1088,17 +1067,17 @@
    }
   ],
   "source": "FEMS NFDR daily summary (auto)",
-  "fetchedAt": "2026-12-30T10:40",
+  "fetchedAt": "2026-12-30T23:08",
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "imtsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-30T10:39",
+  "fetchedAt": "2026-12-30T23:06",
   "lastUpdate": "0700 12/17/2026 DH"
  },
  "crewsSource": {
   "source": "SWCC SharePoint (auto)",
-  "fetchedAt": "2026-12-30T10:39",
+  "fetchedAt": "2026-12-30T23:06",
   "lastUpdate": "12/16/2026 07:00",
   "ooaLastUpdate": "12/16/2026 07:00",
   "t2iaLastUpdate": "12/16/2026 07:00",
@@ -1252,7 +1231,7 @@
   ],
   "placedByPsa": true,
   "layer": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_YearToDate/FeatureServer/0",
-  "fetchedAt": "2026-12-30T10:39",
+  "fetchedAt": "2026-12-30T23:06",
   "source": "WFIGS incident locations (auto)"
  },
  "raws": {
@@ -4033,7 +4012,7 @@
   ],
   "asosError": "",
   "source": "FEMS RAWS + IEM ASOS/AWOS observations (auto, quality-checked)",
-  "fetchedAt": "2026-12-30T10:40"
+  "fetchedAt": "2026-12-30T23:08"
  },
  "femsNfdr": {
   "date": "2026-12-29",
@@ -4613,61 +4592,61 @@
    }
   ],
   "source": "FEMS NFDRS observations (auto)",
-  "fetchedAt": "2026-12-30T10:40"
+  "fetchedAt": "2026-12-30T23:08"
  },
  "health": {
-  "run": "2026-12-30T10:39",
+  "run": "2026-12-30T23:06",
   "trigger": "schedule",
   "steps": {
    "7-Day outlook": {
     "ok": true,
-    "at": "2026-12-30T10:39",
-    "secs": 5
+    "at": "2026-12-30T23:06",
+    "secs": 1
    },
    "Crews (SharePoint)": {
     "ok": true,
-    "at": "2026-12-30T10:39",
+    "at": "2026-12-30T23:06",
     "secs": 0
    },
    "IMTs (SharePoint)": {
     "ok": true,
-    "at": "2026-12-30T10:39",
+    "at": "2026-12-30T23:06",
     "secs": 0
    },
    "Fire Activity (WFIGS active incidents)": {
     "ok": true,
-    "at": "2026-12-30T10:39",
+    "at": "2026-12-30T23:06",
     "secs": 0
    },
    "Fire starts (WFIGS)": {
     "ok": true,
-    "at": "2026-12-30T10:39",
+    "at": "2026-12-30T23:06",
     "secs": 0
    },
    "RAWS + ASOS/AWOS weather obs": {
     "ok": true,
-    "at": "2026-12-30T10:40",
-    "secs": 75
+    "at": "2026-12-30T23:08",
+    "secs": 111
    },
    "FEMS ERC/BI (fuel model Y)": {
     "ok": true,
-    "at": "2026-12-30T10:40",
+    "at": "2026-12-30T23:08",
     "secs": 1
    },
    "PSA ERCy/BI (FEMS daily summary, 40 stations)": {
     "ok": true,
-    "at": "2026-12-30T10:40",
+    "at": "2026-12-30T23:08",
     "secs": 0
    },
    "FEMS forecast ERC/BI (next 6 days)": {
     "ok": true,
-    "at": "2026-12-30T10:40",
+    "at": "2026-12-30T23:08",
     "secs": 0
    },
    "Actual SW PL (NICC / SWCC)": {
     "ok": true,
-    "at": "2026-12-30T10:40",
-    "secs": 0
+    "at": "2026-12-30T23:08",
+    "secs": 1
    },
    "Filling in ERC/BI since 2026-01-01": {
     "ok": true,
@@ -4691,19 +4670,19 @@
    },
    "Re-checking archived weather (checks 2026-12-16)": {
     "ok": true,
-    "at": "2026-12-30T11:08",
-    "secs": 1643
+    "at": "2026-12-30T23:20",
+    "secs": 707
    }
   },
   "backfill": {
    "ercy": 0,
    "weather": 0,
    "from": "2026-01-01",
-   "checked": "2026-12-30T11:08"
+   "checked": "2026-12-30T23:20"
   },
   "wxRecheck": {
    "version": "2026-12-16",
-   "left": 213
+   "left": 183
   },
   "backfillGaveUp": {
    "ercy": [],
@@ -4716,7 +4695,7 @@
   "breakpoints": "data/erc_bi_breakpoints.csv"
  },
  "forecast": {
-  "issued": "2026-12-30T11:08",
+  "issued": "2026-12-30T23:20",
   "criteria": {
    "label": "2026-12-16",
    "fingerprint": "dea15569"
@@ -4725,8 +4704,8 @@
    {
     "lead": 0,
     "date": "2026-12-30",
-    "outlookDay": 1,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 0,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4744,8 +4723,8 @@
    {
     "lead": 1,
     "date": "2026-12-31",
-    "outlookDay": 2,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 1,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4763,8 +4742,8 @@
    {
     "lead": 2,
     "date": "2027-01-01",
-    "outlookDay": 3,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 2,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4782,8 +4761,8 @@
    {
     "lead": 3,
     "date": "2027-01-02",
-    "outlookDay": 4,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 3,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4801,8 +4780,8 @@
    {
     "lead": 4,
     "date": "2027-01-03",
-    "outlookDay": 5,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 4,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4820,8 +4799,8 @@
    {
     "lead": 5,
     "date": "2027-01-04",
-    "outlookDay": 6,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 5,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4839,8 +4818,8 @@
    {
     "lead": 6,
     "date": "2027-01-05",
-    "outlookDay": 7,
-    "outlookIssued": "2026-12-30",
+    "outlookDay": 6,
+    "outlookIssued": "2026-12-31",
     "pl": 1,
     "score": 0,
     "held": false,
@@ -4862,7 +4841,7 @@
   "since": "2026-11-19T09:26",
   "pending": null,
   "calculated": 1,
-  "checked": "2026-12-30T11:08"
+  "checked": "2026-12-30T23:20"
  },
  "criteriaChanges": [
   {
@@ -5922,7 +5901,7 @@
   "date": "2026-12-30",
   "asOf": "",
   "source": "SWCC published PL list, carried forward",
-  "checkedAt": "2026-12-30T10:40",
+  "checkedAt": "2026-12-30T23:08",
   "carried": true,
   "carriedFrom": "2026-11-16",
   "note": "NICC: the GACC Preparedness Levels table is empty today; SWCC: no number under the Preparedness Level header"
@@ -5932,6 +5911,6 @@
   "status": "FEMS is Operational FEMS Data Sets Information Climatology Data National Fire Danger Rating System RAWS Data Field Sample Data General Information Notices Additional Reference Material User Guide Getting Started Weather Module Fire Danger M",
   "notices": [],
   "url": "https://www.wildfire.gov/application/fems",
-  "checkedAt": "2026-12-30T10:40"
+  "checkedAt": "2026-12-30T23:08"
  }
 }
